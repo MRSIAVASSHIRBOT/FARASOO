@@ -68,6 +68,11 @@ describe("D1 editorial article mapping", () => {
     });
   });
 
+  it("uses a generic category when no editorial tag exists", () => {
+    const article = mapPublishedArticle({ ...row, category: null }, []);
+    expect(article.category).toBe("خبر");
+  });
+
   it("does not expose unsafe or unrelated source URLs", () => {
     const article = mapPublishedArticle(row, [
       { id: "s1", article_id: "article-1", label: "نامعتبر", url: "javascript:alert(1)" },
