@@ -1,9 +1,11 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/news-detail";
-import { getArticleBySlug } from "../lib/content";
+import { cloudflareContext } from "../lib/cloudflare-context";
+import { getPublishedArticleBySlug } from "../lib/editorial-repository";
 
-export function loader({ params }: Route.LoaderArgs) {
-  const article = getArticleBySlug(params.slug);
+export async function loader({ params, context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  const article = await getPublishedArticleBySlug(env.DB, params.slug ?? "");
   if (!article) throw new Response("مطلب پیدا نشد", { status: 404 });
   return { article };
 }
@@ -17,10 +19,10 @@ export default function NewsDetail({ loaderData }: Route.ComponentProps) {
   const { article } = loaderData;
   return <article className="article-page">
     <div className="article-breadcrumb"><Link to="/news">خبر و مقاله</Link><span>/</span><span>{article.category}</span></div>
-    <header className="article-header"><span className="eyebrow">FRASO JOURNAL / SAMPLE ARTICLE</span><h1>{article.title}</h1><p>{article.excerpt}</p><div className="article-meta"><span>{article.publishedAt}</span><span>{article.readTime} مطالعه</span><span className="sample-status">محتوای نمونه</span></div></header>
+    <header className="article-header"><span className="eyebrow">FRASO JOURNAL</span><h1>{article.title}</h1><p>{article.excerpt}</p><div className="article-meta"><span>{article.publishedAt}</span><span>{article.readTime} مطالعه</span><span className="sample-status">نسخهٔ {article.revision}</span></div></header>
     <div className="article-body">{article.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-      <div className="article-sources"><h2>منابع و ارجاع‌ها</h2>{article.sources.length ? <ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul> : <p>برای این محتوای نمونه، منبع بیرونی ثبت نشده است.</p>}</div>
-      <div className="article-integrity"><span>✓</span>این مطلب نمونهٔ قالب تحریریه است؛ خبر واقعی یا گزارش روز محسوب نمی‌شود.</div>
+      <div className="article-sources"><h2>منابع و ارجاع‌ها</h2>{article.sources.length ? <ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul> : <p>برای این مطلب منبعی ثبت نشده است.</p>}</div>
+      <div className="article-integrity"><span>✓</span>این مطلب از مسیر انتشار تحریریهٔ فراسو دریافت شده است.</div>
     </div>
     <div className="article-back"><Link to="/news" className="button button-outline">بازگشت به خبر و مقاله <span>↗</span></Link></div>
   </article>;
