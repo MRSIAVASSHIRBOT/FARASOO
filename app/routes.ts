@@ -4,6 +4,7 @@ export default [
   index("routes/home.tsx"),
   route("resume", "routes/resume.tsx"),
   route("academy", "routes/academy.tsx"),
+  route("academy/:courseId", "routes/academy-detail.tsx"),
   route("news", "routes/news.tsx"),
   route("news/:slug", "routes/news-detail.tsx"),
   route("workspace", "routes/workspace.tsx"),
