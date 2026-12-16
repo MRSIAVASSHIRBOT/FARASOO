@@ -18,3 +18,17 @@
 
 ## محدودیت حقوقی و محصولی
 صفحات Privacy، Terms و Contact باید پیش از ثبت‌نام عمومی و جمع‌آوری دادهٔ کاربر نوشته و بازبینی شوند. وضعیت فعلی نباید به‌عنوان سامانهٔ احراز هویت یا فضای ابری امن معرفی شود.
+
+
+## D1 environment policy
+
+The Worker receives a local-only D1 binding in development and test modes. Production receives a D1 binding only when the existing database UUID is explicitly supplied through `FRASO_D1_DATABASE_ID`. A missing production ID does not trigger automatic remote database provisioning.
+
+For local development, start `cf dev`, then list the local D1 database to obtain its UUID and apply migrations using the local-only flag:
+
+```bash
+cf d1 list --local --name fraso-editorial-db
+cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
+```
+
+Never omit `--local` for this development step. The production database ID must only be configured after the database has been deliberately created and reviewed.
