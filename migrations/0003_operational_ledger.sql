@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS telegram_deliveries (
   destination TEXT NOT NULL,
   article_revision INTEGER NOT NULL DEFAULT 1
     CHECK (article_revision > 0),
-  status NOT NULL DEFAULT 'queued'
+  status TEXT NOT NULL DEFAULT 'queued'
     CHECK (status IN ('queued', 'sending', 'sent', 'failed', 'unknown')),
   idempotency_key TEXT NOT NULL UNIQUE,
   attempt_count INTEGER NOT NULL DEFAULT 0
@@ -56,3 +56,16 @@ CREATE INDEX IF NOT EXISTS idx_telegram_deliveries_queue
 
 CREATE INDEX IF NOT EXISTS idx_telegram_deliveries_article
   ON telegram_deliveries(article_id, updated_at DESC);
+
+-- Keep the audit trail append-only through ordinary SQL operations.
+CREATE TRIGGER IF NOT EXISTS trg_audit_events_no_update
+BEFORE UPDATE ON audit_events
+BEGIN
+  SELECT RAISE(ABORT, 'audit_events is append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_audit_events_no_delete
+BEFORE DELETE ON audit_events
+BEGIN
+  SELECT RAISE(ABORT, 'audit_events is append-only');
+END;
