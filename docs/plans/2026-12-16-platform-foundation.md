@@ -6,11 +6,13 @@
 
 **Architecture:** React Router 8 SSR runs on Cloudflare Workers through the Cloudflare Vite plugin and `cf` CLI. Public sections consume typed content modules; D1/R2, identity, editorial administration, and AI/Telegram adapters are introduced after the corresponding resources and credentials are configured.
 
-**Tech Stack:** React 19, React Router 8.5.x, TypeScript, Vite 8, Cloudflare Vite Plugin 2, Cloudflare CLI, Vitest, D1 SQL migrations.
+**Tech Stack:** React 19.2.7, React Router 8.5.4, TypeScript, Vite 8, Cloudflare Vite Plugin 2, Cloudflare CLI, Vitest, D1 SQL migrations.
 
 **Spec:** `docs/specs/2026-12-16-platform-design.md`
 
 ## Global constraints
+- Node.js >=22.22.0.
+- React and React DOM >=19.2.7 to satisfy React Router 8.5.4 peer requirements.
 - Persian and RTL are first-class requirements.
 - No secrets or personal credentials in source control.
 - No deployment, domain binding, production resource provisioning, or schema application in this phase.
