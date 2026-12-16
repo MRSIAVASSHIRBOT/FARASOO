@@ -26,6 +26,7 @@ type ArticleRow = {
   published_at: string;
   canonical_url: string | null;
   revision_number: number;
+  category: string | null;
 };
 
 type SourceRow = {
@@ -79,7 +80,7 @@ export function mapPublishedArticle(
     canonicalUrl: row.canonical_url,
     revision: row.revision_number,
     paragraphs,
-    category: "خبر",
+    category: row.category ?? "خبر",
     readTime: `${Math.max(1, Math.ceil(wordCount / 200))} دقیقه`,
     sources: sourceRows
       .filter((source) => source.article_id === row.id && safeSourceUrl(source.url))
@@ -89,7 +90,13 @@ export function mapPublishedArticle(
 
 const articleColumns = `
   id, slug, title, excerpt, body_markdown, telegram_teaser,
-  published_at, canonical_url, revision_number
+  published_at, canonical_url, revision_number,
+  (SELECT tags.label
+   FROM article_tag_links AS tag_links
+   INNER JOIN article_tags AS tags ON tags.id = tag_links.tag_id
+   WHERE tag_links.article_id = articles.id
+   ORDER BY tags.label ASC
+   LIMIT 1) AS category
 `;
 
 async function loadSources(

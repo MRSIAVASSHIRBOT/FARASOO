@@ -44,6 +44,17 @@ npm run check
 - migration دیتابیس هنوز اجرا نشده و D1/R2 ایجاد یا متصل نشده‌اند.
 - برای رزومه، اطلاعات تماس و جزئیات شخصی تا بازبینی نهایی منتشر نمی‌شوند.
 
+## پایگاه دادهٔ محلی
+
+در حالت توسعه، Worker از D1 محلی و ایزوله استفاده می‌کند. ابتدا `cf dev` را اجرا کنید؛ سپس در ترمینال دیگری شناسهٔ دیتابیس محلی را پیدا و migrationها را فقط روی حالت محلی اعمال کنید:
+
+```bash
+cf d1 list --local --name fraso-editorial-db
+cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
+```
+
+برای اتصال به دیتابیس ابری موجود، شناسهٔ آن باید به‌صورت متغیر محیطی `FRASO_D1_DATABASE_ID` تنظیم شود. تا زمانی که این شناسه ارائه نشده، تنظیمات production هیچ D1 ابری را provision یا bind نمی‌کند. هیچ دستور migration بدون `--local` را در محیط توسعه اجرا نکنید.
+
 ## اسناد
 - `docs/specs/2026-12-16-platform-design.md`
 - `docs/plans/2026-12-16-platform-foundation.md`
