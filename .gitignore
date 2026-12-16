@@ -1,5 +1,6 @@
 node_modules/
 .cloudflare/
+.react-router/
 .wrangler/
 .dev.vars
 .dev.vars.*
