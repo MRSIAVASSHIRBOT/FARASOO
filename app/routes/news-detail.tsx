@@ -5,7 +5,9 @@ import { getPublishedArticleBySlug } from "../lib/editorial-repository";
 
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const article = await getPublishedArticleBySlug(env.DB, params.slug ?? "");
+  const article = env.DB
+    ? await getPublishedArticleBySlug(env.DB, params.slug ?? "")
+    : undefined;
   if (!article) throw new Response("مطلب پیدا نشد", { status: 404 });
   return { article };
 }
