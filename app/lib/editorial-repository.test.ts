@@ -19,7 +19,12 @@ const row = {
   category: "فناوری",
 };
 
-function createMockDb(articleRows = [row], sourceRows = []) {
+type SourceFixture = { id: string; article_id: string; label: string; url: string };
+
+function createMockDb(
+  articleRows: typeof row[] = [row],
+  sourceRows: SourceFixture[] = [],
+) {
   const calls: { query: string; values: (string | number)[] }[] = [];
   const db: EditorialD1 = {
     prepare(query: string) {
