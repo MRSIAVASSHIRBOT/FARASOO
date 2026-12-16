@@ -7,7 +7,7 @@ import { buildTelegramTeaser } from "../lib/content";
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const articles = await listPublishedArticles(env.DB);
+  const articles = env.DB ? await listPublishedArticles(env.DB) : [];
   return { articles };
 }
 
