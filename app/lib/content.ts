@@ -61,3 +61,44 @@ export function buildTelegramTeaser(article: Article, baseUrl: string): string {
     "فراسو | MR_SIAVASH_AI",
   ].join("\n");
 }
+
+
+export const learningPathDetails = {
+  software: {
+    overview: "از تفکر الگوریتمی و حل مسئله تا ساخت، آزمون و نگهداری یک نرم‌افزار کوچک.",
+    prerequisites: ["آشنایی مقدماتی با رایانه", "آمادگی برای تمرین و نوشتن کد"],
+    outcomes: ["تقسیم مسئله به گام‌های کوچک", "نوشتن برنامه‌های خوانا با Python", "آشنایی با Git و آزمون نرم‌افزار"],
+    modules: [
+      { title: "تفکر محاسباتی", lessons: ["صورت‌بندی مسئله", "الگوریتم و شبه‌کد", "متغیر و نوع داده"], outcome: "تبدیل مسئله به الگوریتم" },
+      { title: "ساخت برنامه", lessons: ["شرط و تکرار", "تابع و ماژول", "ساختار داده‌های پایه"], outcome: "ساخت یک ابزار خط فرمان کوچک" },
+      { title: "کیفیت نرم‌افزار", lessons: ["Git و تاریخچهٔ تغییرات", "آزمون واحد", "اشکال‌زدایی"], outcome: "تحویل پروژهٔ قابل‌آزمون" }
+    ]
+  },
+  ai: {
+    overview: "از پایه‌های ریاضی و Python تا داده، یادگیری ماشین و ارزیابی مدل‌ها.",
+    prerequisites: ["Python مقدماتی", "جبر و آمار پایه"],
+    outcomes: ["شناخت داده و ویژگی", "درک آموزش و ارزیابی مدل", "ساخت نمونهٔ اولیهٔ یادگیری ماشین"],
+    modules: [
+      { title: "پایه‌های لازم", lessons: ["Python برای داده", "بردار و ماتریس", "احتمال و آمار"], outcome: "آماده‌سازی داده" },
+      { title: "یادگیری ماشین", lessons: ["یادگیری نظارت‌شده", "بیش‌برازش", "معیارهای ارزیابی"], outcome: "آموزش و ارزیابی مدل پایه" },
+      { title: "سامانه‌های هوشمند", lessons: ["مبانی شبکهٔ عصبی", "مدل‌های زبانی", "محدودیت‌های مدل"], outcome: "مستندسازی نمونهٔ اولیه" }
+    ]
+  },
+  systems: {
+    overview: "مفاهیم سیستم‌عامل، شبکه و وب را با آزمایش‌های کنترل‌شده به هم متصل می‌کنیم.",
+    prerequisites: ["آشنایی عمومی با رایانه", "کار مقدماتی با خط فرمان"],
+    outcomes: ["شناخت فایل و پردازه", "فهم پروتکل‌های پایه", "عیب‌یابی سرویس محلی"],
+    modules: [
+      { title: "سیستم‌عامل", lessons: ["فایل و مسیر", "پردازه و سرویس", "کاربر و مجوز"], outcome: "مدیریت محیط Linux آزمایشی" },
+      { title: "شبکه", lessons: ["IP و زیرشبکه", "DNS و HTTP", "ابزارهای عیب‌یابی"], outcome: "توضیح مسیر یک درخواست وب" },
+      { title: "وب و استقرار", lessons: ["کلاینت و سرور", "TLS و دامنه", "پایش مقدماتی"], outcome: "استقرار برنامهٔ آزمایشی" }
+    ]
+  }
+} as const;
+
+export function getLearningPathDetails(id: string | undefined) {
+  if (!id || !Object.hasOwn(learningPathDetails, id)) return undefined;
+  const path = learningPaths.find((item) => item.id === id);
+  const details = learningPathDetails[id as keyof typeof learningPathDetails];
+  return path && details ? { ...path, ...details } : undefined;
+}
