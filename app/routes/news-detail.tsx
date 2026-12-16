@@ -8,9 +8,9 @@ export function loader({ params }: Route.LoaderArgs) {
   return { article };
 }
 
-export const meta: Route.MetaFunction = ({ data }) => [
-  { title: data?.article ? `${data.article.title} | فراسو` : "خبر و مقاله | فراسو" },
-  { name: "description", content: data?.article?.excerpt ?? "مطالب و یادداشت‌های فراسو." },
+export const meta: Route.MetaFunction = ({ loaderData }) => [
+  { title: loaderData?.article ? `${loaderData.article.title} | فراسو` : "خبر و مقاله | فراسو" },
+  { name: "description", content: loaderData?.article?.excerpt ?? "مطالب و یادداشت‌های فراسو." },
 ];
 
 export default function NewsDetail({ loaderData }: Route.ComponentProps) {
