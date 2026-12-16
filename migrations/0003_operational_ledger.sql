@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS telegram_deliveries (
   id TEXT PRIMARY KEY,
   article_id TEXT NOT NULL REFERENCES articles(id) ON DELETE RESTRICT,
   destination TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'queued'
+  article_revision INTEGER NOT NULL DEFAULT 1
+    CHECK (article_revision > 0),
+  status NOT NULL DEFAULT 'queued'
     CHECK (status IN ('queued', 'sending', 'sent', 'failed', 'unknown')),
   idempotency_key TEXT NOT NULL UNIQUE,
   attempt_count INTEGER NOT NULL DEFAULT 0
@@ -42,7 +44,7 @@ CREATE TABLE IF NOT EXISTS telegram_deliveries (
   started_at TEXT,
   sent_at TEXT,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(article_id, destination),
+  UNIQUE(article_id, article_revision, destination),
   CHECK (
     (status = 'sent' AND telegram_message_id IS NOT NULL AND sent_at IS NOT NULL)
     OR status <> 'sent'
