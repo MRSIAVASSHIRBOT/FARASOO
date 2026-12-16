@@ -1,0 +1,60 @@
+import type { ReactNode } from "react";
+import {
+  isRouteErrorResponse,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+} from "react-router";
+import type { Route } from "./+types/root";
+import { SiteShell } from "./components/site-shell";
+import "./app.css";
+
+export const meta: Route.MetaFunction = () => [
+  { title: "فراسو | یادگیری، ساختن، اندیشیدن" },
+  { name: "description", content: "فضایی برای مسیر یادگیری، ساخت پروژه‌های نرم‌افزاری، آکادمی و یادداشت‌های فناوری." },
+  { name: "theme-color", content: "#102b31" },
+];
+
+export function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="fa" dir="rtl" data-mode="dark" data-theme="lagoon">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="dark light" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <SiteShell><Outlet /></SiteShell>;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  let title = "مشکلی پیش آمد";
+  let detail = "بارگذاری این صفحه با خطا روبه‌رو شد.";
+  if (isRouteErrorResponse(error)) {
+    title = error.status === 404 ? "این صفحه پیدا نشد" : `خطای ${error.status}`;
+    detail = error.status === 404
+      ? "آدرس واردشده وجود ندارد یا جابه‌جا شده است."
+      : error.statusText || detail;
+  }
+  return (
+    <main className="error-page">
+      <span className="eyebrow">FRASO / SYSTEM</span>
+      <h1>{title}</h1>
+      <p>{detail}</p>
+      <a className="button button-primary" href="/">بازگشت به خانه</a>
+    </main>
+  );
+}

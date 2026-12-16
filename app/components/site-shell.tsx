@@ -1,0 +1,76 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, NavLink, useLocation } from "react-router";
+
+type ThemeName = "lagoon" | "grove" | "clay" | "iris";
+type ModeName = "dark" | "light";
+const themes: { id: ThemeName; label: string; note: string }[] = [
+  { id: "lagoon", label: "دریا", note: "فیروزه‌ای" },
+  { id: "grove", label: "جنگل", note: "سبز آرام" },
+  { id: "clay", label: "خاک", note: "گرم و روشن" },
+  { id: "iris", label: "زنبق", note: "بنفش ملایم" },
+];
+const navItems = [
+  { to: "/", label: "خانه", end: true },
+  { to: "/resume", label: "رزومه", end: false },
+  { to: "/academy", label: "آکادمی", end: false },
+  { to: "/news", label: "خبر و مقاله", end: false },
+  { to: "/workspace", label: "فضای کار", end: false },
+  { to: "/about", label: "درباره", end: false },
+];
+
+export function SiteShell({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<ThemeName>("lagoon");
+  const [mode, setMode] = useState<ModeName>("dark");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem("fraso-theme");
+    const savedMode = window.localStorage.getItem("fraso-mode");
+    if (themes.some((item) => item.id === savedTheme)) setTheme(savedTheme as ThemeName);
+    if (savedMode === "light" || savedMode === "dark") setMode(savedMode);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.mode = mode;
+    window.localStorage.setItem("fraso-theme", theme);
+    window.localStorage.setItem("fraso-mode", mode);
+  }, [theme, mode]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setThemeOpen(false);
+  }, [location.pathname]);
+
+  return <div className="site-frame">
+    <div className="ambient ambient-one" aria-hidden="true" />
+    <div className="ambient ambient-two" aria-hidden="true" />
+    <header className="site-header">
+      <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی"><span className="brand-mark">ف</span><span className="brand-copy"><strong>فراسو</strong><small>MR_SIAVASH_AI</small></span></Link>
+      <button className="mobile-menu-button" type="button" aria-label={menuOpen ? "بستن منو" : "باز کردن منو"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
+      <nav className={`primary-nav ${menuOpen ? "is-open" : ""}`} aria-label="ناوبری اصلی">
+        {navItems.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
+      </nav>
+      <div className="header-actions">
+        <button className="icon-button mode-toggle" type="button" onClick={() => setMode((value) => value === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "حالت روشن" : "حالت تاریک"} title={mode === "dark" ? "حالت روشن" : "حالت تاریک"}>{mode === "dark" ? <SunIcon /> : <MoonIcon />}</button>
+        <div className="theme-picker">
+          <button className="theme-trigger" type="button" aria-expanded={themeOpen} onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
+          {themeOpen && <div className="theme-menu" role="group" aria-label="انتخاب پوسته">{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} onClick={() => { setTheme(item.id); setThemeOpen(false); }}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}</div>}
+        </div>
+        <Link to="/workspace" className="header-cta">ورود به فضای کار <ArrowIcon /></Link>
+      </div>
+    </header>
+    <main className="site-main">{children}</main>
+    <footer className="site-footer">
+      <div className="footer-top"><div><span className="eyebrow">A PLACE TO THINK & BUILD</span><h2>از یادگیری تا ساختن؛ <em>یک قدم جلوتر.</em></h2></div><Link to="/" className="footer-mark" aria-label="بازگشت به خانه">ف</Link></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} فراسو · MR_SIAVASH_AI</span><span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span><Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link></div>
+    </footer>
+  </div>;
+}
+
+function SunIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>; }
+function MoonIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" /></svg>; }
+function ChevronIcon() { return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>; }
+function ArrowIcon() { return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>; }
