@@ -60,3 +60,9 @@ cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
 - `docs/plans/2026-12-16-platform-foundation.md`
 - `docs/architecture/data-model.md`
 - `docs/security.md`
+- `docs/academy/teaching-standard.md`
+- `docs/academy/curriculum-v2.md`
+- `docs/academy/python-capstone.md`
+- `docs/academy/ai-capstone.md`
+- `docs/academy/systems-capstone.md`
+- `docs/academy/deep-review.md`

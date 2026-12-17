@@ -137,7 +137,7 @@ describe("academy repository on the Workers D1 runtime", () => {
     expect(lesson).toMatchObject({
       slug: "conditions-loops",
       courseSlug: "software",
-      courseTitle: "پایه‌های مهندسی نرم‌افزار",
+      courseTitle: "پایه‌های مهندسی نرم‌افزار و Python",
       moduleTitle: "Python و داده",
       paragraphs: ["## عنوان درس", "این یک پاراگراف آزمایشی است."],
     });
@@ -153,6 +153,16 @@ describe("academy repository on the Workers D1 runtime", () => {
     expect(second?.paragraphs.join(" ")).toContain("شبه‌کد");
     expect(third?.paragraphs.join(" ")).toContain("متغیر");
     expect(first?.readTime).toMatch(/دقیقه$/);
+  });
+
+
+  it("keeps database course titles aligned with the static catalogue", async () => {
+    const courses = await listPublishedCourses(db);
+    expect(courses.map((course) => course.title)).toEqual([
+      "پایه‌های مهندسی نرم‌افزار و Python",
+      "مسیر مهندسی هوش مصنوعی",
+      "سیستم‌عامل، Linux و شبکه",
+    ]);
   });
 
   it("does not return unpublished courses or malformed slugs", async () => {
