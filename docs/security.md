@@ -39,3 +39,8 @@ Never omit `--local` for this development step. The production database ID must 
 The server-side Workspace repository is owner-scoped on every list, read, update and delete query. It accepts an owner ID as an explicit argument but does not establish identity itself. Callers must obtain that ID from a verified server-side session; request bodies, URL parameters and browser storage are never authoritative identity sources.
 
 The repository is deliberately not connected to a public route until the authentication/session layer exists. The current browser scratchpad remains local to the current browser profile and must not be used to store passwords, API keys or other secrets.
+
+
+## Authentication decision
+
+The selected implementation baseline is recorded in [ADR-0001](architecture/decisions/0001-authentication-provider.md). Better Auth is planned, but has not been installed or enabled yet. Public sign-up remains disabled until a D1 database, canonical domain, Worker secret, email verification/reset delivery, staging tests and reviewed privacy terms are ready.

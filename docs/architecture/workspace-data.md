@@ -13,3 +13,6 @@ The repository deliberately has no public route or UI integration yet. A future 
 5. Apply CSRF/rate-limit controls to write operations and record the appropriate audit events.
 
 The D1 integration tests verify cross-owner read/update/delete isolation using Miniflare's local Workers runtime. They do not create or access a remote database.
+
+
+The identity framework and rollout gates are documented in [ADR-0001](decisions/0001-authentication-provider.md). Do not wire this repository to route handlers until the session helper returns a verified server-side user ID.
