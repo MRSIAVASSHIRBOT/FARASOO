@@ -5,8 +5,8 @@ describe("practical academy exercises", () => {
   it("provides two progressively leveled exercises for each learning path", () => {
     for (const courseId of ["software", "ai", "systems"] as const) {
       const exercises = getExercisesForCourse(courseId);
-      expect(exercises).toHaveLength(2);
-      expect(exercises.map((item) => item.level)).toEqual(["beginner", "intermediate"]);
+      expect(exercises).toHaveLength(4);
+      expect(exercises.map((item) => item.level)).toEqual(["beginner", "intermediate", "intermediate", "intermediate"]);
     }
   });
 
