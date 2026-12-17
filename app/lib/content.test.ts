@@ -13,7 +13,7 @@ describe("content helpers", () => {
 
   it("builds an absolute article URL for Telegram", () => {
     const output = buildTelegramTeaser(articles[0], "https://example.test");
-    expect(output).toContain("https://example.test/news/publish-with-evidence");
+    expect(output).toContain("https://example.test/news/verify-before-share");
     expect(output).toContain(articles[0].telegramTeaser);
     expect(output).toContain("فراسو");
   });
