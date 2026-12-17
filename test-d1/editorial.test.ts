@@ -7,7 +7,7 @@ import {
 } from "../app/lib/editorial-repository";
 
 type TestStatement = {
-  bind(...values: (string | number)[]): TestStatement;
+  bind(...values: (string | number | null)[]): TestStatement;
   all<T>(): Promise<{ results: T[] }>;
   first<T>(): Promise<T | null>;
   run(): Promise<unknown>;
@@ -38,7 +38,7 @@ async function insertArticle(
       slug,
       "عنوان آزمایش",
       "خلاصهٔ آزمایش",
-      "پاراگراف اول.\\n\\nپاراگراف دوم.",
+      "پاراگراف اول.\n\nپاراگراف دوم.",
       "خلاصه تلگرام",
       status,
       publishedAt,
@@ -118,9 +118,8 @@ describe("editorial repositories on the Workers D1 runtime", () => {
     expect(malformed).toBeUndefined();
   });
 
-  it("returns an empty public list when there are no eligible articles", async () => {
-    await testEnv.DB.prepare("DELETE FROM articles WHERE id = ?").bind(articleId).run();
+  it("returns no drafts in the public list", async () => {
     const articles = await listPublishedArticles(db);
-    expect(articles.some((item) => item.id === articleId)).toBe(false);
+    expect(articles.some((item) => item.id === draftId)).toBe(false);
   });
 });

@@ -8,12 +8,8 @@ export default defineConfig(async () => {
   return {
     plugins: [
       cloudflareTest({
+        config: true,
         miniflare: {
-          compatibilityDate: "2026-12-16",
-          compatibilityFlags: ["nodejs_compat"],
-          d1Databases: {
-            DB: "fraso-d1-integration-tests",
-          },
           bindings: {
             TEST_MIGRATIONS: migrations,
           },
