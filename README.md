@@ -67,3 +67,4 @@ cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
 - `docs/academy/systems-capstone.md`
 - `docs/academy/deep-review.md`
 - `docs/academy/references.md`
+- `projects/studytrack/README.md` — پیاده‌سازی اجرایی و آزمون‌پذیر پروژهٔ پایانی Python
