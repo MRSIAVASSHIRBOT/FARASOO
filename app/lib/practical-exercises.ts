@@ -98,6 +98,91 @@ export const practicalExercises: PracticalExercise[] = [
     rubric: [{ criterion: "توضیح loopback", points: 2 }, { criterion: "تشخیص bind محدود", points: 2 }, { criterion: "پیشنهاد بررسی امن و مجاز", points: 1 }],
     safetyNote: "هیچ پورتی را روی شبکهٔ عمومی باز نکن. این تمرین فقط برای دستگاه‌ها و شبکهٔ آزمایشگاهی تحت مالکیت یا مجوز توست."
   }
+,
+  {
+    id: "py-03",
+    courseId: "software",
+    title: "پاک‌سازی ورودی‌های متنی",
+    level: "intermediate",
+    objective: "مدیریت خطاهای تبدیل نوع و جداسازی دادهٔ معتبر از ورودی نامعتبر.",
+    task: "تابع parse_scores یک فهرست از رشته‌ها می‌گیرد. مقدارهای عددی را به عدد صحیح تبدیل کن و تعداد مقدارهای خالی یا نامعتبر را نیز بشمار. برنامه نباید با اولین مقدار نامعتبر متوقف شود.",
+    starter: "def parse_scores(values):\n    valid_scores = []\n    rejected = 0\n    for value in values:\n        # TODO: convert safely\n        pass\n    return valid_scores, rejected",
+    expectedBehavior: ["برای [\"12\", \"\", \"18\", \"abc\", \"20\"] خروجی ([12, 18, 20], 2) است.", "ورودی نامعتبر باعث توقف کل تابع نمی‌شود.", "تابع هم فهرست معتبرها و هم تعداد ردشده‌ها را برمی‌گرداند."],
+    hints: ["تبدیل int ممکن است ValueError ایجاد کند؛ آن را در محدودهٔ کوچک همان تبدیل مدیریت کن.", "پس از موفقیت تبدیل، مقدار را به valid_scores اضافه کن؛ در except شمارنده را افزایش بده."],
+    referenceSolution: "def parse_scores(values):\n    valid_scores = []\n    rejected = 0\n    for value in values:\n        try:\n            valid_scores.append(int(value.strip()))\n        except ValueError:\n            rejected += 1\n    return valid_scores, rejected",
+    rubric: [{ criterion: "تبدیل صحیح رشته‌های عددی", points: 2 }, { criterion: "مدیریت ValueError بدون توقف", points: 2 }, { criterion: "گزارش تعداد ورودی‌های ردشده", points: 1 }],
+    safetyNote: "ورودی‌ها داده‌های ساختگی‌اند. این تمرین نیازی به خواندن فایل واقعی یا اطلاعات شخصی ندارد."
+  },
+  {
+    id: "py-04",
+    courseId: "software",
+    title: "یافتن نخستین مقدار تکراری",
+    level: "intermediate",
+    objective: "کاربرد set برای جست‌وجوی سریع و تحلیل ترتیب پیمایش.",
+    task: "تابع find_first_duplicate را کامل کن. تابع باید نخستین مقداری را برگرداند که هنگام پیمایش برای بار دوم دیده می‌شود؛ اگر تکراری وجود نداشت، None برگرداند.",
+    starter: "def find_first_duplicate(items):\n    seen = set()\n    for item in items:\n        # TODO: detect a repeated item\n        pass\n    return None",
+    expectedBehavior: ["برای [\"a\", \"b\", \"a\", \"c\"] مقدار \"a\" برگردانده می‌شود.", "برای [1, 2, 3] مقدار None برگردانده می‌شود.", "ترتیب پیمایش فهرست حفظ می‌شود و تابع فقط نخستین تکرار را گزارش می‌کند."],
+    hints: ["یک set از مقدارهایی نگه دار که تاکنون دیده‌ای.", "پیش از افزودن هر مقدار به set، بررسی کن که آیا از قبل در آن وجود دارد."],
+    referenceSolution: "def find_first_duplicate(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return item\n        seen.add(item)\n    return None",
+    rubric: [{ criterion: "استفادهٔ صحیح از set", points: 2 }, { criterion: "تشخیص تکرار پیش از افزودن", points: 2 }, { criterion: "بازگرداندن None در نبود تکرار", points: 1 }],
+    safetyNote: "مقادیر تمرین ساختگی‌اند؛ هیچ دادهٔ واقعی کاربر یا فهرست مخاطبان را وارد نکن."
+  },
+  {
+    id: "ai-03",
+    courseId: "ai",
+    title: "تشخیص بیش‌برازش با دادهٔ اعتبارسنجی",
+    level: "intermediate",
+    objective: "تفسیر شکاف عملکرد آموزش و اعتبارسنجی و پرهیز از انتخاب مدل صرفاً با نمرهٔ آموزش.",
+    task: "دو مدل روی یک مسئله و تقسیم دادهٔ یکسان آموزش یافته‌اند. مدل A دقت آموزش 0.99 و اعتبارسنجی 0.72 دارد؛ مدل B دقت آموزش 0.90 و اعتبارسنجی 0.87 دارد. توضیح بده کدام مدل در این مرحله گزینهٔ مناسب‌تری است و چرا؛ همچنین نقش مجموعهٔ آزمون نهایی را مشخص کن.",
+    starter: "model_a = {\"train_accuracy\": 0.99, \"validation_accuracy\": 0.72}\nmodel_b = {\"train_accuracy\": 0.90, \"validation_accuracy\": 0.87}\nselected_model = None\nreason = \"\"",
+    expectedBehavior: ["مدل B بر اساس عملکرد اعتبارسنجی گزینهٔ مناسب‌تری برای بررسی بیشتر است.", "شکاف زیاد مدل A نشانهٔ احتمالی بیش‌برازش است.", "مجموعهٔ آزمون نهایی نباید برای انتخاب مکرر مدل استفاده شود و باید تا ارزیابی نهایی کنار گذاشته شود."],
+    hints: ["عملکرد روی دادهٔ دیده‌نشده در اعتبارسنجی از دقت آموزش برای سنجش تعمیم مهم‌تر است.", "اعتبارسنجی برای انتخاب مدل است؛ آزمون نهایی برای برآورد نهایی عملکرد پس از تثبیت تصمیم‌ها."],
+    referenceSolution: "selected_model = \"B\"\nreason = \"B has stronger validation accuracy and a smaller train-validation gap. Keep the final test set untouched until model selection is complete.\"",
+    rubric: [{ criterion: "انتخاب مدل بر اساس اعتبارسنجی", points: 2 }, { criterion: "تشخیص نشانهٔ بیش‌برازش در مدل A", points: 2 }, { criterion: "توضیح استفادهٔ درست از test set", points: 1 }],
+    safetyNote: "اعداد ساختگی‌اند. انتخاب مدل باید با توجه به نوع داده، معیار مناسب و محدودیت‌های مسئله نیز بازبینی شود."
+  },
+  {
+    id: "ai-04",
+    courseId: "ai",
+    title: "وقتی دقت ۹۹ درصد گمراه‌کننده است",
+    level: "intermediate",
+    objective: "تحلیل عدم‌توازن کلاس‌ها و شناخت محدودیت accuracy.",
+    task: "در یک مجموعهٔ ۱۰۰۰تایی، ۹۹۰ نمونه منفی و ۱۰ نمونه مثبت وجود دارد. مدلی همهٔ نمونه‌ها را منفی پیش‌بینی می‌کند. مقادیر TP، FN، FP و TN، دقت کلی، recall و balanced accuracy را محاسبه و توضیح بده چرا accuracy به‌تنهایی کافی نیست.",
+    starter: "TP = 0\nFN = 10\nFP = 0\nTN = 990\naccuracy = None\nrecall = None\nbalanced_accuracy = None",
+    expectedBehavior: ["accuracy برابر 0.99 است اما recall برابر صفر است.", "balanced accuracy برابر 0.5 است.", "مدل هیچ نمونهٔ مثبت را پیدا نکرده؛ بنابراین accuracy بالا به‌تنهایی نشان‌دهندهٔ عملکرد مفید نیست."],
+    hints: ["accuracy=(TP+TN)/(TP+TN+FP+FN) و recall=TP/(TP+FN).", "balanced accuracy میانگین recall کلاس مثبت و specificity کلاس منفی است."],
+    referenceSolution: "accuracy = (TP + TN) / (TP + TN + FP + FN)  # 0.99\nrecall = TP / (TP + FN)  # 0.0\nspecificity = TN / (TN + FP)  # 1.0\nbalanced_accuracy = (recall + specificity) / 2  # 0.5",
+    rubric: [{ criterion: "محاسبهٔ چهار خانهٔ confusion matrix", points: 1 }, { criterion: "محاسبهٔ accuracy و recall", points: 2 }, { criterion: "محاسبه و تفسیر balanced accuracy", points: 2 }],
+    safetyNote: "این داده‌ها فرضی‌اند. معیارهای مدل را بدون زمینهٔ مسئله برای تصمیم‌های پزشکی، حقوقی یا حساس به‌کار نبر."
+  },
+  {
+    id: "sys-03",
+    courseId: "systems",
+    title: "ردیابی زنجیرهٔ DNS",
+    level: "intermediate",
+    objective: "تمایز رکوردهای CNAME و A و دنبال‌کردن نام مستعار تا نشانی IP.",
+    task: "در منطقهٔ ساختگی lab.test، رکوردها چنین‌اند: www.lab.test یک CNAME به edge.lab.test دارد؛ edge.lab.test یک A با مقدار 192.0.2.10 دارد؛ api.lab.test یک A با مقدار 192.0.2.20 دارد. مسیر حل نام www و api را توضیح بده و تفاوت alias با نشانی نهایی را مشخص کن.",
+    starter: "records = {\n    \"www.lab.test\": (\"CNAME\", \"edge.lab.test\"),\n    \"edge.lab.test\": (\"A\", \"192.0.2.10\"),\n    \"api.lab.test\": (\"A\", \"192.0.2.20\"),\n}\n# Trace www.lab.test and api.lab.test",
+    expectedBehavior: ["www.lab.test ابتدا به edge.lab.test اشاره می‌کند و سپس به 192.0.2.10 می‌رسد.", "api.lab.test مستقیماً رکورد A با مقدار 192.0.2.20 دارد.", "CNAME نام مستعار است و خودش نشانی IP محسوب نمی‌شود."],
+    hints: ["CNAME را مانند ارجاع به نام دیگر دنبال کن؛ تا زمانی که به رکورد مناسب مانند A برسی.", "برای api.lab.test نیازی به دنبال‌کردن CNAME نیست چون رکورد A مستقیم دارد."],
+    referenceSolution: "www.lab.test -> CNAME edge.lab.test -> A 192.0.2.10\napi.lab.test -> A 192.0.2.20\nThe addresses in this exercise belong to a documentation-only range.",
+    rubric: [{ criterion: "ردیابی صحیح زنجیرهٔ CNAME", points: 2 }, { criterion: "تشخیص رکورد A مستقیم برای api", points: 2 }, { criterion: "توضیح تفاوت نام مستعار و IP", points: 1 }],
+    safetyNote: "از دامنه و IPهای مستنداتی و ساختگی استفاده شده است؛ این تمرین نیازی به پرس‌وجوی DNS در اینترنت ندارد."
+  },
+  {
+    id: "sys-04",
+    courseId: "systems",
+    title: "سرویس فعال است، اما فقط محلی گوش می‌دهد",
+    level: "intermediate",
+    objective: "تفکیک وضعیت سرویس از وضعیت socket و فهم bind روی loopback.",
+    task: "خروجی فرضی می‌گوید سرویس demo.service فعال است و یک socket روی 127.0.0.1:8000 در حالت LISTEN قرار دارد. توضیح بده این دو مشاهده چه چیزی را ثابت می‌کنند و چرا دستگاه دیگری در شبکه نمی‌تواند با همین نشانی به سرویس برسد.",
+    starter: "systemd_state = \"active\"\nsocket_state = \"LISTEN\"\nlocal_bind = \"127.0.0.1:8000\"\n# Write a diagnosis and two safe checks.",
+    expectedBehavior: ["active وضعیت واحد systemd را نشان می‌دهد، نه دسترسی‌پذیری از همهٔ رابط‌ها.", "LISTEN نشان می‌دهد یک socket در انتظار اتصال است.", "127.0.0.1 رابط loopback همان دستگاه است و برای دسترسی از دستگاه دیگر مناسب نیست."],
+    hints: ["وضعیت process/service و وضعیت socket دو مشاهدهٔ جداگانه‌اند.", "برای دسترسی شبکه‌ای مجاز، ابتدا نیاز واقعی و سیاست فایروال را بررسی کن؛ سرویس توسعه را بی‌دلیل عمومی نکن."],
+    referenceSolution: "The service unit is active and a socket is listening, but it is bound to loopback.\nA remote host's 127.0.0.1 refers to that remote host, not this server.\nFor an authorized lab, inspect the service bind configuration and host firewall policy before changing exposure.",
+    rubric: [{ criterion: "تفکیک وضعیت systemd از socket", points: 2 }, { criterion: "توضیح دقیق loopback", points: 2 }, { criterion: "پیشنهاد بررسی امن و محدود", points: 1 }],
+    safetyNote: "این تمرین فقط سناریوی محلی و مجاز است؛ سرویس آزمایشی را روی شبکهٔ عمومی منتشر نکن."
+  },
 ];
 
 export function getExercisesForCourse(courseId: PracticalExercise["courseId"]): PracticalExercise[] {
