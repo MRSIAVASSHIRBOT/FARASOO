@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { getExercisesForCourse, practicalExercises } from "./practical-exercises";
+
+describe("practical academy exercises", () => {
+  it("provides two progressively leveled exercises for each learning path", () => {
+    for (const courseId of ["software", "ai", "systems"] as const) {
+      const exercises = getExercisesForCourse(courseId);
+      expect(exercises).toHaveLength(2);
+      expect(exercises.map((item) => item.level)).toEqual(["beginner", "intermediate"]);
+    }
+  });
+
+  it("keeps every exercise self-contained and assessable", () => {
+    expect(new Set(practicalExercises.map((item) => item.id)).size).toBe(practicalExercises.length);
+    for (const exercise of practicalExercises) {
+      expect(exercise.objective.length).toBeGreaterThan(10);
+      expect(exercise.task.length).toBeGreaterThan(30);
+      expect(exercise.starter.length).toBeGreaterThan(10);
+      expect(exercise.expectedBehavior.length).toBeGreaterThanOrEqual(3);
+      expect(exercise.hints).toHaveLength(2);
+      expect(exercise.referenceSolution.length).toBeGreaterThan(20);
+      expect(exercise.rubric.reduce((sum, item) => sum + item.points, 0)).toBe(5);
+      expect(exercise.safetyNote.length).toBeGreaterThan(20);
+    }
+  });
+
+  it("does not execute learner-provided source code", () => {
+    expect(practicalExercises.every((exercise) => typeof exercise.referenceSolution === "string")).toBe(true);
+    expect(practicalExercises.some((exercise) => "run" in exercise || "execute" in exercise)).toBe(false);
+  });
+});
