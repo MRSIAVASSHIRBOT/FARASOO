@@ -97,8 +97,7 @@ export const practicalExercises: PracticalExercise[] = [
     referenceSolution: "The service listens only on the host's loopback interface.\nFor an authorized lab, inspect the service bind configuration and host firewall policy.\nDo not expose a development service to untrusted networks.",
     rubric: [{ criterion: "توضیح loopback", points: 2 }, { criterion: "تشخیص bind محدود", points: 2 }, { criterion: "پیشنهاد بررسی امن و مجاز", points: 1 }],
     safetyNote: "هیچ پورتی را روی شبکهٔ عمومی باز نکن. این تمرین فقط برای دستگاه‌ها و شبکهٔ آزمایشگاهی تحت مالکیت یا مجوز توست."
-  }
-,
+  },
   {
     id: "py-03",
     courseId: "software",
