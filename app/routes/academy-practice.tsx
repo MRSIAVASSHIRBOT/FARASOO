@@ -19,7 +19,8 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (exercises.length === 0) {
     throw new Response("تمرینی برای این مسیر ثبت نشده است", { status: 404 });
   }
-  return { courseId, exercises };
+  const validatedCourseId = courseId as keyof typeof courseTitles;
+  return { courseId: validatedCourseId, exercises };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [
