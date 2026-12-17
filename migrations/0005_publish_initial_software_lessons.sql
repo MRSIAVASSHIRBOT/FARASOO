@@ -96,8 +96,7 @@ SET
 
 ## ساخت متغیر در Python
 
-name = "Siavash"
-age = 16
+learner_name = "Student"
 score = 18.5
 is_student = True
 
