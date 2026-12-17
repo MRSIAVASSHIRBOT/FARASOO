@@ -187,6 +187,8 @@ describe("academy repository on the Workers D1 runtime", () => {
     for (const lesson of result.results) {
       expect(lesson.body_markdown.length, lesson.course_slug + "/" + lesson.slug).toBeGreaterThan(450);
       expect(lesson.body_markdown, lesson.slug).toContain("## هدف‌های یادگیری");
+      expect(lesson.body_markdown, lesson.slug).toContain("## پیش‌نیاز و واژگان");
+      expect(lesson.body_markdown, lesson.slug).toContain("## خطاهای رایج و روش تشخیص");
       expect(lesson.body_markdown, lesson.slug).toContain("## مثال هدایت‌شده");
       expect(lesson.body_markdown, lesson.slug).toContain("## تمرین");
       expect(lesson.body_markdown, lesson.slug).toContain("## خودارزیابی");

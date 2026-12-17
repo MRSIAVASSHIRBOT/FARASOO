@@ -66,3 +66,4 @@ cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
 - `docs/academy/ai-capstone.md`
 - `docs/academy/systems-capstone.md`
 - `docs/academy/deep-review.md`
+- `docs/academy/references.md`
