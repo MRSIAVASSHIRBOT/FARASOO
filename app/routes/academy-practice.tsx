@@ -108,7 +108,7 @@ export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
           <Link className="practice-back-link" to={"/academy/" + courseId}>بازگشت به نقشهٔ مسیر ↗</Link>
         </aside>
 
-        <main className="practice-main">
+        <section className="practice-main" aria-label="تمرین انتخاب‌شده">
           <section className="practice-card">
             <div className="practice-card-topline">
               <span className="eyebrow">EXERCISE 0{selectedIndex + 1}</span>
