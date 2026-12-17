@@ -1,0 +1,51 @@
+name: Iris AI Lab
+
+on:
+  push:
+    branches:
+      - main
+      - "rebuild/**"
+    paths:
+      - "projects/iris-capstone/**"
+      - ".github/workflows/iris-capstone.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "projects/iris-capstone/**"
+      - ".github/workflows/iris-capstone.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iris-lab-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        working-directory: projects/iris-capstone
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run unit tests
+        working-directory: projects/iris-capstone
+        run: python -m unittest discover -s tests -v
+      - name: Run end-to-end experiment
+        working-directory: projects/iris-capstone
+        run: |
+          python -m iris_lab --output reports/ci-experiment.json
+          python -c "import json; d=json.load(open('reports/ci-experiment.json', encoding='utf-8')); assert d['dataset']['samples'] == 150; assert d['split']['test_samples'] == 38"
