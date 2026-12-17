@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-practice";
 import { getExercisesForCourse } from "../lib/practical-exercises";
+import { loadPracticeProgress, savePracticeProgress } from "../lib/practice-storage";
 
 const courseTitles = {
   software: "مهندسی نرم‌افزار و Python",
@@ -35,7 +36,38 @@ export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
   const [showSolution, setShowSolution] = useState(false);
   const [draft, setDraft] = useState("");
   const [checkedCriteria, setCheckedCriteria] = useState<number[]>([]);
+  const [restoredExerciseId, setRestoredExerciseId] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"idle" | "saved" | "error">("idle");
   const exercise = exercises[selectedIndex] ?? exercises[0];
+
+  useEffect(() => {
+    if (!exercise) return;
+    setRestoredExerciseId(null);
+    try {
+      const progress = loadPracticeProgress(window.localStorage, exercise.id, exercise.rubric.length);
+      setDraft(progress?.draft ?? "");
+      setCheckedCriteria(progress?.checkedCriteria ?? []);
+      setSaveState(progress ? "saved" : "idle");
+    } catch {
+      setDraft("");
+      setCheckedCriteria([]);
+      setSaveState("error");
+    }
+    setRestoredExerciseId(exercise.id);
+  }, [exercise?.id]);
+
+  useEffect(() => {
+    if (!exercise || restoredExerciseId !== exercise.id) return;
+    try {
+      const saved = savePracticeProgress(window.localStorage, exercise.id, {
+        draft,
+        checkedCriteria,
+      });
+      setSaveState(saved ? "saved" : "error");
+    } catch {
+      setSaveState("error");
+    }
+  }, [exercise?.id, draft, checkedCriteria, restoredExerciseId]);
 
   if (!exercise) {
     return <div className="page-wrap practice-page"><p>فعلاً تمرینی برای نمایش وجود ندارد.</p></div>;
@@ -48,11 +80,11 @@ export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
   const possiblePoints = exercise.rubric.reduce((total, criterion) => total + criterion.points, 0);
 
   function selectExercise(index: number) {
+    if (index === selectedIndex) return;
+    setRestoredExerciseId(null);
     setSelectedIndex(index);
     setVisibleHints(0);
     setShowSolution(false);
-    setDraft("");
-    setCheckedCriteria([]);
   }
 
   function toggleCriterion(index: number, checked: boolean) {
@@ -77,7 +109,7 @@ export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
         </p>
         <div className="practice-notice">
           <span className="practice-notice-mark">i</span>
-          <p>این نسخه کد را اجرا نمی‌کند و پاسخ‌ها را به سرور نمی‌فرستد. نوشته‌ها فقط تا وقتی این صفحه باز است در همین نشست مرورگر باقی می‌مانند.</p>
+          <p>این نسخه کد را اجرا نمی‌کند و پاسخت را به سرور نمی‌فرستد. پیش‌نویس و معیارهای خودارزیابی فقط در حافظهٔ محلی همین مرورگر ذخیره می‌شوند؛ اطلاعات حساس وارد نکن.</p>
         </div>
       </header>
 
@@ -142,7 +174,7 @@ export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
               placeholder="اول مسئله را با زبان خودت توضیح بده؛ بعد راه‌حل یا کدت را بنویس..."
             />
             <div className="practice-draft-footer">
-              <span>{draft.length} نویسه در پیش‌نویس این صفحه</span>
+              <span>{draft.length.toLocaleString("fa-IR")} نویسه در پیش‌نویس</span><span className="practice-save-status" aria-live="polite">{saveState === "saved" ? "در این مرورگر ذخیره شد" : saveState === "error" ? "ذخیره‌سازی محلی در دسترس نیست" : "در حال آماده‌سازی..."}</span>
               <button className="button button-outline practice-reset" type="button" onClick={() => setDraft("")} disabled={!draft}>پاک‌کردن پیش‌نویس</button>
             </div>
           </section>
