@@ -118,6 +118,21 @@ describe("editorial repositories on the Workers D1 runtime", () => {
     expect(malformed).toBeUndefined();
   });
 
+  it("serves the seeded media-literacy article with its source references", async () => {
+    const article = await getPublishedArticleBySlug(db, "verify-before-share");
+    expect(article).toMatchObject({
+      title: "پیش از بازنشر خبر، چه چیزهایی را باید بررسی کنیم؟",
+      category: "سواد رسانه‌ای",
+    });
+    expect(article?.sources).toHaveLength(2);
+    expect(article?.sources.map((source) => source.url)).toContain(
+      "https://www.unesco.org/mil4teachers/en/module2/unit4",
+    );
+    expect(article?.sources.map((source) => source.url)).toContain(
+      "https://ifcncodeofprinciples.poynter.org/the-commitments",
+    );
+  });
+
   it("returns no drafts in the public list", async () => {
     const articles = await listPublishedArticles(db);
     expect(articles.some((item) => item.id === draftId)).toBe(false);

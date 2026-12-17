@@ -3,11 +3,11 @@ import { Link } from "react-router";
 import type { Route } from "./+types/news";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { listPublishedArticles } from "../lib/editorial-repository";
-import { buildTelegramTeaser } from "../lib/content";
+import { articles as fallbackArticles, buildTelegramTeaser } from "../lib/content";
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const articles = env.DB ? await listPublishedArticles(env.DB) : [];
+  const articles = env.DB ? await listPublishedArticles(env.DB) : fallbackArticles;
   return { articles };
 }
 
