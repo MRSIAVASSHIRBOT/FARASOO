@@ -39,6 +39,7 @@ def load_tasks(path: str | Path) -> list[Task]:
     if (
         not isinstance(payload, dict)
         or set(payload) != {"schema_version", "tasks"}
+        or type(payload.get("schema_version")) is not int
         or payload.get("schema_version") != SCHEMA_VERSION
         or not isinstance(payload.get("tasks"), list)
     ):
