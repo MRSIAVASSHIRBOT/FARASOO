@@ -29,7 +29,7 @@ export default function Workspace() {
   }, [draft]);
 
   return <div className="page-wrap workspace-wrap">
-    <section className="page-hero workspace-hero"><span className="eyebrow">PERSONAL STUDIO / WORKSPACE</span><h1>جایی برای<br /><em>فکرهایی که می‌سازند.</em></h1><p className="page-lead">یادداشت کن، ایده را روشن‌تر کن و قدم بعدی را مشخص کن. این نسخه یادداشت‌ها را فقط در همین مرورگر ذخیره می‌کند.</p></section>
+    <section className="page-hero workspace-hero"><span className="eyebrow">PERSONAL STUDIO / WORKSPACE</span><h1>جایی برای<br /><em>فکرهایی که می‌سازند.</em></h1><p className="page-lead">یادداشت کن، ایده را روشن‌تر کن و قدم بعدی را مشخص کن. این نسخه یادداشت‌ها را فقط در پروفایل همین مرورگر ذخیره می‌کند و هنوز همگام‌سازی ابری ندارد.</p></section>
     <section className="workspace-grid">
       <div className="workspace-editor"><div className="workspace-toolbar"><div><span className="eyebrow">SCRATCHPAD / 001</span><h2>دفتر ایده‌ها</h2></div><span className={`save-indicator ${saved ? "is-saving" : ""}`}><i />{saved ? "ذخیره شد" : "ذخیرهٔ محلی"}</span></div>
         <label className="sr-only" htmlFor="workspace-draft">یادداشت شخصی</label>
@@ -39,7 +39,7 @@ export default function Workspace() {
       <aside className="workspace-side">
         <div className="ai-status-card"><div className="ai-status-top"><span className="ai-orb">✳</span><span className="connection-badge"><i /> اتصال در انتظار تنظیم</span></div><span className="eyebrow">AI ENGINE</span><h3>همکاری هوشمند، با اتصال واقعی.</h3><p>موتور AI هنوز به سرویس امن متصل نشده است. پس از تکمیل اتصال سمت سرور به HUB_AI یا ارائه‌دهندهٔ منتخب، این بخش فعال می‌شود.</p><button className="button button-disabled" type="button" disabled>گفت‌وگو با AI — در فاز بعد</button></div>
         <div className="quick-prompts"><span className="eyebrow">IDEA STARTERS</span><h3>از کجا شروع کنیم؟</h3>{starters.map((prompt, index) => <button type="button" key={prompt} onClick={() => setDraft((current) => current ? `${current}\n\n${prompt}:\n` : `${prompt}:\n`)}><span>0{index + 1}</span>{prompt}<b>↙</b></button>)}</div>
-        <div className="privacy-note"><span>◇</span><p>یادداشت‌های این نسخه روی همین مرورگر ذخیره می‌شوند؛ هنوز به حساب ابری یا دستگاه دیگری همگام نیستند.</p></div>
+        <div className="privacy-note"><span>◇</span><p>یادداشت‌ها در همین مرورگر و بدون رمزنگاری اختصاصی ذخیره می‌شوند. رمز عبور، کلید API یا اطلاعات حساس را اینجا ننویس؛ همگام‌سازی حساب کاربری هنوز فعال نیست.</p></div>
       </aside>
     </section>
   </div>;

@@ -32,3 +32,10 @@ cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
 ```
 
 Never omit `--local` for this development step. The production database ID must only be configured after the database has been deliberately created and reviewed.
+
+
+## Workspace ownership boundary
+
+The server-side Workspace repository is owner-scoped on every list, read, update and delete query. It accepts an owner ID as an explicit argument but does not establish identity itself. Callers must obtain that ID from a verified server-side session; request bodies, URL parameters and browser storage are never authoritative identity sources.
+
+The repository is deliberately not connected to a public route until the authentication/session layer exists. The current browser scratchpad remains local to the current browser profile and must not be used to store passwords, API keys or other secrets.
