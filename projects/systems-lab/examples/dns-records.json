@@ -1,0 +1,14 @@
+{
+  "www.lab.test": {
+    "type": "CNAME",
+    "value": "edge.lab.test"
+  },
+  "edge.lab.test": {
+    "type": "A",
+    "value": "192.0.2.10"
+  },
+  "api.lab.test": {
+    "type": "A",
+    "value": "192.0.2.20"
+  }
+}

@@ -1,0 +1,44 @@
+name: Offline Systems Lab
+
+on:
+  push:
+    branches:
+      - main
+      - "rebuild/**"
+    paths:
+      - "projects/systems-lab/**"
+      - ".github/workflows/systems-lab.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "projects/systems-lab/**"
+      - ".github/workflows/systems-lab.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: systems-lab-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        working-directory: projects/systems-lab
+        run: python -m unittest discover -s tests -v
+      - name: Run offline scenario
+        working-directory: projects/systems-lab
+        run: python -m systems_lab analyze examples/tls-failure.json
