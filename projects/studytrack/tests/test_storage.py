@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from studytrack.models import create_task
-from studytrack.storage import DataFormatError, load_tasks, save_tasks
+from studytrack.storage import DataFormatError, StorageError, load_tasks, save_tasks
 
 
 class TaskStorageTests(unittest.TestCase):
@@ -53,6 +53,16 @@ class TaskStorageTests(unittest.TestCase):
             )
             with self.assertRaises(DataFormatError):
                 load_tasks(path)
+
+    def test_write_failure_does_not_replace_an_existing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            blocker = Path(directory) / "not-a-directory"
+            original = "keep this file"
+            blocker.write_text(original, encoding="utf-8")
+            task = create_task("تمرین", "Python")
+            with self.assertRaises(StorageError):
+                save_tasks([task], blocker / "tasks.json")
+            self.assertEqual(blocker.read_text(encoding="utf-8"), original)
 
     def test_duplicate_ids_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

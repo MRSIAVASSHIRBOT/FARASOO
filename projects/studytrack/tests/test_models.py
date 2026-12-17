@@ -28,6 +28,11 @@ class TaskModelTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             create_task("Study", "Python", now=datetime(2026, 12, 18, 8, 30))
 
+    def test_generated_ids_are_unique(self) -> None:
+        first = create_task("one", "Python")
+        second = create_task("two", "Python")
+        self.assertNotEqual(first.id, second.id)
+
     def test_task_round_trip_preserves_persian_text(self) -> None:
         task = create_task("مرور شبکه", "سیستم‌عامل", task_id="task-fa")
         restored = Task.from_dict(task.to_dict())
