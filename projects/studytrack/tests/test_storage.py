@@ -41,6 +41,13 @@ class TaskStorageTests(unittest.TestCase):
                 load_tasks(path)
 
             path.write_text(
+                json.dumps({"schema_version": True, "tasks": []}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(DataFormatError):
+                load_tasks(path)
+
+            path.write_text(
                 json.dumps({"schema_version": 1, "tasks": [{"id": "broken"}]}),
                 encoding="utf-8",
             )
