@@ -54,11 +54,12 @@ describe("academy repository on the Workers D1 runtime", () => {
     expect(course?.modules).toHaveLength(4);
     expect(course?.modules[0]).toMatchObject({
       title: "تفکر محاسباتی",
-      outcome: "تبدیل مسئله به الگوریتم",
+      outcome: "تعریف مسئله، الگوریتم و مبانی زبان Python",
       lessons: [
         { title: "صورت‌بندی مسئله", available: true, statusLabel: "آمادهٔ یادگیری" },
         { title: "الگوریتم و شبه‌کد", available: true, statusLabel: "آمادهٔ یادگیری" },
         { title: "متغیر و نوع داده", available: true, statusLabel: "آمادهٔ یادگیری" },
+        { title: "ورودی، خروجی و عملگرها", available: false, statusLabel: "در حال تدوین" },
       ],
     });
     expect(course?.modules[1].lessons[0].available).toBe(false);
@@ -137,7 +138,7 @@ describe("academy repository on the Workers D1 runtime", () => {
       slug: "conditions-loops",
       courseSlug: "software",
       courseTitle: "پایه‌های مهندسی نرم‌افزار",
-      moduleTitle: "ساخت برنامه",
+      moduleTitle: "Python و داده",
       paragraphs: ["## عنوان درس", "این یک پاراگراف آزمایشی است."],
     });
   });
@@ -148,7 +149,7 @@ describe("academy repository on the Workers D1 runtime", () => {
     const third = await getPublishedLessonBySlug(db, "software", "variables-data-types");
 
     expect(first?.title).toBe("صورت‌بندی مسئله");
-    expect(first?.paragraphs.join(" ")).toContain("ورودی و خروجی");
+    expect(first?.paragraphs.join(" ")).toContain("ورودی، خروجی");
     expect(second?.paragraphs.join(" ")).toContain("شبه‌کد");
     expect(third?.paragraphs.join(" ")).toContain("متغیر");
     expect(first?.readTime).toMatch(/دقیقه$/);
