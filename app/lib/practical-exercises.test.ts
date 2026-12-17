@@ -24,6 +24,22 @@ describe("practical academy exercises", () => {
     }
   });
 
+
+  it("makes the age-boundary debugging exercise contain the stated bug", () => {
+    const exercise = practicalExercises.find((item) => item.id === "py-02");
+    expect(exercise).toBeDefined();
+    expect(exercise?.starter).toContain("if age <= 18:");
+    expect(exercise?.referenceSolution).toContain("if age < 18:");
+    expect(exercise?.expectedBehavior).toContain("سن 18 باید adult باشد.");
+  });
+
+  it("keeps the imbalanced-class example numerically consistent", () => {
+    const exercise = practicalExercises.find((item) => item.id === "ai-04");
+    expect(exercise).toBeDefined();
+    expect(exercise?.expectedBehavior).toContain("accuracy برابر 0.99 است اما recall برابر صفر است.");
+    expect(exercise?.expectedBehavior).toContain("balanced accuracy برابر 0.5 است.");
+  });
+
   it("does not execute learner-provided source code", () => {
     expect(practicalExercises.every((exercise) => typeof exercise.referenceSolution === "string")).toBe(true);
     expect(practicalExercises.some((exercise) => "run" in exercise || "execute" in exercise)).toBe(false);

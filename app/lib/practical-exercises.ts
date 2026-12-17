@@ -35,7 +35,7 @@ export const practicalExercises: PracticalExercise[] = [
     level: "intermediate",
     objective: "تقویت آزمون‌نویسی و تحلیل شرط‌های مرزی.",
     task: "تابع classify_age در کد آغازین، افراد 18 ساله را اشتباه در گروه نابالغ قرار می‌دهد. شرط را اصلاح کن و دست‌کم چهار آزمون برای مرزها و ورودی نامعتبر پیشنهاد بده.",
-    starter: "def classify_age(age):\n    if not isinstance(age, int) or age < 0:\n        return \"invalid\"\n    if age < 18:\n        return \"minor\"\n    return \"adult\"",
+    starter: "def classify_age(age):\n    if not isinstance(age, int) or age < 0:\n        return \"invalid\"\n    if age <= 18:\n        return \"minor\"\n    return \"adult\"",
     expectedBehavior: ["سن 17 باید minor باشد.", "سن 18 باید adult باشد.", "سن صفر معتبر است.", "سن منفی باید invalid باشد."],
     hints: ["مرز دقیق بین دو گروه را روی کاغذ مشخص کن.", "به‌جای آزمون چند مقدار معمولی، مقدارهای 0، 17، 18 و -1 را بررسی کن."],
     referenceSolution: "def classify_age(age):\n    if not isinstance(age, int) or age < 0:\n        return \"invalid\"\n    if age < 18:\n        return \"minor\"\n    return \"adult\"",
