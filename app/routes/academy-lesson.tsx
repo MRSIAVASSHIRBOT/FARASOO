@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { Route } from "./+types/academy-lesson";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedLessonBySlug } from "../lib/academy-repository";
+import { MarkdownContent } from "../lib/markdown";
 
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
@@ -28,19 +29,6 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
   },
 ];
 
-function renderParagraph(text: string, index: number) {
-  if (text.startsWith("### ")) {
-    return <h3 key={index}>{text.slice(4)}</h3>;
-  }
-  if (text.startsWith("## ")) {
-    return <h2 key={index}>{text.slice(3)}</h2>;
-  }
-  if (text.startsWith("# ")) {
-    return <h2 key={index}>{text.slice(2)}</h2>;
-  }
-  return <p key={index}>{text}</p>;
-}
-
 export default function AcademyLesson({ loaderData }: Route.ComponentProps) {
   const { lesson } = loaderData;
   return (
@@ -64,7 +52,7 @@ export default function AcademyLesson({ loaderData }: Route.ComponentProps) {
       </header>
 
       <div className="article-body">
-        {lesson.paragraphs.map(renderParagraph)}
+        <MarkdownContent source={lesson.paragraphs.join("\n\n")} />
       </div>
 
       <nav className="article-back">

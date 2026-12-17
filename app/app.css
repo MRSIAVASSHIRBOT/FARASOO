@@ -51,3 +51,19 @@ html[data-theme="iris"]{--accent:#b9a6e8;--accent2:#9274cf;--accent-soft:rgba(18
 .news-empty-state{margin-top:16px}
 .news-empty-state .copy-link-button{margin-top:10px}
 @media(max-width:700px){.news-filters{grid-template-columns:1fr}.news-category{min-height:44px}}
+
+
+/* Safe Markdown typography for academy lessons */
+.markdown-content{color:var(--text);font-size:14px;line-height:2.35}
+.markdown-content>p{margin:0 0 22px}
+.markdown-content h2,.markdown-content h3,.markdown-content h4{margin:30px 0 12px;line-height:1.8}
+.markdown-content h2{font-size:22px}
+.markdown-content h3{font-size:18px}
+.markdown-content h4{font-size:15px}
+.markdown-content ul,.markdown-content ol{display:grid;gap:8px;margin:0 0 22px;padding-right:25px}
+.markdown-content li::marker{color:var(--accent)}
+.markdown-content blockquote{margin:22px 0;padding:14px 18px;border-right:3px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--muted)}
+.markdown-content code{padding:2px 6px;border-radius:5px;background:var(--panel);font-family:ui-monospace,monospace;font-size:.9em}
+.markdown-content pre{overflow:auto;margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);direction:ltr;text-align:left;line-height:1.8}
+.markdown-content pre code{padding:0;background:transparent}
+.markdown-content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
