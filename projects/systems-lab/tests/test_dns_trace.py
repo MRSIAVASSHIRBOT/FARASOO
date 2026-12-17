@@ -38,6 +38,23 @@ class DnsTraceTests(unittest.TestCase):
         with self.assertRaises(DnsTraceError):
             trace_dns_records(unsupported, "www.lab.test")
 
+    def test_malformed_record_types_and_invalid_hop_limits_are_rejected(self) -> None:
+        malformed = {"www.lab.test": {"type": ["A"], "value": "192.0.2.10"}}
+        with self.assertRaises(DnsTraceError):
+            trace_dns_records(malformed, "www.lab.test")
+        with self.assertRaises(DnsTraceError):
+            trace_dns_records(RECORDS, "www.lab.test", max_hops=0)
+        with self.assertRaises(DnsTraceError):
+            trace_dns_records(RECORDS, "www.lab.test", max_hops=True)
+
+    def test_duplicate_normalized_owner_names_are_rejected(self) -> None:
+        duplicate = {
+            "www.lab.test": {"type": "A", "value": "192.0.2.10"},
+            "WWW.LAB.TEST.": {"type": "A", "value": "192.0.2.11"},
+        }
+        with self.assertRaises(DnsTraceError):
+            trace_dns_records(duplicate, "www.lab.test")
+
     def test_invalid_ipv4_value_is_rejected(self) -> None:
         invalid = {"www.lab.test": {"type": "A", "value": "999.1.1.1"}}
         with self.assertRaises(DnsTraceError):

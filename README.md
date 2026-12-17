@@ -69,3 +69,4 @@ cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
 - `docs/academy/references.md`
 - `projects/studytrack/README.md` — پیاده‌سازی اجرایی و آزمون‌پذیر پروژهٔ پایانی Python
 - `projects/iris-capstone/README.md` — آزمایشگاه اجرایی Iris با scikit-learn، گزارش معیارها و CI مستقل
+- `projects/systems-lab/README.md` — آزمایشگاه آفلاین DNS/TCP/TLS/HTTP و bind address با CI مستقل

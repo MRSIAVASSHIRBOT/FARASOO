@@ -48,7 +48,7 @@ def trace_dns_records(
             raise DnsTraceError(f"Record for {key} must contain exactly type and value.")
         record_type = record["type"]
         record_value = record["value"]
-        if record_type not in {"A", "CNAME"}:
+        if not isinstance(record_type, str) or record_type not in {"A", "CNAME"}:
             raise DnsTraceError(f"Unsupported record type for {key}.")
         if not isinstance(record_value, str) or not record_value.strip():
             raise DnsTraceError(f"Record value for {key} must be non-empty text.")
