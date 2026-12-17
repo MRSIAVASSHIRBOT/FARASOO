@@ -199,7 +199,7 @@ export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
             </button>
             {showSolution && <pre className="practice-code practice-solution-code"><code>{exercise.referenceSolution}</code></pre>}
           </section>
-        </main>
+        </section>
       </div>
     </div>
   );
