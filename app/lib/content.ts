@@ -31,9 +31,9 @@ export const articles: Article[] = [
 ];
 
 export const learningPaths = [
-  { id: "software", title: "پایه‌های مهندسی نرم‌افزار", description: "از منطق برنامه‌نویسی و Python تا طراحی، آزمون و نگهداری نرم‌افزار.", level: "پایه تا میانی", lessons: 12, accent: "path-cyan" },
-  { id: "ai", title: "مسیر مهندسی هوش مصنوعی", description: "ریاضی، داده، یادگیری ماشین و ساخت سامانه‌های هوشمند.", level: "پایه تا پیشرفته", lessons: 16, accent: "path-violet" },
-  { id: "systems", title: "سیستم‌عامل و شبکه", description: "Linux، شبکه، وب و مفاهیم زیرساختی با تمرین‌های پروژه‌محور.", level: "پایه تا میانی", lessons: 10, accent: "path-amber" },
+  { id: "software", title: "پایه‌های مهندسی نرم‌افزار", description: "از منطق برنامه‌نویسی و Python تا طراحی، آزمون و نگهداری نرم‌افزار.", level: "پایه تا میانی", lessons: 9, accent: "path-cyan" },
+  { id: "ai", title: "مسیر مهندسی هوش مصنوعی", description: "ریاضی، داده، یادگیری ماشین و ساخت سامانه‌های هوشمند.", level: "پایه تا پیشرفته", lessons: 9, accent: "path-violet" },
+  { id: "systems", title: "سیستم‌عامل و شبکه", description: "Linux، شبکه، وب و مفاهیم زیرساختی با تمرین‌های پروژه‌محور.", level: "پایه تا میانی", lessons: 9, accent: "path-amber" },
 ];
 
 export const projectShowcase = [
@@ -48,20 +48,19 @@ export function getArticleBySlug(slug: string | undefined): Article | undefined 
 }
 
 export function buildTelegramTeaser(article: Article, baseUrl: string): string {
-  const siteUrl = new URL(`/news/${encodeURIComponent(article.slug)}`, baseUrl).toString();
+  const siteUrl = new URL("/news/" + encodeURIComponent(article.slug), baseUrl).toString();
   const sourcesText = article.sources.length
-    ? article.sources.map((source) => `• ${source.label}: ${source.url}`).join("\n")
+    ? article.sources.map((source) => "• " + source.label + ": " + source.url).join("\n")
     : "منابع: برای این نمونهٔ آموزشی منبع بیرونی ثبت نشده است.";
   return [
     article.telegramTeaser.trim(),
     "",
-    `ادامهٔ مطلب: ${siteUrl}`,
+    "ادامهٔ مطلب: " + siteUrl,
     sourcesText,
     "",
     "فراسو | MR_SIAVASH_AI",
   ].join("\n");
 }
-
 
 export const learningPathDetails = {
   software: {
