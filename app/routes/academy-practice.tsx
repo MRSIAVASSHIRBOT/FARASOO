@@ -158,6 +158,10 @@ export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
               <strong>از کجا بفهمی به نتیجه رسیده‌ای؟</strong>
               <ul>{exercise.expectedBehavior.map((item) => <li key={item}>{item}</li>)}</ul>
             </div>
+            <aside className="practice-safety-note" role="note">
+              <strong>نکتهٔ ایمنی و محدودهٔ تمرین</strong>
+              <p>{exercise.safetyNote}</p>
+            </aside>
           </section>
 
           <section className="practice-card">
