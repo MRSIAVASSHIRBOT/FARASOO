@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getExercisesForCourse, practicalExercises } from "./practical-exercises";
 
 describe("practical academy exercises", () => {
-  it("provides four progressively leveled exercises for each learning path", () => {
+  it("provides a progressively leveled exercise set for each learning path", () => {
+    const expectedCounts = { software: 5, ai: 4, systems: 4 };
     for (const courseId of ["software", "ai", "systems"] as const) {
       const exercises = getExercisesForCourse(courseId);
-      expect(exercises).toHaveLength(4);
-      expect(exercises.map((item) => item.level)).toEqual(["beginner", "intermediate", "intermediate", "intermediate"]);
+      expect(exercises).toHaveLength(expectedCounts[courseId]);
+      expect(exercises[0]?.level).toBe("beginner");
+      expect(exercises.slice(1).every((item) => item.level === "intermediate")).toBe(true);
     }
   });
 
@@ -38,6 +40,16 @@ describe("practical academy exercises", () => {
     expect(exercise).toBeDefined();
     expect(exercise?.expectedBehavior).toContain("accuracy برابر 0.99 است اما recall برابر صفر است.");
     expect(exercise?.expectedBehavior).toContain("balanced accuracy برابر 0.5 است.");
+  });
+
+  it("covers branch and loop boundaries in the score-classification exercise", () => {
+    const exercise = practicalExercises.find((item) => item.id === "py-05");
+    expect(exercise).toBeDefined();
+    expect(exercise?.starter).toContain("TODO: inspect each score");
+    expect(exercise?.referenceSolution).toContain("for score in scores:");
+    expect(exercise?.referenceSolution).toContain("elif score >= 18:");
+    expect(exercise?.referenceSolution).toContain("elif score >= 10:");
+    expect(exercise?.expectedBehavior).toContain("برای [20, 18, 17, 10, 9, 0, -1, 21, \"10\", True] خروجی (2, 2, 2, 4) است.");
   });
 
   it("does not execute learner-provided source code", () => {

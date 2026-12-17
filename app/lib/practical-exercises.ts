@@ -182,6 +182,33 @@ export const practicalExercises: PracticalExercise[] = [
     rubric: [{ criterion: "تفکیک وضعیت systemd از socket", points: 2 }, { criterion: "توضیح دقیق loopback", points: 2 }, { criterion: "پیشنهاد بررسی امن و محدود", points: 1 }],
     safetyNote: "این تمرین فقط سناریوی محلی و مجاز است؛ سرویس آزمایشی را روی شبکهٔ عمومی منتشر نکن."
   },
+  {
+    id: "py-05",
+    courseId: "software",
+    title: "تحلیل نمره‌ها با شرط و حلقه",
+    level: "intermediate",
+    objective: "ترکیب پیمایش فهرست، شاخه‌بندی چندحالته، اعتبارسنجی ورودی و آزمون مرزها.",
+    task: "تابعی به نام summarize_scores بنویس که فهرستی از مقدارها را بگیرد و تعداد نمره‌های عالی (۱۸ تا ۲۰)، قبول (۱۰ تا ۱۷)، نیازمند تلاش (۰ تا ۹) و نامعتبر را به همین ترتیب برگرداند. فقط عدد صحیح معتبر در بازهٔ صفر تا بیست نمره محسوب می‌شود؛ مقدار بولی، متن و عدد خارج از بازه نامعتبر است.",
+    starter: "def summarize_scores(scores):\n    excellent = 0\n    passed = 0\n    needs_review = 0\n    invalid = 0\n\n    # TODO: inspect each score and update exactly one counter\n\n    return excellent, passed, needs_review, invalid",
+    expectedBehavior: [
+      "برای [20, 18, 17, 10, 9, 0, -1, 21, \"10\", True] خروجی (2, 2, 2, 4) است.",
+      "مرزهای 9 و 10 و نیز 17 و 18 در گروه درست قرار می‌گیرند.",
+      "مقدار بولی، متن و عدد خارج از بازه در شمارندهٔ نامعتبر قرار می‌گیرند."
+    ],
+    hints: [
+      "چهار شمارنده را پیش از حلقه با صفر مقداردهی کن و در هر دور فقط یکی از آن‌ها را افزایش بده.",
+      "ابتدا نامعتبر بودن نوع یا بازه را بررسی کن؛ سپس شرط‌ها را از نمرهٔ بالاتر به پایین‌تر مرتب کن."
+    ],
+    referenceSolution: "def summarize_scores(scores):\n    excellent = 0\n    passed = 0\n    needs_review = 0\n    invalid = 0\n\n    for score in scores:\n        if isinstance(score, bool) or not isinstance(score, int) or score < 0 or score > 20:\n            invalid += 1\n        elif score >= 18:\n            excellent += 1\n        elif score >= 10:\n            passed += 1\n        else:\n            needs_review += 1\n\n    return excellent, passed, needs_review, invalid",
+    rubric: [
+      { criterion: "استفادهٔ درست از for و به‌روزرسانی شمارنده‌ها", points: 2 },
+      { criterion: "ترتیب درست شرط‌ها و مرزهای ۹/۱۰ و ۱۷/۱۸", points: 1 },
+      { criterion: "تشخیص نوع و مقدار نامعتبر، از جمله bool", points: 1 },
+      { criterion: "بازگرداندن چهار نتیجه به ترتیب خواسته‌شده", points: 1 }
+    ],
+    safetyNote: "همهٔ مقدارها ساختگی‌اند. از نمره یا اطلاعات واقعی دانش‌آموزان استفاده نکن؛ این تمرین برای تحلیل دادهٔ نمونه است."
+  },
+
 ];
 
 export function getExercisesForCourse(courseId: PracticalExercise["courseId"]): PracticalExercise[] {
