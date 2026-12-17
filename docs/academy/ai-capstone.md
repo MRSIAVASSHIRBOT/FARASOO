@@ -19,7 +19,7 @@ python -m venv .venv
 فعال‌سازی در Windows PowerShell:
 
 ```powershell
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
 فعال‌سازی در Linux/macOS:

@@ -16,7 +16,7 @@
 ```bash
 mkdir -p ~/fraso-local-lab/site
 cd ~/fraso-local-lab
-printf '<h1>Local Lab</h1>\\n' > site/index.html
+printf '<h1>Local Lab</h1>\n' > site/index.html
 pwd
 ls -la
 ```
