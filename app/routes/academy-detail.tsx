@@ -53,7 +53,7 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
   const { path } = loaderData;
   return <div className="page-wrap academy-detail-page">
     <nav className="article-breadcrumb"><Link to="/academy">آکادمی</Link><span>/</span><span>{path.title}</span></nav>
-    <header className="page-hero academy-detail-hero"><span className="eyebrow">FRASO ACADEMY / LEARNING PATH</span><div className="academy-detail-kicker"><span>{path.level}</span><span>{path.lessons} درس در سرفصل</span></div><h1>{path.title}</h1><p className="page-lead">{path.overview}</p></header>
+    <header className="page-hero academy-detail-hero"><span className="eyebrow">FRASO ACADEMY / LEARNING PATH</span><div className="academy-detail-kicker"><span>{path.level}</span><span>{path.lessons} درس در سرفصل</span></div><h1>{path.title}</h1><Link className="button button-outline" to={`/academy/${path.slug}/assessment`}>ارزیابی مفهومی مسیر ↗</Link><p className="page-lead">{path.overview}</p></header>
     <section className="academy-detail-columns">
       <div className="academy-detail-main">
         <div className="academy-detail-section"><span className="eyebrow">CURRICULUM MAP</span><h2>نقشهٔ مسیر</h2>{path.modules.map((module) => <article className="curriculum-module" key={module.id}><div className="curriculum-module-number">{module.title}</div><div><h3>{module.title}</h3><ul>{module.lessons.map((lesson) => <li key={lesson.id}>{lesson.available ? <Link to={`/academy/${path.slug}/${lesson.slug}`}>{lesson.title}</Link> : lesson.title}<span>{lesson.statusLabel}</span></li>)}</ul><p><strong>خروجی ماژول:</strong> {module.outcome}</p></div></article>)}</div>
