@@ -1,2 +1,2 @@
-scikit-learn>=1.10,<1.11
+scikit-learn>=1.9,<1.10
 pandas>=2.2,<4.0
