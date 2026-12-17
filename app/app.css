@@ -160,3 +160,7 @@ html[data-theme="iris"]{--accent:#b9a6e8;--accent2:#9274cf;--accent-soft:rgba(18
 @media(max-width:600px){.practice-card,.practice-solution-card{padding:17px}.practice-card h2,.practice-solution-card h2{font-size:19px}.practice-solution-card{grid-template-columns:1fr}.practice-solution-card>.button{justify-self:start}.practice-solution-code{grid-column:1}.practice-exercise-list{grid-template-columns:1fr}.practice-draft-footer{align-items:flex-start;flex-direction:column}.practice-notice{font-size:10px}}
 
 .practice-save-status{color:var(--accent);font-size:9px;white-space:nowrap}
+
+.practice-safety-note{margin-top:16px;padding:15px 17px;border:1px solid var(--line);border-right:3px solid var(--accent);border-radius:12px;background:var(--bg2)}
+.practice-safety-note strong{display:block;color:var(--accent);font-size:11px}
+.practice-safety-note p{margin:7px 0 0;color:var(--muted);font-size:11px;line-height:2}
