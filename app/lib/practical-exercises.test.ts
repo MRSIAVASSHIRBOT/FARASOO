@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getExercisesForCourse, practicalExercises } from "./practical-exercises";
 
 describe("practical academy exercises", () => {
-  it("provides two progressively leveled exercises for each learning path", () => {
+  it("provides four progressively leveled exercises for each learning path", () => {
     for (const courseId of ["software", "ai", "systems"] as const) {
       const exercises = getExercisesForCourse(courseId);
       expect(exercises).toHaveLength(4);
