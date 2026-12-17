@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   getPublishedCourseBySlug,
+  getPublishedLessonBySlug,
   listPublishedCourses,
   type PublishedCourse,
 } from "../app/lib/academy-repository";
@@ -73,6 +74,25 @@ describe("academy repository on the Workers D1 runtime", () => {
     expect(completed?.modules[0].lessons[0]).toMatchObject({
       available: true,
       statusLabel: "آمادهٔ یادگیری",
+    });
+  });
+
+  it("serves a lesson only after its published status and body are both present", async () => {
+    const unpublished = await getPublishedLessonBySlug(db, "software", "problem-framing");
+    expect(unpublished).toBeUndefined();
+
+    await db
+      .prepare("UPDATE lessons SET status = 'published', body_markdown = ? WHERE id = ?")
+      .bind("## عنوان درس\n\nاین یک پاراگراف آزمایشی است.", "software-lesson-1")
+      .run();
+
+    const lesson = await getPublishedLessonBySlug(db, "software", "problem-framing");
+    expect(lesson).toMatchObject({
+      slug: "problem-framing",
+      courseSlug: "software",
+      courseTitle: "پایه‌های مهندسی نرم‌افزار",
+      moduleTitle: "تفکر محاسباتی",
+      paragraphs: ["## عنوان درس", "این یک پاراگراف آزمایشی است."],
     });
   });
 

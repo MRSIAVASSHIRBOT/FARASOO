@@ -1,13 +1,33 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
+import { cloudflareContext } from "../lib/cloudflare-context";
+import { listPublishedCourses } from "../lib/academy-repository";
 import { learningPaths, projectShowcase } from "../lib/content";
+
+export async function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  const courses = env.DB ? await listPublishedCourses(env.DB) : null;
+  return { courses };
+}
 
 export const meta: Route.MetaFunction = () => [
   { title: "فراسو | خانه" },
   { name: "description", content: "مسیر یادگیری، ساخت پروژه و کشف ایده‌های تازه در فراسو." },
 ];
 
-export default function Home() {
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const accentBySlug: Record<string, string> = {
+    software: "path-cyan",
+    ai: "path-violet",
+    systems: "path-amber",
+  };
+  const paths = loaderData.courses === null
+    ? learningPaths
+    : loaderData.courses.map((course) => ({
+        ...course,
+        accent: accentBySlug[course.slug] ?? "path-cyan",
+      }));
+
   return <>
     <section className="hero-section">
       <div className="hero-copy">
@@ -33,10 +53,10 @@ export default function Home() {
     <section className="content-section">
       <div className="section-topline"><div><span className="eyebrow">LEARNING PATHS</span><h2>مسیرهایی برای <em>رشد واقعی</em></h2></div><Link to="/academy" className="text-link">همهٔ مسیرها <ArrowIcon /></Link></div>
       <div className="path-grid">
-        {learningPaths.map((path, index) => <article className={`path-card ${path.accent}`} key={path.id}>
+        {paths.map((path, index) => <article className={`path-card ${path.accent}`} key={path.id}>
           <div className="path-card-top"><span className="path-number">0{index + 1}</span><span className="path-arrow">↗</span></div>
           <div><span className="card-overline">{path.level}</span><h3>{path.title}</h3><p>{path.description}</p></div>
-          <div className="path-card-bottom"><span>{path.lessons} فصل پیشنهادی</span><span>مسیر مرحله‌ای</span></div>
+          <div className="path-card-bottom"><span>{path.lessons} درس در سرفصل</span><span>مسیر مرحله‌ای</span></div>
         </article>)}
       </div>
     </section>

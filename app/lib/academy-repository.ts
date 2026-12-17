@@ -153,3 +153,82 @@ export async function getPublishedCourseBySlug(
     modules,
   };
 }
+
+
+export type PublishedLesson = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  courseSlug: string;
+  courseTitle: string;
+  courseLevel: string;
+  moduleTitle: string | null;
+  paragraphs: string[];
+  readTime: string;
+};
+
+type LessonBodyRow = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  body_markdown: string;
+  course_slug: string;
+  course_title: string;
+  course_level: string;
+  module_title: string | null;
+};
+
+/**
+ * Returns a lesson only when its course is public and the lesson is
+ * explicitly published with a non-empty body.
+ */
+export async function getPublishedLessonBySlug(
+  db: EditorialD1,
+  courseSlug: string,
+  lessonSlug: string,
+): Promise<PublishedLesson | undefined> {
+  if (
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(courseSlug) ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(lessonSlug)
+  ) {
+    return undefined;
+  }
+
+  const row = await db
+    .prepare(
+      "SELECT l.id, l.slug, l.title, l.summary, l.body_markdown, " +
+        "c.slug AS course_slug, c.title AS course_title, c.level AS course_level, " +
+        "m.title AS module_title " +
+        "FROM lessons AS l " +
+        "INNER JOIN courses AS c ON c.id = l.course_id " +
+        "LEFT JOIN course_modules AS m ON m.id = l.module_id " +
+        "WHERE c.slug = ? AND l.slug = ? " +
+        "AND c.status = 'published' AND l.status = 'published' " +
+        "AND length(trim(l.body_markdown)) > 0 LIMIT 1",
+    )
+    .bind(courseSlug, lessonSlug)
+    .first<LessonBodyRow>();
+
+  if (!row) return undefined;
+
+  const paragraphs = row.body_markdown
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const wordCount = row.body_markdown.trim().split(/\s+/).filter(Boolean).length;
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    courseSlug: row.course_slug,
+    courseTitle: row.course_title,
+    courseLevel: row.course_level,
+    moduleTitle: row.module_title,
+    paragraphs,
+    readTime: Math.max(1, Math.ceil(wordCount / 200)) + " دقیقه",
+  };
+}
