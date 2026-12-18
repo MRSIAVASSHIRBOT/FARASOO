@@ -263,7 +263,7 @@ html[data-theme="iris"]{--accent:#b9a6e8;--accent2:#9274cf;--accent-soft:rgba(18
 .learning-activity-option input{flex:0 0 auto;margin:5px 0 0;accent-color:var(--accent)}
 .learning-activity-option span{min-width:0;overflow-wrap:anywhere}
 .learning-activity-actions{display:flex;justify-content:flex-start;margin-top:13px}
-.learning-activity-submit,.learning-activity-retry{min-height:38px;padding:0 17px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:#102222;font:700 10px inherit;cursor:pointer}
+.learning-activity-submit,.learning-activity-retry{min-height:38px;padding:0 17px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:#102222;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
 .learning-activity-submit:disabled{opacity:.45;cursor:not-allowed}
 .learning-activity-retry{background:transparent;color:var(--accent)}
 .learning-activity-feedback{margin-top:13px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg2);font-size:10px;line-height:2}
