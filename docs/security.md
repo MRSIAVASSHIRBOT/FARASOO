@@ -1,13 +1,17 @@
 # امنیت و حریم خصوصی
 
 ## مرزهای نسخهٔ اولیه
+
 - این نسخه سیستم ثبت‌نام یا ورود ندارد.
-- یادداشت‌های Workspace فقط در localStorage مرورگر ذخیره می‌شوند؛ محرمانه یا همگام‌شده با سرور نیستند.
+- یادداشت‌های Workspace فقط در `localStorage` مرورگر ذخیره می‌شوند؛ محرمانه یا همگام‌شده با سرور نیستند.
 - هیچ prompt یا داده‌ای به مدل AI ارسال نمی‌شود.
 - هیچ پیام یا خبری به تلگرام ارسال نمی‌شود.
-- هیچ داده‌ای به D1/R2 ارسال نمی‌شود، چون هنوز منابع ابری provision و bind نشده‌اند.
+- D1 فقط در Preview به Worker متصل است و برای خواندن محتوای عمومی منتشرشدهٔ آکادمی و تحریریه استفاده می‌شود. هیچ دادهٔ خصوصی کاربر یا اطلاعات احراز هویت در آن ذخیره نشده است.
+- Production هنوز D1 binding ندارد. دیتابیس‌های HUB، EL و سایر پروژه‌ها به فراسو متصل نیستند.
+- R2 هنوز provision یا bind نشده است.
 
 ## قواعد توسعه
+
 1. کلیدهای API، bot token، session secret و credentialها فقط به‌صورت Worker secret تنظیم شوند.
 2. دادهٔ خصوصی هر کاربر با شناسهٔ مالک ذخیره شود و مالکیت در هر عملیات سمت سرور بررسی گردد.
 3. دسترسی مدیر با role/policy سمت سرور اعمال شود.
@@ -17,12 +21,14 @@
 7. برای production، rate limit، CSRF، session rotation، audit log، error monitoring و backup/export مستقل بررسی شوند.
 
 ## محدودیت حقوقی و محصولی
-صفحات Privacy، Terms و Contact باید پیش از ثبت‌نام عمومی و جمع‌آوری دادهٔ کاربر نوشته و بازبینی شوند. وضعیت فعلی نباید به‌عنوان سامانهٔ احراز هویت یا فضای ابری امن معرفی شود.
 
+صفحات Privacy، Terms و Contact باید پیش از ثبت‌نام عمومی و جمع‌آوری دادهٔ کاربر نوشته و بازبینی شوند. وضعیت فعلی نباید به‌عنوان سامانهٔ احراز هویت یا فضای ابری امن معرفی شود.
 
 ## D1 environment policy
 
-The Worker receives a local-only D1 binding in development and test modes. Production receives a D1 binding only when the existing database UUID is explicitly supplied through `FRASO_D1_DATABASE_ID`. A missing production ID does not trigger automatic remote database provisioning.
+The Worker receives a local-only D1 binding in development and test modes. The Preview environment has a dedicated EU D1 database for public academy and editorial content. Production receives a D1 binding only when an existing database UUID is explicitly supplied through `FRASO_D1_DATABASE_ID`; the current Production setting is unbound.
+
+Thirteen project migrations have been applied to the dedicated Preview database. They create the editorial and academy schema and seed public course outlines, approved lesson bodies and an initial editorial guide. No user account, private workspace document, API credential or session secret has been added.
 
 For local development, start `cf dev`, then list the local D1 database to obtain its UUID and apply migrations using the local-only flag:
 
@@ -33,17 +39,15 @@ cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
 
 Never omit `--local` for this development step. The production database ID must only be configured after the database has been deliberately created and reviewed.
 
-
 ## Workspace ownership boundary
 
 The server-side Workspace repository is owner-scoped on every list, read, update and delete query. It accepts an owner ID as an explicit argument but does not establish identity itself. Callers must obtain that ID from a verified server-side session; request bodies, URL parameters and browser storage are never authoritative identity sources.
 
 The repository is deliberately not connected to a public route until the authentication/session layer exists. The current browser scratchpad remains local to the current browser profile and must not be used to store passwords, API keys or other secrets.
 
-
 ## Authentication decision
 
-The selected implementation baseline is recorded in [ADR-0001](architecture/decisions/0001-authentication-provider.md). Better Auth is planned, but has not been installed or enabled yet. Public sign-up remains disabled until a D1 database, canonical domain, Worker secret, email verification/reset delivery, staging tests and reviewed privacy terms are ready.
+The selected implementation baseline is recorded in [ADR-0001](architecture/decisions/0001-authentication-provider.md). Better Auth is planned, but has not been installed or enabled yet. Public sign-up remains disabled until a canonical domain, Worker secret, email verification/reset delivery, staging tests and reviewed privacy terms are ready.
 
 ## نشانگر پیشرفت آکادمی در نسخهٔ فعلی
 
