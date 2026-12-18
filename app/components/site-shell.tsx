@@ -21,23 +21,38 @@ const navItems = [
 export function SiteShell({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemeName>("lagoon");
   const [mode, setMode] = useState<ModeName>("dark");
+  const [preferencesReady, setPreferencesReady] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const location = useLocation();
 
+  // Read saved preferences before allowing the defaults to be written back.
+  // This prevents the first render from overwriting the user's prior choices.
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("fraso-theme");
-    const savedMode = window.localStorage.getItem("fraso-mode");
-    if (themes.some((item) => item.id === savedTheme)) setTheme(savedTheme as ThemeName);
-    if (savedMode === "light" || savedMode === "dark") setMode(savedMode);
+    try {
+      const savedTheme = window.localStorage.getItem("fraso-theme");
+      const savedMode = window.localStorage.getItem("fraso-mode");
+      if (themes.some((item) => item.id === savedTheme)) setTheme(savedTheme as ThemeName);
+      if (savedMode === "light" || savedMode === "dark") setMode(savedMode);
+    } catch {
+      // Keep the accessible defaults when browser storage is unavailable.
+    } finally {
+      setPreferencesReady(true);
+    }
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.mode = mode;
-    window.localStorage.setItem("fraso-theme", theme);
-    window.localStorage.setItem("fraso-mode", mode);
-  }, [theme, mode]);
+
+    if (!preferencesReady) return;
+    try {
+      window.localStorage.setItem("fraso-theme", theme);
+      window.localStorage.setItem("fraso-mode", mode);
+    } catch {
+      // Theme selection still works for the current page without persistence.
+    }
+  }, [theme, mode, preferencesReady]);
 
   useEffect(() => {
     setMenuOpen(false);
