@@ -6,6 +6,7 @@
  */
 export function applySecurityHeaders(request: Request, response: Response): Response {
   const headers = new Headers(response.headers);
+  const requestUrl = new URL(request.url);
 
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");
@@ -13,8 +14,14 @@ export function applySecurityHeaders(request: Request, response: Response): Resp
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
   headers.set("X-Permitted-Cross-Domain-Policies", "none");
 
+  // Preview deployments use workers.dev hostnames and must not be indexed.
+  // Production custom domains are intentionally unaffected by this rule.
+  if (requestUrl.hostname.endsWith(".workers.dev")) {
+    headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
+
   // HSTS is only meaningful over HTTPS. Avoid affecting local HTTP development.
-  if (new URL(request.url).protocol === "https:") {
+  if (requestUrl.protocol === "https:") {
     headers.set("Strict-Transport-Security", "max-age=31536000");
   }
 

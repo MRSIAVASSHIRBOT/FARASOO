@@ -30,7 +30,26 @@ describe("Worker response security headers", () => {
     );
     expect(response.headers.get("X-Permitted-Cross-Domain-Policies")).toBe("none");
     expect(response.headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
+    expect(response.headers.get("X-Robots-Tag")).toBeNull();
     expect(await response.text()).toBe("public page");
+  });
+
+  it("marks workers.dev preview responses as non-indexable", () => {
+    const response = applySecurityHeaders(
+      new Request("https://preview-worker.account.workers.dev/academy"),
+      new Response("preview page"),
+    );
+
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow, noarchive");
+  });
+
+  it("does not add a noindex directive to custom production domains", () => {
+    const response = applySecurityHeaders(
+      new Request("https://fraso.example/academy"),
+      new Response("production page"),
+    );
+
+    expect(response.headers.get("X-Robots-Tag")).toBeNull();
   });
 
   it("does not emit HSTS for local HTTP development", () => {
