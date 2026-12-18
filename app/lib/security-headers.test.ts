@@ -40,7 +40,7 @@ describe("Worker response security headers", () => {
       new Response("preview page"),
     );
 
-    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow, noarchive");
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
   });
 
   it("does not add a noindex directive to custom production domains", () => {

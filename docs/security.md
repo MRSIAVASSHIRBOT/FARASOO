@@ -31,9 +31,9 @@ The Worker applies a baseline header set to its responses:
 - `Permissions-Policy` disables camera, microphone, geolocation, payment and USB APIs.
 - `X-Permitted-Cross-Domain-Policies: none`
 - `Strict-Transport-Security: max-age=31536000` on HTTPS requests only; no `includeSubDomains` directive is set.
-- `X-Robots-Tag: noindex, nofollow, noarchive` on `*.workers.dev` preview hostnames only.
+- `X-Robots-Tag: noindex` on `*.workers.dev` preview hostnames only.
 
-The Preview rule prevents temporary preview deployments from entering search indexes. The custom production domain is not matched by this hostname rule. The public `robots.txt` remains crawlable so search engines can fetch responses and observe the `X-Robots-Tag`; it should not be changed to disallow crawling as a substitute for the response header.
+The Preview rule prevents temporary preview deployments from entering search indexes. Live HTTP checks confirmed the Preview response exposes `X-Robots-Tag: noindex`; the custom production domain is not matched by the Worker hostname rule. The public `robots.txt` remains crawlable so search engines can fetch responses and observe the `X-Robots-Tag`; it should not be changed to disallow crawling as a substitute for the response header.
 
 The Worker-level helper is covered by unit tests for HTTPS, local HTTP, preview-host indexing behavior, header preservation and response-body preservation. A strict Content Security Policy is deliberately not enabled yet: the server-rendered hydration output and any future script, style, image, font and API origins must be inventoried before a policy is selected and tested. These headers are a baseline, not a substitute for authentication, authorization, input validation or a full security review.
 

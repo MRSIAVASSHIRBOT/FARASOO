@@ -17,7 +17,7 @@ export function applySecurityHeaders(request: Request, response: Response): Resp
   // Preview deployments use workers.dev hostnames and must not be indexed.
   // Production custom domains are intentionally unaffected by this rule.
   if (requestUrl.hostname.endsWith(".workers.dev")) {
-    headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    headers.set("X-Robots-Tag", "noindex");
   }
 
   // HSTS is only meaningful over HTTPS. Avoid affecting local HTTP development.
