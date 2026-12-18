@@ -61,7 +61,7 @@ export default function Workspace() {
       </div>
       <aside className="workspace-side">
         <div className="ai-status-card"><div className="ai-status-top"><span className="ai-orb">✳</span><span className="connection-badge"><i /> اتصال در انتظار تنظیم</span></div><span className="eyebrow">AI ENGINE</span><h3>همکاری هوشمند، با اتصال واقعی.</h3><p>موتور AI هنوز به سرویس امن متصل نشده است. پس از تکمیل اتصال سمت سرور به HUB_AI یا ارائه‌دهندهٔ منتخب، این بخش فعال می‌شود.</p><button className="button button-disabled" type="button" disabled>گفت‌وگو با AI — در فاز بعد</button></div>
-        <div className="quick-prompts"><span className="eyebrow">IDEA STARTERS</span><h3>از کجا شروع کنیم؟</h3>{starters.map((prompt, index) => <button type="button" key={prompt} onClick={() => setDraft((current) => current ? `${current}\\n\\n${prompt}:\\n` : `${prompt}:\\n`)}><span>0{index + 1}</span>{prompt}<b>↙</b></button>)}</div>
+        <div className="quick-prompts"><span className="eyebrow">IDEA STARTERS</span><h3>از کجا شروع کنیم؟</h3>{starters.map((prompt, index) => <button type="button" key={prompt} onClick={() => setDraft((current) => current ? `${current}\n\n${prompt}:\n` : `${prompt}:\n`)}><span>0{index + 1}</span>{prompt}<b>↙</b></button>)}</div>
         <div className="privacy-note"><span>◇</span><p>یادداشت‌ها در همین مرورگر و بدون رمزنگاری اختصاصی ذخیره می‌شوند. رمز عبور، کلید API یا اطلاعات حساس را اینجا ننویس؛ همگام‌سازی حساب کاربری هنوز فعال نیست.</p></div>
       </aside>
     </section>
