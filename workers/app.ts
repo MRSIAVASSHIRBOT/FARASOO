@@ -1,5 +1,6 @@
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { cloudflareContext } from "../app/lib/cloudflare-context";
+import { applySecurityHeaders } from "../app/lib/security-headers";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -7,9 +8,11 @@ const requestHandler = createRequestHandler(
 );
 
 export default {
-  fetch(request, env, ctx) {
+  async fetch(request, env, ctx) {
     const routerContext = new RouterContextProvider();
     routerContext.set(cloudflareContext, { env, ctx });
-    return requestHandler(request, routerContext);
+
+    const response = await requestHandler(request, routerContext);
+    return applySecurityHeaders(request, response);
   },
 } satisfies ExportedHandler<Env>;
