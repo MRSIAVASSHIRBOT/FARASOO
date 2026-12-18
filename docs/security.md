@@ -20,6 +20,20 @@
 6. داده‌های شخصی غیرضروری جمع‌آوری نشوند.
 7. برای production، rate limit، CSRF، session rotation، audit log، error monitoring و backup/export مستقل بررسی شوند.
 
+
+## Browser response security headers
+
+The Worker applies a baseline header set to its responses:
+
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy` disables camera, microphone, geolocation, payment and USB APIs.
+- `X-Permitted-Cross-Domain-Policies: none`
+- `Strict-Transport-Security: max-age=31536000` on HTTPS requests only; no `includeSubDomains` directive is set.
+
+The Worker-level helper is covered by unit tests for HTTPS, local HTTP, header preservation and response-body preservation. A strict Content Security Policy is deliberately not enabled yet: the server-rendered hydration output and any future script, style, image, font and API origins must be inventoried before a policy is selected and tested. These headers are a baseline, not a substitute for authentication, authorization, input validation or a full security review.
+
 ## محدودیت حقوقی و محصولی
 
 صفحات Privacy، Terms و Contact باید پیش از ثبت‌نام عمومی و جمع‌آوری دادهٔ کاربر نوشته و بازبینی شوند. وضعیت فعلی نباید به‌عنوان سامانهٔ احراز هویت یا فضای ابری امن معرفی شود.
