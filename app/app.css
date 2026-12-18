@@ -179,3 +179,72 @@ html[data-theme="iris"]{--accent:#b9a6e8;--accent2:#9274cf;--accent-soft:rgba(18
 .academy-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .25s ease}
 .academy-progress-panel p{margin:0;color:var(--muted);font-size:10px;line-height:1.9}
 @media(max-width:600px){.lesson-progress-control{align-items:stretch;flex-direction:column;padding:17px}.lesson-progress-control .button{width:100%}.academy-progress-panel{padding:14px}}
+
+
+/* Fraso interactive Python class: a scene-based, accessible teaching player. */
+.python-class-section{margin:34px 0 42px;padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,var(--bg2),var(--bg));box-shadow:0 20px 55px rgba(0,0,0,.12)}
+.python-class-intro{margin-bottom:20px}
+.python-class-intro>.eyebrow{color:var(--accent)}
+.python-class-heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-top:8px}
+.python-class-heading-row h2{margin:0;font-size:clamp(23px,3vw,32px);line-height:1.6}
+.python-class-heading-row p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:2}
+.python-class-meta{display:flex;flex-wrap:wrap;gap:7px}
+.python-class-meta span{padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;white-space:nowrap}
+.python-class-layout{display:grid;grid-template-columns:minmax(190px,.32fr) minmax(0,1fr);gap:14px;align-items:start}
+.python-class-rail,.python-class-player{min-width:0;border:1px solid var(--line);border-radius:17px;background:var(--bg)}
+.python-class-rail{padding:13px;display:grid;gap:8px}
+.python-class-rail-heading{display:flex;justify-content:space-between;align-items:center;padding:5px 5px 10px;color:var(--text);font-size:12px;font-weight:800}
+.python-class-rail-heading small{color:var(--accent);font-size:10px}
+.python-class-chapter{display:flex;align-items:center;gap:10px;width:100%;padding:11px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--text);text-align:right;cursor:pointer;transition:background .18s,border-color .18s}
+.python-class-chapter:hover{background:var(--bg2)}
+.python-class-chapter.is-active{border-color:var(--line2);background:var(--accent-soft)}
+.python-class-chapter-number{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:9px;background:var(--bg2);color:var(--accent);font:700 11px ui-monospace,monospace;direction:ltr}
+.python-class-chapter-copy{display:grid;gap:4px;min-width:0}
+.python-class-chapter-copy strong{font-size:11px;line-height:1.8}
+.python-class-chapter-copy small{color:var(--muted);font-size:9px}
+.python-class-player{padding:15px;outline:none}
+.python-class-player:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.python-class-player-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:1px 2px 13px;color:var(--muted);font-size:10px}
+.python-class-live-dot{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.python-class-separator{padding:0 5px;color:var(--faint)}
+.python-class-scene-count{color:var(--accent);white-space:nowrap}
+.python-class-studio{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr}
+.python-class-code-panel,.python-class-terminal-panel{min-width:0;min-height:220px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#091319;color:#e3f0ef;text-align:left;direction:ltr}
+.python-class-panel-head{height:39px;display:flex;align-items:center;gap:8px;padding:0 11px;border-bottom:1px solid rgba(255,255,255,.09);color:#c4d5d4;font:11px ui-monospace,monospace}
+.python-class-panel-head small{margin-left:auto;color:#829694;font:9px Vazirmatn,Tahoma,sans-serif}
+.python-class-file-icon,.python-class-terminal-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgba(85,207,190,.13);color:#76d6c7;font:700 9px ui-monospace,monospace}
+.python-class-terminal-icon{font-size:11px}
+.python-class-code{min-height:150px;margin:0;padding:16px 13px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#d9ece8;font:12px/2 ui-monospace,SFMono-Regular,Consolas,monospace}
+.python-class-code code{font:inherit}
+.python-class-code-foot{display:flex;justify-content:space-between;padding:8px 12px;border-top:1px solid rgba(255,255,255,.08);color:#7f9a96;font:9px ui-monospace,monospace}
+.python-class-caret,.python-class-terminal-caret{display:inline-block;width:7px;height:14px;margin-right:2px;vertical-align:middle;background:#65d4c2;animation:python-class-blink 1s steps(2,start) infinite}
+@keyframes python-class-blink{to{visibility:hidden}}
+.python-class-terminal-body{padding:15px 13px;color:#c5d8d2;font:11px/2 ui-monospace,SFMono-Regular,Consolas,monospace}
+.python-class-terminal-prompt{margin-bottom:13px;color:#7eaaa0}
+.python-class-output-line{min-height:22px;color:#e4f2ee;overflow-wrap:anywhere}
+.python-class-terminal-wait{color:#81938f;font:10px/2 Vazirmatn,Tahoma,sans-serif}
+.python-class-caption-area{margin-top:11px;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);direction:rtl}
+.python-class-caption-label{color:var(--accent);font-size:9px;font-weight:800}
+.python-class-caption-area p{margin:7px 0;color:var(--text);font-size:13px;font-weight:700;line-height:2}
+.python-class-caption-area p.python-class-caption-muted{color:var(--muted);font-weight:400}
+.python-class-caption-area small{display:block;color:var(--muted);font-size:10px;line-height:2}
+.python-class-timeline{position:relative;margin:16px 2px 10px}
+.python-class-time-row{display:flex;justify-content:space-between;margin-bottom:5px;color:var(--muted);font:10px ui-monospace,monospace;direction:ltr}
+.python-class-timeline input{display:block;width:100%;height:7px;margin:0;border-radius:99px;appearance:none;background:linear-gradient(to right,var(--accent) 0 var(--python-class-progress),var(--line) var(--python-class-progress) 100%);cursor:pointer;direction:ltr}
+.python-class-timeline input::-webkit-slider-thumb{width:15px;height:15px;border:3px solid var(--bg);border-radius:50%;appearance:none;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.python-class-timeline input::-moz-range-thumb{width:10px;height:10px;border:3px solid var(--bg);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.python-class-timeline-chapters{position:absolute;top:24px;left:0;right:0;display:flex;justify-content:space-between;pointer-events:none}
+.python-class-timeline-chapters button{width:2px;height:7px;padding:0;border:0;background:var(--muted)}
+.python-class-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.python-class-control-group{display:flex;gap:7px;flex-wrap:wrap}
+.python-class-control-group button{min-height:35px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--text);font:10px Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+.python-class-control-group button:hover,.python-class-control-group button.is-enabled{border-color:var(--line2);color:var(--accent)}
+.python-class-control-group button.python-class-play{display:flex;align-items:center;gap:8px;padding:0 15px;border-color:transparent;background:var(--accent);color:#06201d;font-weight:800}
+.python-class-player-hint{margin-top:12px;color:var(--faint);font-size:9px;line-height:1.8}
+.python-class-disclaimer{margin:12px 3px 0;color:var(--muted);font-size:10px;line-height:2}
+.python-class-player:fullscreen{width:100%;height:100%;overflow:auto;padding:clamp(16px,4vw,48px);border:0;border-radius:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center}
+.python-class-player:fullscreen .python-class-studio{min-height:38vh}
+.python-class-player:fullscreen .python-class-code-panel,.python-class-player:fullscreen .python-class-terminal-panel{min-height:38vh}
+@media(max-width:900px){.python-class-layout{grid-template-columns:1fr}.python-class-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.python-class-rail-heading{grid-column:1/-1}.python-class-chapter{min-width:0}}
+@media(max-width:600px){.python-class-section{padding:15px;margin:25px 0;border-radius:16px}.python-class-heading-row{align-items:flex-start;flex-direction:column}.python-class-heading-row h2{font-size:23px}.python-class-meta span{font-size:9px}.python-class-rail{grid-template-columns:1fr 1fr;padding:9px;gap:5px}.python-class-chapter{padding:8px 6px;gap:7px}.python-class-chapter-number{flex-basis:27px;width:27px;height:27px}.python-class-chapter-copy strong{font-size:9px}.python-class-player{padding:10px}.python-class-studio{grid-template-columns:1fr}.python-class-code-panel,.python-class-terminal-panel{min-height:160px}.python-class-code{min-height:100px;padding:12px;font-size:11px}.python-class-terminal-body{min-height:90px;padding:10px}.python-class-controls{align-items:stretch;flex-direction:column}.python-class-control-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.python-class-control-group button{padding:0 6px;font-size:9px}.python-class-control-group button.python-class-play{justify-content:center}.python-class-player-hint{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.python-class-caret,.python-class-terminal-caret{animation:none}.python-class-chapter{transition:none}}
