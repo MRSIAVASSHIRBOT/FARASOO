@@ -33,6 +33,12 @@ describe("interactive Python class curriculum", () => {
     expect(last.id).toBe("wrap-up");
   });
 
+  it("provides one formative checkpoint in every chapter", () => {
+    expect(pythonClassChapters.every((chapter) =>
+      chapter.scenes.filter((scene) => scene.activity).length === 1,
+    )).toBe(true);
+  });
+
   it("provides a 2 minute 55 second class timeline", () => {
     expect(pythonClassTotalDuration).toBe(175);
   });

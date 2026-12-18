@@ -248,3 +248,28 @@ html[data-theme="iris"]{--accent:#b9a6e8;--accent2:#9274cf;--accent-soft:rgba(18
 @media(max-width:900px){.python-class-layout{grid-template-columns:1fr}.python-class-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.python-class-rail-heading{grid-column:1/-1}.python-class-chapter{min-width:0}}
 @media(max-width:600px){.python-class-section{padding:15px;margin:25px 0;border-radius:16px}.python-class-heading-row{align-items:flex-start;flex-direction:column}.python-class-heading-row h2{font-size:23px}.python-class-meta span{font-size:9px}.python-class-rail{grid-template-columns:1fr 1fr;padding:9px;gap:5px}.python-class-chapter{padding:8px 6px;gap:7px}.python-class-chapter-number{flex-basis:27px;width:27px;height:27px}.python-class-chapter-copy strong{font-size:9px}.python-class-player{padding:10px}.python-class-studio{grid-template-columns:1fr}.python-class-code-panel,.python-class-terminal-panel{min-height:160px}.python-class-code{min-height:100px;padding:12px;font-size:11px}.python-class-terminal-body{min-height:90px;padding:10px}.python-class-controls{align-items:stretch;flex-direction:column}.python-class-control-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.python-class-control-group button{padding:0 6px;font-size:9px}.python-class-control-group button.python-class-play{justify-content:center}.python-class-player-hint{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.python-class-caret,.python-class-terminal-caret{animation:none}.python-class-chapter{transition:none}}
+
+
+/* Reusable formative activity used by interactive academy experiences */
+.learning-activity{margin:18px 0 4px;padding:20px;border:1px solid var(--line2);border-radius:16px;background:var(--panel)}
+.learning-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.learning-activity-kicker{color:var(--accent);font:8px Arial,sans-serif;letter-spacing:1.5px;direction:ltr}
+.learning-activity-type{color:var(--faint);font-size:9px}
+.learning-activity-fieldset{min-width:0;margin:0;padding:0;border:0}
+.learning-activity-fieldset legend{width:100%;margin-bottom:13px;font-size:13px;font-weight:700;line-height:2}
+.learning-activity-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.learning-activity-option{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg2);color:var(--muted);font-size:10px;line-height:1.9;cursor:pointer;transition:border-color var(--tr),background var(--tr)}
+.learning-activity-option:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.learning-activity-option input{flex:0 0 auto;margin:5px 0 0;accent-color:var(--accent)}
+.learning-activity-option span{min-width:0;overflow-wrap:anywhere}
+.learning-activity-actions{display:flex;justify-content:flex-start;margin-top:13px}
+.learning-activity-submit,.learning-activity-retry{min-height:38px;padding:0 17px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:#102222;font:700 10px inherit;cursor:pointer}
+.learning-activity-submit:disabled{opacity:.45;cursor:not-allowed}
+.learning-activity-retry{background:transparent;color:var(--accent)}
+.learning-activity-feedback{margin-top:13px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg2);font-size:10px;line-height:2}
+.learning-activity-feedback strong{display:block;color:var(--text)}
+.learning-activity-feedback p{margin:4px 0 0;color:var(--muted)}
+.learning-activity-feedback.is-correct{border-color:rgba(65,169,126,.45)}
+.learning-activity-feedback.is-incorrect{border-color:rgba(208,158,92,.45)}
+@media(max-width:700px){.learning-activity{padding:15px}.learning-activity-options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.learning-activity-option{transition:none}}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
+import { InteractiveLearningActivity } from "./interactive-learning-activity";
 import {
   getPythonSceneAtTime,
   pythonClassChapters,
@@ -36,6 +37,10 @@ export function InteractivePythonClass() {
   }, [currentTime]);
 
   const active = useMemo(() => getPythonSceneAtTime(currentTime), [currentTime]);
+
+  useEffect(() => {
+    if (active.scene.activity) setPlaying(false);
+  }, [active.scene.id]);
   const sceneProgress = Math.min(1, Math.max(0, (currentTime - active.start) / active.scene.duration));
   const typedLength = Math.floor(active.scene.code.length * sceneProgress);
   const visibleCode = active.scene.code.slice(0, typedLength);
@@ -143,6 +148,13 @@ export function InteractivePythonClass() {
             {subtitlesOn ? <p aria-live="polite">{active.scene.caption}</p> : <p className="python-class-caption-muted">زیرنویس خاموش است.</p>}
             <small>{active.scene.explanation}</small>
           </div>
+
+          {active.scene.activity && (
+            <InteractiveLearningActivity
+              key={active.scene.activity.id}
+              activity={active.scene.activity}
+            />
+          )}
 
           <div className="python-class-timeline">
             <div className="python-class-time-row"><span>{formatTime(currentTime)}</span><span>{formatTime(pythonClassTotalDuration)}</span></div>
