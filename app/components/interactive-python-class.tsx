@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
 import {
   getPythonSceneAtTime,
   pythonClassChapters,
@@ -17,25 +18,28 @@ export function InteractivePythonClass() {
   const [playing, setPlaying] = useState(false);
   const [speedIndex, setSpeedIndex] = useState(0);
   const [subtitlesOn, setSubtitlesOn] = useState(true);
-  const playerRef = useRef<HTMLElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
       setCurrentTime((value) => {
         const next = Math.min(pythonClassTotalDuration, value + 0.1 * speeds[speedIndex]);
-        if (next >= pythonClassTotalDuration) setPlaying(false);
         return next;
       });
     }, 100);
     return () => window.clearInterval(timer);
   }, [playing, speedIndex]);
 
+  useEffect(() => {
+    if (currentTime >= pythonClassTotalDuration) setPlaying(false);
+  }, [currentTime]);
+
   const active = useMemo(() => getPythonSceneAtTime(currentTime), [currentTime]);
   const sceneProgress = Math.min(1, Math.max(0, (currentTime - active.start) / active.scene.duration));
   const typedLength = Math.floor(active.scene.code.length * sceneProgress);
   const visibleCode = active.scene.code.slice(0, typedLength);
-  const outputCount = Math.floor(active.scene.output.length * Math.max(0, (sceneProgress - 0.58) / 0.42));
+  const outputCount = Math.ceil(active.scene.output.length * Math.max(0, (sceneProgress - 0.58) / 0.42));
   const visibleOutput = active.scene.output.slice(0, outputCount);
   const chapterIndex = pythonClassChapters.findIndex((chapter) => chapter.id === active.chapter.id);
   const sceneIndex = active.chapter.scenes.findIndex((scene) => scene.id === active.scene.id);
@@ -58,7 +62,7 @@ export function InteractivePythonClass() {
     setPlaying((value) => !value);
   }
 
-  function handleKeys(event: React.KeyboardEvent<HTMLElement>) {
+  function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
     if (target.closest("button, input, textarea, select")) return;
     if (event.code === "Space") {
@@ -150,7 +154,7 @@ export function InteractivePythonClass() {
               step={0.1}
               value={currentTime}
               onChange={(event) => seek(Number(event.target.value))}
-              style={{ "--python-class-progress": progressPercent + "%" } as React.CSSProperties}
+              style={{ "--python-class-progress": progressPercent + "%" } as CSSProperties}
             />
             <div className="python-class-timeline-chapters">{pythonClassChapters.map((chapter, index) => (
               <button type="button" key={chapter.id} onClick={() => { jumpToChapter(index); setPlaying(false); }} aria-label={"رفتن به فصل " + (index + 1)} />
