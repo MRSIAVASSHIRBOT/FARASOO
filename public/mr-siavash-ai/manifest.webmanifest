@@ -1,0 +1,20 @@
+{
+  "name": "MR_SIAVASH_AI | آموزش پروژه‌محور",
+  "short_name": "MR_SIAVASH_AI",
+  "description": "مسیرهای فارسی برای یادگیری برنامه‌نویسی، هوش مصنوعی و امنیت دفاعی با تمرین و پروژه.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111820",
+  "theme_color": "#111820",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
