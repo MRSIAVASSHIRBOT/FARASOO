@@ -22,6 +22,7 @@ const navItems = [
   { to: "/workspace", label: "فضای کار", end: false },
   { to: "/search", label: "جست‌وجو", end: false },
   { to: "/about", label: "درباره", end: false },
+  { to: "/mr-siavash-ai/", label: "MR_SIAVASH_AI", end: false },
   { to: "/telegram", label: "ربات تلگرام", end: false },
 ];
 
