@@ -110,15 +110,15 @@ export default function Workspace() {
         }}>پاک‌کردن یادداشت</button></div>
         <div className="workspace-backup-tools">
           <button type="button" className="copy-link-button" onClick={handleBackupExport}>دانلود نسخهٔ پشتیبان</button>
-          <label className="copy-link-button workspace-backup-import" htmlFor="workspace-backup-file">بازیابی از فایل</label>
           <input
             id="workspace-backup-file"
             ref={backupInputRef}
+            className="sr-only"
             type="file"
             accept=".json,application/json"
-            hidden
             onChange={handleBackupImport}
           />
+          <label className="copy-link-button workspace-backup-import" htmlFor="workspace-backup-file">بازیابی از فایل</label>
         </div>
         <p className="workspace-backup-status" role="status" aria-live="polite">
           {backupMessage || "می‌توانی یادداشت را به فایل JSON پشتیبان تبدیل کنی و بعداً در همین مرورگر بازیابی کنی."}
