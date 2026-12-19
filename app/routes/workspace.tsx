@@ -100,7 +100,7 @@ export default function Workspace() {
       : "در حال بازیابی";
 
   return <div className="page-wrap workspace-wrap">
-    <section className="page-hero workspace-hero"><span className="eyebrow">PERSONAL STUDIO / WORKSPACE</span><h1>جایی برای<br /><em>فکرهایی که می‌سازند.</em></h1><p className="page-lead">یادداشت کن، ایده را روشن‌تر کن و قدم بعدی را مشخص کن. این نسخه یادداشت‌ها را فقط در پروفایل همین مرورگر ذخیره می‌کند و هنوز همگام‌سازی ابری ندارد.</p></section>
+    <section className="page-hero workspace-hero"><span className="eyebrow">PERSONAL STUDIO / WORKSPACE</span><h1>جایی برای<br /><em>فکرهایی که می‌سازند.</em></h1><p className="page-lead">یادداشت کن، ایده را روشن‌تر کن و قدم بعدی را مشخص کن. در این نسخه یادداشت‌ها فقط در فضای ذخیره‌سازی همین مرورگر روی همین دستگاه نگهداری می‌شوند؛ حساب کاربری، پروفایل ابری و همگام‌سازی بین دستگاه‌ها هنوز فعال نیست.</p></section>
     <section className="workspace-grid">
       <div className="workspace-editor"><div className="workspace-toolbar"><div><span className="eyebrow">SCRATCHPAD / 001</span><h2>دفتر ایده‌ها</h2></div><span className={`save-indicator ${saveState === "saved" ? "is-saving" : ""}`} role="status" aria-live="polite"><i />{saveLabel}</span></div>
         <label className="sr-only" htmlFor="workspace-draft">یادداشت شخصی</label>
