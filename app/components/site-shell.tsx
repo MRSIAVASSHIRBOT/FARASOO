@@ -94,7 +94,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <button className="theme-trigger" type="button" aria-label="انتخاب رنگ و سبک نمایش" aria-expanded={themeOpen} aria-controls="theme-options" onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
           {themeOpen && <div className="theme-menu" id="theme-options" role="group" aria-label="انتخاب رنگ و سبک"><div className="theme-menu-label">رنگ امضای فراسو</div>{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} aria-pressed={theme === item.id} onClick={() => { setTheme(item.id); }}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}<div className="theme-menu-divider" /><div className="theme-menu-label">حال‌وهوای طراحی</div><div className="atmosphere-options">{atmospheres.map((item) => <button className={`atmosphere-option ${atmosphere === item.id ? "is-selected" : ""}`} type="button" key={item.id} aria-pressed={atmosphere === item.id} onClick={() => setAtmosphere(item.id)}><strong>{item.label}</strong><small>{item.note}</small></button>)}</div></div>}
         </div>
-        <Link to="/workspace" className="header-cta">ورود به فضای کار <ArrowIcon /></Link>
+        <Link to="/workspace" className="header-cta">بازکردن دفتر کار <ArrowIcon /></Link>
       </div>
     </header>
     <main id="main-content" tabIndex={-1} className="site-main">{children}</main>
