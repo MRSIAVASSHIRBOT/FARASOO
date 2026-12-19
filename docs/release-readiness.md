@@ -18,6 +18,14 @@ The following items are implemented in the Preview build and passed the latest G
 - HTML responses request revalidation; hash-named assets retain their separate cache behavior.
 - Security headers and real 404 behavior are enabled.
 
+## Telegram connection
+
+- The Fraso site links directly to the official `@MR_SIAVASH_EL_AI_BOT` through the `/telegram` page and shared site navigation.
+- Published article pages prepare a user-editable Telegram message containing the article title, short summary and absolute article URL. The user must press Send in Telegram; the website does not send chat messages automatically.
+- The EL_AI Worker owns bot commands, Telegram identity, and message delivery. Its owner-only `/post` command creates a 15-minute encrypted draft and requires explicit owner confirmation before publishing to the Fraso channel.
+- Site login and Telegram identity are not linked. Local Workspace notes and private bot data are not synchronized.
+- The Worker has an existing Fraso Bridge API, but the live Worker currently has no `CHATGPT_BRIDGE_SECRET` binding. The unauthenticated public site is therefore not allowed to invoke that server-to-server publishing endpoint; automatic website publishing remains disabled.
+
 ## Deliberately out of scope
 
 - Cloudflare R2/object storage. The current Workspace is text-only; it does not accept user file uploads.

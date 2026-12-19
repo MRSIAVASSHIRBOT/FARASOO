@@ -2,9 +2,10 @@ import { Link } from "react-router";
 import type { Route } from "./+types/news-detail";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedArticleBySlug } from "../lib/editorial-repository";
+import { buildTelegramArticleChatUrl } from "../lib/content";
 import { getArticleBySlug } from "../lib/content";
 
-export async function loader({ params, context }: Route.LoaderArgs) {
+export async function loader({ params, context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const slug = params.slug ?? "";
   const fallbackArticle = env.DB ? undefined : getArticleBySlug(slug);
@@ -19,7 +20,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
         }
       : undefined;
   if (!article) throw new Response("مطلب پیدا نشد", { status: 404 });
-  return { article };
+  return { article, publicOrigin: new URL(request.url).origin };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [
@@ -35,6 +36,15 @@ export default function NewsDetail({ loaderData }: Route.ComponentProps) {
     <div className="article-body">{article.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
       <div className="article-sources"><h2>منابع و ارجاع‌ها</h2>{article.sources.length ? <ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul> : <p>برای این مطلب منبعی ثبت نشده است.</p>}</div>
       <div className="article-integrity"><span>✓</span>این مطلب از مسیر انتشار تحریریهٔ فراسو دریافت شده است.</div>
+      <div className="article-telegram-action">
+        <a
+          className="button button-outline"
+          href={buildTelegramArticleChatUrl(article, loaderData.publicOrigin)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >پرسش دربارهٔ این مطلب در ربات تلگرامی ↗</a>
+        <p>متن فقط در کادر پیام آماده می‌شود؛ ارسال نهایی با انتخاب خودت در تلگرام انجام می‌شود.</p>
+      </div>
     </div>
     <div className="article-back"><Link to="/news" className="button button-outline">بازگشت به خبر و مقاله <span>↗</span></Link></div>
   </article>;

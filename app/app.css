@@ -417,3 +417,24 @@ html[data-atmosphere="orbit"] .project-row:hover{transform:translateX(-4px)}
 .legal-content ul{padding-inline-start:22px}
 .legal-note{margin-top:28px;padding:17px 19px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted);font-size:11px;line-height:2.1}
 @media(max-width:700px){.footer-bottom{align-items:flex-start;flex-direction:column;gap:12px}.footer-legal-links{gap:12px}.legal-content{padding-top:27px}}
+
+/* Fraso ↔ MR_SIAVASH_EL_AI user-initiated Telegram connection */
+.telegram-connection-actions,.closing-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.telegram-connection-identity{display:flex;align-items:center;gap:14px;max-width:520px;margin-top:28px;padding:15px 18px;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(120deg,var(--panel),var(--bg2))}
+.telegram-connection-mark{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;background:var(--accent-soft);color:var(--accent);font-size:24px}
+.telegram-connection-identity div{display:grid;gap:4px;min-width:0}
+.telegram-connection-identity strong{font-size:13px}
+.telegram-connection-identity small{font-size:10px;color:var(--muted);direction:ltr;text-align:right}
+.telegram-connection-status{margin-inline-start:auto;color:var(--accent);font-size:9px;white-space:nowrap}
+.telegram-connection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:40px 0}
+.telegram-connection-grid .editorial-card{min-height:190px}
+.telegram-connection-grid h2{margin:13px 0 8px;font-size:18px}
+.telegram-connection-grid p,.telegram-connection-boundary p{font-size:11px;line-height:2.2;color:var(--muted)}
+.telegram-connection-boundary{margin:30px 0 70px;padding:25px 28px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.telegram-connection-boundary h2{margin:12px 0;font-size:23px}
+.telegram-article-link{color:var(--accent);font-size:10px;font-weight:700;white-space:nowrap}
+.article-telegram-action{display:grid;justify-items:start;gap:8px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.article-telegram-action p{margin:0;color:var(--faint);font-size:10px;line-height:1.9}
+.closing-actions{position:relative;z-index:1}
+@media(max-width:850px){.telegram-connection-grid{grid-template-columns:1fr 1fr}.telegram-connection-grid .editorial-card:last-child{grid-column:1/-1}}
+@media(max-width:700px){.telegram-connection-grid{grid-template-columns:1fr}.telegram-connection-grid .editorial-card:last-child{grid-column:auto}.telegram-connection-boundary{padding:18px}.telegram-connection-identity{gap:10px}.closing-actions{align-items:stretch}.closing-actions .button{width:100%;justify-content:center}}

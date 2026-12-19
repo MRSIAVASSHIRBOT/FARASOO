@@ -3,12 +3,16 @@ import { Link } from "react-router";
 import type { Route } from "./+types/news";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { listPublishedArticles } from "../lib/editorial-repository";
-import { articles as fallbackArticles, buildTelegramTeaser } from "../lib/content";
+import {
+  articles as fallbackArticles,
+  buildTelegramArticleChatUrl,
+  buildTelegramTeaser,
+} from "../lib/content";
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const articles = env.DB ? await listPublishedArticles(env.DB) : fallbackArticles;
-  return { articles };
+  return { articles, publicOrigin: new URL(request.url).origin };
 }
 
 export const meta: Route.MetaFunction = () => [
@@ -100,8 +104,14 @@ export default function News({ loaderData }: Route.ComponentProps) {
             <p>{article.excerpt}</p>
             <div className="news-feature-actions">
               <Link to={"/news/" + article.slug} className="text-link">خواندن مطلب <span>↗</span></Link>
+              <a
+                className="copy-link-button telegram-article-link"
+                href={buildTelegramArticleChatUrl(article, loaderData.publicOrigin)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >پرسش دربارهٔ این مطلب در ربات ↗</a>
               <button className="copy-link-button" type="button" onClick={() => copyTelegram(article.slug)}>
-                {copiedSlug === article.slug ? "متن کپی شد ✓" : copyErrorSlug === article.slug ? "کپی خودکار در دسترس نیست" : "کپی متن تلگرام"}
+                {copiedSlug === article.slug ? "متن کپی شد ✓" : copyErrorSlug === article.slug ? "کپی خودکار در دسترس نیست" : "کپی خلاصه برای تلگرام"}
               </button>
             </div>
           </div>

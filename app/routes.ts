@@ -15,5 +15,6 @@ export default [
   route("about", "routes/about.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),
+  route("telegram", "routes/telegram.tsx"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { articles, buildTelegramTeaser, getArticleBySlug } from "./content";
+import {
+  articles,
+  buildTelegramArticleChatUrl,
+  buildTelegramBotStartUrl,
+  buildTelegramTeaser,
+  getArticleBySlug,
+} from "./content";
 
 describe("content helpers", () => {
   it("finds an article by its exact slug", () => {
@@ -27,6 +33,32 @@ describe("content helpers", () => {
     expect(output).toContain("https://example.test/news/verify-before-share");
     expect(output).toContain(articles[0].telegramTeaser);
     expect(output).toContain("فراسو");
+  });
+
+  it("builds a direct Fraso bot start link with a stable referral marker", () => {
+    const url = new URL(buildTelegramBotStartUrl());
+    expect(url.origin + url.pathname).toBe("https://t.me/MR_SIAVASH_EL_AI_BOT");
+    expect(url.searchParams.get("start")).toBe("from_fraso");
+  });
+
+  it("prepares a user-reviewed article question in the bot chat draft", () => {
+    const url = new URL(buildTelegramArticleChatUrl(articles[0], "https://fraso.example"));
+    expect(url.origin + url.pathname).toBe("https://t.me/MR_SIAVASH_EL_AI_BOT");
+    const prompt = url.searchParams.get("text") ?? "";
+    expect(prompt).toContain(articles[0].title);
+    expect(prompt).toContain("https://fraso.example/news/verify-before-share");
+    expect(prompt).not.toContain("/post ");
+  });
+
+  it("rejects unsafe article slugs and insecure remote website origins", () => {
+    expect(() => buildTelegramArticleChatUrl(
+      { slug: "../admin", title: "x", excerpt: "y" },
+      "https://fraso.example",
+    )).toThrow(/slug/);
+    expect(() => buildTelegramArticleChatUrl(
+      { slug: "safe-slug", title: "x", excerpt: "y" },
+      "http://fraso.example",
+    )).toThrow(/HTTPS/);
   });
 
   it("throws for an invalid base URL", () => {

@@ -68,6 +68,39 @@ export function buildTelegramTeaser(article: Article, baseUrl: string): string {
   ].join("\n");
 }
 
+export const FRASO_TELEGRAM_BOT_URL = "https://t.me/MR_SIAVASH_EL_AI_BOT";
+
+export function buildTelegramBotStartUrl(): string {
+  const url = new URL(FRASO_TELEGRAM_BOT_URL);
+  url.searchParams.set("start", "from_fraso");
+  return url.toString();
+}
+
+export function buildTelegramArticleChatUrl(
+  article: Pick<Article, "slug" | "title" | "excerpt">,
+  baseUrl: string,
+): string {
+  const base = new URL(baseUrl);
+  if (base.protocol !== "https:" && base.hostname !== "localhost" && base.hostname !== "127.0.0.1") {
+    throw new TypeError("Fraso article links must use HTTPS");
+  }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug)) {
+    throw new TypeError("Article slug is invalid");
+  }
+
+  const articleUrl = new URL("/news/" + encodeURIComponent(article.slug), base).toString();
+  const prompt = [
+    "سلام! لطفاً دربارهٔ این مطلب فراسو توضیح بده و نکات اصلی‌اش را روشن کن.",
+    "عنوان: " + article.title.trim().slice(0, 180),
+    "خلاصه: " + article.excerpt.trim().slice(0, 420),
+    "پیوند مقاله: " + articleUrl,
+  ].join("\n").slice(0, 1100);
+
+  const telegramUrl = new URL(FRASO_TELEGRAM_BOT_URL);
+  telegramUrl.searchParams.set("text", prompt);
+  return telegramUrl.toString();
+}
+
 export const learningPathDetails = {
   software: {
     overview: "از تفکر الگوریتمی و مبانی Python تا ساخت، آزمون و تحویل یک نرم‌افزار کاربردی کوچک.",
