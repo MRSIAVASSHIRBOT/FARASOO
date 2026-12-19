@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "sample-tls-validation-failure",
+  "dns_resolved": true,
+  "tcp_connected": true,
+  "tls_valid": false,
+  "http_response_received": false
+}

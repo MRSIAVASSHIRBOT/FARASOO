@@ -1,0 +1,59 @@
+import { readFile, readdir } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+
+const publicRoot = new URL("../../public/", import.meta.url);
+const subAppRoot = new URL("mr-siavash-ai/", publicRoot);
+const productionOrigin = "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev";
+const oldOrigin = "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI";
+
+describe("hosted MR_SIAVASH_AI sub-application", () => {
+  it("ships every HTML page with a return link to the Fraso host", async () => {
+    const paths = await readdir(subAppRoot, { recursive: true });
+    const pages = paths.filter((path) => path.endsWith(".html"));
+    expect(pages).toHaveLength(31);
+
+    const html = await Promise.all(
+      pages.map((path) => readFile(new URL(path, subAppRoot), "utf8")),
+    );
+
+    for (const page of html) {
+      expect(page).toContain("/mr-siavash-ai/fraso-integration.css");
+      expect(page).toContain("/mr-siavash-ai/fraso-integration.js");
+    }
+  });
+
+  it("uses the hosted origin for the home page canonical and social preview URLs", async () => {
+    const page = await readFile(new URL("index.html", subAppRoot), "utf8");
+    expect(page).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/">`);
+    expect(page).toContain(`content="${productionOrigin}/mr-siavash-ai/og-image.svg"`);
+    expect(page).not.toContain(oldOrigin);
+  });
+
+  it("keeps the original service worker scoped to the sub-application", async () => {
+    const worker = await readFile(new URL("sw.js", subAppRoot), "utf8");
+    const manifest = JSON.parse(await readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"));
+
+    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v111"');
+    expect(worker).toContain('"./fraso-integration.css"');
+    expect(worker).toContain('"./fraso-integration.js"');
+    expect(manifest.start_url).toBe("./");
+    expect(manifest.scope).toBe("./");
+  });
+
+  it("uses a full document navigation to enter the independent sub-application", async () => {
+    const shell = await readFile(new URL("../components/site-shell.tsx", import.meta.url), "utf8");
+    expect(shell).toContain('external: true');
+    expect(shell).toContain('<a key={item.to} href={item.to} className="nav-link">');
+  });
+
+  it("publishes a unified sitemap for the host site and imported pages", async () => {
+    const [robots, sitemap] = await Promise.all([
+      readFile(new URL("robots.txt", publicRoot), "utf8"),
+      readFile(new URL("sitemap.xml", publicRoot), "utf8"),
+    ]);
+    expect(robots).toContain(`${productionOrigin}/sitemap.xml`);
+    expect(sitemap).toContain(`${productionOrigin}/`);
+    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/`);
+    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/kali-linux.html`);
+  });
+});

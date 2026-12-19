@@ -1,0 +1,34 @@
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./workers/app.ts" with { type: "cf-worker" };
+
+export default defineConfig(({ mode }) => {
+  const localDevelopment = mode === "development" || mode === "test";
+  const databaseId = process.env.FRASO_D1_DATABASE_ID;
+
+  // Local development gets an isolated local D1 binding.
+  // Production is deliberately unbound until an existing database ID is
+  // explicitly supplied; this prevents an accidental deploy from provisioning
+  // a remote database as a side effect.
+  const databaseBinding = localDevelopment
+    ? bindings.d1({
+        name: "fraso-editorial-db",
+        dev: { remote: false },
+      })
+    : databaseId
+      ? bindings.d1({
+          id: databaseId,
+          name: "fraso-editorial-db",
+        })
+      : undefined;
+
+  return {
+    worker: {
+      name: "mr-siavash-www-ai",
+      entrypoint,
+      compatibilityDate: "2026-12-16",
+      compatibilityFlags: ["nodejs_compat"],
+      observability: { enabled: true },
+      env: databaseBinding ? { DB: databaseBinding } : {},
+    },
+  };
+});

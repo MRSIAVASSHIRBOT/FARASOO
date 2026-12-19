@@ -1,0 +1,82 @@
+import { Link } from "react-router";
+import type { Route } from "./+types/home";
+import { cloudflareContext } from "../lib/cloudflare-context";
+import { listPublishedCourses } from "../lib/academy-repository";
+import { learningPaths, projectShowcase } from "../lib/content";
+
+export async function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  const courses = env.DB ? await listPublishedCourses(env.DB) : null;
+  return { courses };
+}
+
+export const meta: Route.MetaFunction = () => [
+  { title: "فراسو | خانه" },
+  { name: "description", content: "مسیر یادگیری، ساخت پروژه و کشف ایده‌های تازه در فراسو." },
+];
+
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const accentBySlug: Record<string, string> = {
+    software: "path-cyan",
+    ai: "path-violet",
+    systems: "path-amber",
+  };
+  const paths = loaderData.courses === null
+    ? learningPaths
+    : loaderData.courses.map((course) => ({
+        ...course,
+        accent: accentBySlug[course.slug] ?? "path-cyan",
+      }));
+
+  return <>
+    <section className="hero-section">
+      <div className="hero-copy">
+        <div className="hero-kicker"><span className="status-pulse" /><span>یک فضای شخصی برای فکرکردن و ساختن</span><span className="kicker-line" /><span className="kicker-en">EST. 2026</span></div>
+        <h1>آینده را<br /><em>از همین‌جا</em><br />می‌سازیم.</h1>
+        <p className="hero-description">فراسو جایی است برای یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به محصولاتی که واقعاً به کار می‌آیند.</p>
+        <div className="hero-actions"><Link to="/academy" className="button button-primary">شروع یادگیری <ArrowIcon /></Link><Link to="/resume" className="button button-quiet">آشنایی با مسیر من <span>↖</span></Link></div>
+        <div className="hero-footnote"><span>01 / LEARN</span><span>02 / BUILD</span><span>03 / SHARE</span></div>
+      </div>
+      <div className="hero-art" aria-label="نمای گرافیکی انتزاعی فراسو">
+        <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
+        <div className="orbit-core"><span className="core-letter">ف</span><span className="core-caption">BEYOND THE HORIZON</span></div>
+        <div className="art-note art-note-top"><span className="note-dot" /><span>IDEAS IN MOTION</span></div>
+        <div className="art-note art-note-bottom"><strong>∞</strong><span>کنجکاوی، بدون توقف</span></div>
+        <div className="art-coordinate">THINK / BUILD / SHARE</div><div className="art-grid" />
+      </div>
+    </section>
+    <section className="intro-strip">
+      <div className="intro-label"><span className="eyebrow">THE BIG PICTURE</span><span className="intro-index">01 — 04</span></div>
+      <p>قرار نیست فقط چیزهای بیشتری بدانیم؛ قرار است بهتر فکر کنیم، درست‌تر بسازیم و تجربه‌هایمان را به دانش قابل‌استفاده تبدیل کنیم.</p>
+      <span className="intro-symbol">↙</span>
+    </section>
+    <section className="content-section">
+      <div className="section-topline"><div><span className="eyebrow">LEARNING PATHS</span><h2>مسیرهایی برای <em>رشد واقعی</em></h2></div><Link to="/academy" className="text-link">همهٔ مسیرها <ArrowIcon /></Link></div>
+      <div className="path-grid">
+        {paths.map((path, index) => <article className={`path-card ${path.accent}`} key={path.id}>
+          <div className="path-card-top"><span className="path-number">0{index + 1}</span><span className="path-arrow">↗</span></div>
+          <div><span className="card-overline">{path.level}</span><h3>{path.title}</h3><p>{path.description}</p></div>
+          <div className="path-card-bottom"><span>{path.lessons} درس در سرفصل</span><span>مسیر مرحله‌ای</span></div>
+        </article>)}
+      </div>
+      <article className="path-card path-amber">
+        <div className="path-card-top"><span className="path-number">04</span><span className="path-arrow">↗</span></div>
+        <div><span className="card-overline">امنیت دفاعی · دورهٔ مستقل</span><h3>کالی لینوکس و امنیت دفاعی</h3><p>آموزش مرحله‌ای با تمرکز بر شناخت سیستم، ارزیابی امن، سخت‌سازی و گزارش‌نویسی.</p></div>
+        <div className="path-card-bottom"><span>۸ فصل · ۴۳ درس</span><a href="/kali-linux.html">ورود به دوره ↗</a></div>
+      </article>
+    </section>
+    <section className="split-feature">
+      <div className="split-visual"><div className="visual-topline"><span>FIELD NOTES / 001</span><span>BUILD LOG</span></div><div className="visual-stack"><span className="stack-line stack-line-one" /><span className="stack-line stack-line-two" /><span className="stack-line stack-line-three" /><span className="stack-orb" /><span className="stack-caption">FROM CONCEPT<br />TO CREATION</span></div><div className="visual-bottomline"><span>THINK CLEAR</span><span>MAKE USEFUL</span></div></div>
+      <div className="split-copy"><span className="eyebrow">A PERSONAL WORKSPACE</span><h2>ایده‌ها را<br />از ذهن به <em>میدان عمل</em> بیاور.</h2><p>فضای کار برای جمع‌کردن یادداشت‌ها، شکل‌دادن به ایده‌ها و آماده‌کردن پروژه‌ها طراحی شده است. ابزارهای هوشمند پس از اتصال امن به زیرساخت فعال می‌شوند.</p><Link to="/workspace" className="button button-outline">ورود به فضای کار <ArrowIcon /></Link></div>
+    </section>
+    <section className="content-section projects-section">
+      <div className="section-topline"><div><span className="eyebrow">WHAT WE BUILD</span><h2>از ایده تا <em>اثر</em></h2></div><Link to="/resume" className="text-link">مسیر و نمونه‌کارها <ArrowIcon /></Link></div>
+      <div className="project-list">{projectShowcase.map((project) => <article className="project-row" key={project.number}><span className="project-index">{project.number}</span><div className="project-main"><h3>{project.title}</h3><p>{project.description}</p></div><span className="project-tag">{project.tag}</span><span className="project-arrow">↗</span></article>)}</div>
+    </section>
+    <section className="closing-banner"><div><span className="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>یک مسیر تازه، <em>یک شروع دقیق.</em></h2><p>از یک درس کوچک شروع کن؛ به یک پروژهٔ واقعی برس.</p></div><div className="closing-actions"><Link to="/academy" className="button button-primary">کشف آکادمی <ArrowIcon /></Link><Link to="/telegram" className="button button-outline">گفت‌وگو با ربات تلگرام ↗</Link><a href="/mr-siavash-ai/" className="button button-outline">ورود به محیط کامل MR_SIAVASH_AI ↗</a></div><span className="closing-watermark">ف</span></section>
+  </>;
+}
+
+function ArrowIcon() {
+  return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>;
+}
