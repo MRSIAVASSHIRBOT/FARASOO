@@ -100,7 +100,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <main id="main-content" tabIndex={-1} className="site-main">{children}</main>
     <footer className="site-footer">
       <div className="footer-top"><div><span className="eyebrow">A PLACE TO THINK & BUILD</span><h2>از یادگیری تا ساختن؛ <em>یک قدم جلوتر.</em></h2></div><Link to="/" className="footer-mark" aria-label="بازگشت به خانه">ف</Link></div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} فراسو · MR_SIAVASH_AI</span><span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span><Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} فراسو · MR_SIAVASH_AI</span><span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span><div className="footer-legal-links"><Link to="/privacy">حریم خصوصی</Link><Link to="/terms">شرایط استفاده</Link><Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link></div></div>
     </footer>
   </div>;
 }
