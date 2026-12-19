@@ -1,6 +1,6 @@
 # Workspace data boundary
 
-The initial browser scratchpad uses localStorage in the current browser profile. It is not a cloud-synced account feature and does not provide application-level encryption.
+The current browser workspace is a multi-document library stored in localStorage in the current browser profile. It is not a cloud-synced account feature and does not provide application-level encryption. It supports versioned backup/restore and imports the prior single-note backup format.
 
 The D1 repository in \`app/lib/workspace-repository.ts\` prepares the server-side document data layer. Every operation requires an explicit owner ID and applies that owner ID in the SQL predicate. A document ID alone is never sufficient to read, modify or delete a document.
 

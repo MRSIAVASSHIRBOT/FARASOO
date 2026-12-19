@@ -15,13 +15,15 @@ The application currently has no authentication endpoint, no production D1 datab
 
 ### Authentication framework
 
-Use **Better Auth 1.7.30** as the planned stable baseline when implementation begins. Do not start on the 1.8 beta line. Reconfirm the stable version and migration behavior when the dependency is actually installed.
+Use **Better Auth 1.7.31** as the current stable baseline (released 2026-12-18). Pin the exact version when implementation begins; do not use the 1.8 beta line. Reconfirm the release and migration behavior at installation time.
 
 Better Auth is preferred over a hand-built password/session system. It also provides native Cloudflare D1 support, so a separate third-party Cloudflare adapter is not required for the initial D1-backed account model.
 
 ### Database
 
-Use the existing Worker D1 binding directly with Better Auth's native D1 support. Keep the authentication tables in the same explicitly provisioned D1 database initially; do not introduce a second database or a KV session store before there is a measured need.
+Use the existing Worker D1 binding directly with Better Auth's native D1 support. Keep the authentication tables and private workspace documents in one explicitly provisioned D1 database initially; do not introduce a second database or a KV session store before there is a measured need.
+
+**Object storage is out of scope.** The product does not currently need user file uploads or media attachments, so do not enable or provision Cloudflare R2. Keep the first account/workspace release text-only and store bounded documents in D1. Revisit object storage only if a concrete file-upload requirement appears.
 
 Generate the authentication schema with the exact installed Better Auth version. Review the generated output, commit it as a numbered SQL migration, and test it against a fresh local D1 database and the Workers/Miniflare integration suite. Do not let an install or CLI command mutate production data.
 
@@ -107,4 +109,5 @@ Until these gates pass, public registration and login are not enabled. The curre
 - Better Auth email verification: https://better-auth.com/docs/concepts/email
 - Better Auth security controls: https://better-auth.com/docs/reference/security
 - Better Auth Cloudflare guide: https://better-auth.com/docs/guides/cloudflare
+- Better Auth changelog (stable v1.7.31, 2026-12-18): https://better-auth.com/changelog
 - Better Auth D1 support announcement: https://better-auth.com/blog/1-5
