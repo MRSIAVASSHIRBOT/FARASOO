@@ -22,7 +22,7 @@ const navItems = [
   { to: "/workspace", label: "فضای کار", end: false },
   { to: "/search", label: "جست‌وجو", end: false },
   { to: "/about", label: "درباره", end: false },
-  { to: "/mr-siavash-ai/", label: "MR_SIAVASH_AI", end: false },
+  { to: "/mr-siavash-ai/", label: "MR_SIAVASH_AI", external: true },
   { to: "/telegram", label: "ربات تلگرام", end: false },
 ];
 
@@ -88,7 +88,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی"><span className="brand-mark">ف</span><span className="brand-copy"><strong>فراسو</strong><small>MR_SIAVASH_AI</small></span></Link>
       
       <nav id="primary-navigation" className="primary-nav" aria-label="ناوبری اصلی">
-        {navItems.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
+        {navItems.map((item) => item.external
+          ? <a key={item.to} href={item.to} className="nav-link">{item.label}</a>
+          : <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
       </nav>
       <div className="header-actions">
         <button className="icon-button mode-toggle" type="button" onClick={() => setMode((value) => value === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "حالت روشن" : "حالت تاریک"} title={mode === "dark" ? "حالت روشن" : "حالت تاریک"}>{mode === "dark" ? <SunIcon /> : <MoonIcon />}</button>
