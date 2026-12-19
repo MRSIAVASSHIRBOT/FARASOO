@@ -368,3 +368,35 @@ html[data-atmosphere="orbit"] .project-row:hover{transform:translateX(-4px)}
   .mobile-menu-button{display:none !important}
   .theme-menu{left:0;right:auto}
 }
+
+
+/* Multi-document local workspace library */
+.workspace-library-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:17px 0 12px}
+.workspace-library-bar input,.workspace-document-heading input{min-width:0;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--text);padding:11px 13px;font:inherit;font-size:11px;outline:none}
+.workspace-library-bar input:focus,.workspace-document-heading input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.workspace-library-bar input::placeholder{color:var(--faint)}
+.workspace-create-button{border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft);color:var(--text);padding:0 14px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.workspace-create-button:hover{background:var(--accent);color:#102222}
+.workspace-create-button:disabled{opacity:.45;cursor:not-allowed}
+.workspace-document-list{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 12px;margin-bottom:12px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.workspace-document-tab{flex:0 0 auto;min-width:125px;max-width:210px;display:grid;gap:5px;text-align:right;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg2);color:var(--muted);cursor:pointer;scroll-snap-align:start}
+.workspace-document-tab strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}
+.workspace-document-tab small{color:var(--faint);font-size:8px}
+.workspace-document-tab:hover,.workspace-document-tab.is-active{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.workspace-document-heading{display:flex;align-items:center;gap:10px;margin:5px 0 8px}
+.workspace-document-heading input{font-size:13px;font-weight:700;background:transparent}
+.workspace-document-count{flex:0 0 auto;color:var(--faint);font-size:8px;direction:ltr}
+.workspace-editor .workspace-document-heading + textarea{margin-top:0;min-height:320px}
+.workspace-empty-search{border:1px dashed var(--line2);border-radius:12px;padding:20px;text-align:center;color:var(--faint);font-size:10px;line-height:2}
+.workspace-recovery{border:1px solid rgba(208,158,92,.42);background:rgba(208,158,92,.08);border-radius:13px;padding:15px;margin-top:15px}
+.workspace-recovery strong{font-size:12px}
+.workspace-recovery p{font-size:10px;line-height:2;color:var(--muted);margin:7px 0 12px}
+.workspace-editor-footer button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:700px){
+ .workspace-grid{grid-template-columns:1fr;gap:15px}
+ .workspace-library-bar{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .workspace-create-button{padding:0 10px;font-size:9px}
+ .workspace-document-tab{min-width:112px}
+ .workspace-document-heading input{font-size:12px}
+ .workspace-editor{padding:16px}
+}
