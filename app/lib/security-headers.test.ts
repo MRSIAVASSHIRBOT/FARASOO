@@ -62,6 +62,15 @@ describe("Worker response security headers", () => {
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
   });
 
+  it("keeps the stable Fraso Production workers.dev hostname indexable", () => {
+    const response = applySecurityHeaders(
+      new Request("https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/"),
+      new Response("production page"),
+    );
+
+    expect(response.headers.get("X-Robots-Tag")).toBeNull();
+  });
+
   it("does not add a noindex directive to custom production domains", () => {
     const response = applySecurityHeaders(
       new Request("https://fraso.example/academy"),
