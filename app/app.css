@@ -307,3 +307,64 @@ html[data-atmosphere="orbit"] .split-visual{border-radius:18px}
 html[data-atmosphere="orbit"] .hero-copy h1{text-shadow:0 0 42px var(--accent-soft)}
 html[data-atmosphere="orbit"] .project-row:hover{transform:translateX(-4px)}
 @media(prefers-reduced-motion:reduce){.skip-link,.atmosphere-option{transition:none}}
+
+
+/* Mobile navigation: keep the full site map visible without a hidden hamburger menu. */
+@media(max-width:700px){
+  .site-header{
+    height:auto;
+    min-height:0;
+    padding:12px 18px 8px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px 12px;
+  }
+  .brand-lockup{order:1}
+  .header-actions{order:2;margin-inline-start:0;gap:7px}
+  .primary-nav{
+    order:3;
+    position:static;
+    display:flex !important;
+    flex:1 0 100%;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    align-items:center;
+    gap:7px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:5px 1px 8px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    white-space:nowrap;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-inline:contain;
+    scroll-snap-type:x proximity;
+  }
+  .primary-nav::-webkit-scrollbar{display:none}
+  .nav-link{
+    flex:0 0 auto;
+    min-height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:7px 12px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:var(--panel);
+    font-size:11px;
+    scroll-snap-align:start;
+  }
+  .nav-link:hover,.nav-link.is-active{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .nav-link:after{display:none}
+  .mobile-menu-button{display:none !important}
+  .theme-menu{left:0;right:auto}
+}

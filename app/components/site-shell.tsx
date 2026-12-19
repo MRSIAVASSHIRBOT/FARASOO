@@ -29,7 +29,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ModeName>("dark");
   const [atmosphere, setAtmosphere] = useState<AtmosphereName>("studio");
   const [preferencesReady, setPreferencesReady] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const location = useLocation();
 
@@ -66,14 +65,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, [theme, mode, atmosphere, preferencesReady]);
 
   useEffect(() => {
-    setMenuOpen(false);
     setThemeOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
     const closeMenusOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMenuOpen(false);
         setThemeOpen(false);
       }
     };
@@ -87,8 +84,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="ambient ambient-two" aria-hidden="true" />
     <header className="site-header">
       <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی"><span className="brand-mark">ف</span><span className="brand-copy"><strong>فراسو</strong><small>MR_SIAVASH_AI</small></span></Link>
-      <button className="mobile-menu-button" type="button" aria-label={menuOpen ? "بستن منو" : "باز کردن منو"} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
-      <nav id="primary-navigation" className={`primary-nav ${menuOpen ? "is-open" : ""}`} aria-label="ناوبری اصلی">
+      
+      <nav id="primary-navigation" className="primary-nav" aria-label="ناوبری اصلی">
         {navItems.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
       </nav>
       <div className="header-actions">
