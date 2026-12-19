@@ -21,7 +21,9 @@ describe("Worker response security headers", () => {
     expect(response.status).toBe(201);
     expect(response.statusText).toBe("Created");
     expect(response.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(response.headers.get("Cache-Control")).toBe("no-store, max-age=0, must-revalidate");
+    expect(response.headers.get("Pragma")).toBe("no-cache");
+    expect(response.headers.get("Expires")).toBe("0");
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(response.headers.get("X-Frame-Options")).toBe("DENY");
     expect(response.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
@@ -32,6 +34,23 @@ describe("Worker response security headers", () => {
     expect(response.headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
     expect(response.headers.get("X-Robots-Tag")).toBeNull();
     expect(await response.text()).toBe("public page");
+  });
+
+  it("preserves caching for non-HTML assets", () => {
+    const response = applySecurityHeaders(
+      new Request("https://preview.example.test/assets/app-abc123.css"),
+      new Response("body { color: teal }", {
+        headers: {
+          "Content-Type": "text/css",
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      }),
+    );
+
+    expect(response.headers.get("Content-Type")).toBe("text/css");
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+    expect(response.headers.get("Pragma")).toBeNull();
+    expect(response.headers.get("Expires")).toBeNull();
   });
 
   it("marks workers.dev preview responses as non-indexable", () => {
