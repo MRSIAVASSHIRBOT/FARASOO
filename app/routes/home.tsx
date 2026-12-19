@@ -73,7 +73,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div className="section-topline"><div><span className="eyebrow">WHAT WE BUILD</span><h2>از ایده تا <em>اثر</em></h2></div><Link to="/resume" className="text-link">مسیر و نمونه‌کارها <ArrowIcon /></Link></div>
       <div className="project-list">{projectShowcase.map((project) => <article className="project-row" key={project.number}><span className="project-index">{project.number}</span><div className="project-main"><h3>{project.title}</h3><p>{project.description}</p></div><span className="project-tag">{project.tag}</span><span className="project-arrow">↗</span></article>)}</div>
     </section>
-    <section className="closing-banner"><div><span className="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>یک مسیر تازه، <em>یک شروع دقیق.</em></h2><p>از یک درس کوچک شروع کن؛ به یک پروژهٔ واقعی برس.</p></div><div className="closing-actions"><Link to="/academy" className="button button-primary">کشف آکادمی <ArrowIcon /></Link><Link to="/telegram" className="button button-outline">گفت‌وگو با ربات تلگرام ↗</Link></div><span className="closing-watermark">ف</span></section>
+    <section className="closing-banner"><div><span className="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>یک مسیر تازه، <em>یک شروع دقیق.</em></h2><p>از یک درس کوچک شروع کن؛ به یک پروژهٔ واقعی برس.</p></div><div className="closing-actions"><Link to="/academy" className="button button-primary">کشف آکادمی <ArrowIcon /></Link><Link to="/telegram" className="button button-outline">گفت‌وگو با ربات تلگرام ↗</Link><a href="/mr-siavash-ai/" className="button button-outline">ورود به محیط کامل MR_SIAVASH_AI ↗</a></div><span className="closing-watermark">ف</span></section>
   </>;
 }
 
