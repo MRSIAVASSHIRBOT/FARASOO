@@ -3,9 +3,12 @@
 ## مرزهای نسخهٔ اولیه
 
 - این نسخه سیستم ثبت‌نام یا ورود ندارد.
-- یادداشت‌های Workspace فقط در `localStorage` مرورگر ذخیره می‌شوند؛ محرمانه یا همگام‌شده با سرور نیستند.
+- یادداشت‌های Workspace فقط در `localStorage` مرورگر ذخیره می‌شوند؛ همگام‌سازی ابری یا حساب کاربری ندارند.
+- کاربر می‌تواند محتوای یادداشت را در قالب JSON نسخه‌دار صادر و وارد کند. فایل پشتیبان شامل متن خام یادداشت است، رمزنگاری نمی‌شود و مسئولیت نگهداری امن آن با کاربر است.
+- در هنگام واردکردن نسخهٔ پشتیبان، ساختار، نسخه و اندازهٔ فایل بررسی می‌شود؛ اگر یادداشت فعلی خالی نباشد، پیش از جایگزینی تأیید مرورگر لازم است.
 - هیچ prompt یا داده‌ای به مدل AI ارسال نمی‌شود.
 - هیچ پیام یا خبری به تلگرام ارسال نمی‌شود.
+- جست‌وجوی عمومی فقط مقاله‌ها، دوره‌ها و درس‌هایی را برمی‌گرداند که شرایط انتشار را دارند. وضعیت draft و درس با متن خالی از query عمومی حذف می‌شوند.
 - D1 فقط در Preview به Worker متصل است و برای خواندن محتوای عمومی منتشرشدهٔ آکادمی و تحریریه استفاده می‌شود. هیچ دادهٔ خصوصی کاربر یا اطلاعات احراز هویت در آن ذخیره نشده است.
 - Production هنوز D1 binding ندارد. دیتابیس‌های HUB، EL و سایر پروژه‌ها به فراسو متصل نیستند.
 - R2 هنوز provision یا bind نشده است.
@@ -19,7 +22,6 @@
 5. فایل‌های بارگذاری‌شده محدودیت حجم، نوع MIME، نام امن و سیاست حذف داشته باشند.
 6. داده‌های شخصی غیرضروری جمع‌آوری نشوند.
 7. برای production، rate limit، CSRF، session rotation، audit log، error monitoring و backup/export مستقل بررسی شوند.
-
 
 ## Browser response security headers
 
@@ -61,6 +63,8 @@ Never omit `--local` for this development step. The production database ID must 
 The server-side Workspace repository is owner-scoped on every list, read, update and delete query. It accepts an owner ID as an explicit argument but does not establish identity itself. Callers must obtain that ID from a verified server-side session; request bodies, URL parameters and browser storage are never authoritative identity sources.
 
 The repository is deliberately not connected to a public route until the authentication/session layer exists. The current browser scratchpad remains local to the current browser profile and must not be used to store passwords, API keys or other secrets.
+
+Manual JSON backups contain the unencrypted Workspace text. Keep exported files in a private location and delete extra copies when no longer needed. Import accepts only the versioned Fraso format and enforces size limits, but it does not authenticate the file's author or provide encryption, cloud storage, version history or multi-device sync.
 
 ## Authentication decision
 
