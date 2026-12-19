@@ -324,7 +324,7 @@ export default function Workspace() {
         </> : <p className="workspace-empty-search">ابتدا یک یادداشت انتخاب کن یا یادداشت تازه بساز.</p>}
 
         <div className="workspace-backup-tools">
-          <button type="button" className="copy-link-button" onClick={handleBackupExport} disabled={!library}>دانلود پشتیبان کامل</button>
+          <button type="button" className="copy-link-button" onClick={handleBackupExport} disabled={!library || storageNeedsRecovery}>دانلود پشتیبان کامل</button>
           <input
             id="workspace-backup-file"
             ref={backupInputRef}
