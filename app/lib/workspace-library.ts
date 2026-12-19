@@ -2,7 +2,7 @@ export const WORKSPACE_LIBRARY_FORMAT = "fraso-workspace-library" as const;
 export const WORKSPACE_LIBRARY_VERSION = 1 as const;
 export const MAX_WORKSPACE_DOCUMENTS = 100;
 export const MAX_WORKSPACE_DOCUMENT_TITLE_LENGTH = 120;
-export const MAX_WORKSPACE_DOCUMENT_CONTENT_LENGTH = 100_000;
+export const MAX_WORKSPACE_DOCUMENT_CONTENT_LENGTH = 1_000_000;
 export const MAX_WORKSPACE_LIBRARY_CONTENT_LENGTH = 1_000_000;
 export const MAX_WORKSPACE_LIBRARY_FILE_LENGTH = 2_500_000;
 
@@ -72,7 +72,7 @@ function validateLibrary(library: unknown): asserts library is WorkspaceLibrary 
       throw new TypeError("Workspace document content must be text");
     }
     if (document.content.length > MAX_WORKSPACE_DOCUMENT_CONTENT_LENGTH) {
-      throw new RangeError("Workspace document exceeds the 100000 character limit");
+      throw new RangeError("Workspace document exceeds the 1000000 character limit");
     }
     totalContentLength += document.content.length;
     if (!isTimestamp(document.createdAt) || !isTimestamp(document.updatedAt)) {
