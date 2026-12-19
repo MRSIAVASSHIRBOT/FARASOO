@@ -87,7 +87,7 @@ describe("public content search", () => {
 
     insertCourse(
       "course-public",
-      "systems",
+      "search-systems",
       "سیستم‌عامل و شبکه",
       "یادگیری شبکه و Linux",
       "published",
@@ -178,10 +178,10 @@ describe("public content search", () => {
       "/news/verify-network",
     );
     expect(results.find((result) => result.kind === "course")?.href).toBe(
-      "/academy/systems",
+      "/academy/search-systems",
     );
     expect(results.find((result) => result.kind === "lesson")?.href).toBe(
-      "/academy/systems/dns-basics",
+      "/academy/search-systems/dns-basics",
     );
   });
 
@@ -207,7 +207,7 @@ describe("public content search", () => {
   it("enforces the result limit", async () => {
     const results = await searchPublicContent(createD1Adapter(sqlite), "شبکه", 1);
     expect(results).toHaveLength(1);
-    expect(() => searchPublicContent(createD1Adapter(sqlite), "شبکه", 51)).toThrow(
+    await expect(searchPublicContent(createD1Adapter(sqlite), "شبکه", 51)).rejects.toThrow(
       /between 1 and 50/,
     );
   });
