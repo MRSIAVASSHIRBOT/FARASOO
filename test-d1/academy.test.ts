@@ -49,7 +49,7 @@ describe("academy repository on the Workers D1 runtime", () => {
     expect(courses.map((course) => course.lessons)).toEqual([14, 17, 18]);
   });
 
-  it("loads the syllabus and marks only the first three reviewed lessons available", async () => {
+  it("loads the syllabus and exposes every reviewed lesson with published content", async () => {
     const course = await getPublishedCourseBySlug(db, "software");
     expect(course?.modules).toHaveLength(4);
     expect(course?.modules[0]).toMatchObject({
@@ -59,48 +59,52 @@ describe("academy repository on the Workers D1 runtime", () => {
         { title: "صورت‌بندی مسئله", available: true, statusLabel: "آمادهٔ یادگیری" },
         { title: "الگوریتم و شبه‌کد", available: true, statusLabel: "آمادهٔ یادگیری" },
         { title: "متغیر و نوع داده", available: true, statusLabel: "آمادهٔ یادگیری" },
-        { title: "ورودی، خروجی و عملگرها", available: false, statusLabel: "در حال تدوین" },
+        { title: "ورودی، خروجی و عملگرها", available: true, statusLabel: "آمادهٔ یادگیری" },
       ],
     });
-    expect(course?.modules[1].lessons[0].available).toBe(false);
+    expect(course?.modules[1].lessons[0]).toMatchObject({ available: true, statusLabel: "آمادهٔ یادگیری" });
     expect(course?.prerequisites).toContain("آشنایی مقدماتی با رایانه");
     expect(course?.outcomes).toContain("نوشتن برنامه‌های خوانا با Python");
   });
 
-  it("keeps the prepared conditions lesson private while its status is draft", async () => {
+  it("exposes the reviewed conditions lesson after publication", async () => {
     const course = await getPublishedCourseBySlug(db, "software");
     expect(course?.modules[1].lessons[0]).toMatchObject({
-      available: false,
-      statusLabel: "در حال تدوین",
+      available: true,
+      statusLabel: "آمادهٔ یادگیری",
     });
-    expect(await getPublishedLessonBySlug(db, "software", "conditions-loops")).toBeUndefined();
+    const lesson = await getPublishedLessonBySlug(db, "software", "conditions-loops");
+    expect(lesson).toMatchObject({ slug: "conditions-loops", title: "شرط و تکرار" });
   });
 
-  it("keeps the prepared functions lesson private while its status is draft", async () => {
+  it("exposes the reviewed functions lesson after publication", async () => {
     const course = await getPublishedCourseBySlug(db, "software");
     expect(course?.modules[1].lessons[1]).toMatchObject({
-      available: false,
-      statusLabel: "در حال تدوین",
+      available: true,
+      statusLabel: "آمادهٔ یادگیری",
     });
-    expect(await getPublishedLessonBySlug(db, "software", "functions-modules")).toBeUndefined();
+    const lesson = await getPublishedLessonBySlug(db, "software", "functions-modules");
+    expect(lesson).toMatchObject({ slug: "functions-modules", title: "تابع و ماژول" });
   });
 
-  it("keeps the prepared data structures lesson private while its status is draft", async () => {
+  it("exposes the reviewed data structures lesson after publication", async () => {
     const course = await getPublishedCourseBySlug(db, "software");
     expect(course?.modules[1].lessons[2]).toMatchObject({
-      available: false,
-      statusLabel: "در حال تدوین",
+      available: true,
+      statusLabel: "آمادهٔ یادگیری",
     });
-    expect(await getPublishedLessonBySlug(db, "software", "basic-data-structures")).toBeUndefined();
+    const lesson = await getPublishedLessonBySlug(db, "software", "basic-data-structures");
+    expect(lesson).toMatchObject({ slug: "basic-data-structures", title: "ساختار داده‌های پایه" });
   });
 
-  it("keeps the prepared Git lesson private while its status is draft", async () => {
+  it("exposes the reviewed Git lesson after publication", async () => {
     const course = await getPublishedCourseBySlug(db, "software");
     expect(course?.modules[2].lessons[0]).toMatchObject({
-      available: false,
-      statusLabel: "در حال تدوین",
+      available: true,
+      statusLabel: "آمادهٔ یادگیری",
     });
-    expect(await getPublishedLessonBySlug(db, "software", "git-history")).toBeUndefined();
+    const lesson = await getPublishedLessonBySlug(db, "software", "git-history");
+    expect(lesson).toMatchObject({ slug: "git-history", title: "Git و تاریخچهٔ تغییرات" });
   });
 
   it("requires both published status and a non-empty body before a lesson is available", async () => {
@@ -125,6 +129,11 @@ describe("academy repository on the Workers D1 runtime", () => {
   });
 
   it("serves a lesson only after its published status and body are both present", async () => {
+    await db
+      .prepare("UPDATE lessons SET status = 'draft' WHERE id = ?")
+      .bind("software-lesson-4")
+      .run();
+
     const unpublished = await getPublishedLessonBySlug(db, "software", "conditions-loops");
     expect(unpublished).toBeUndefined();
 
@@ -196,12 +205,15 @@ describe("academy repository on the Workers D1 runtime", () => {
     }
   });
 
-  it("keeps all AI and systems lessons private until a separate review decision", async () => {
+  it("exposes the 35 reviewed AI and systems micro-lessons after publication", async () => {
     const result = await db
-      .prepare("SELECT c.slug AS course_slug, l.status FROM lessons l INNER JOIN courses c ON c.id = l.course_id WHERE c.slug IN ('ai', 'systems')")
-      .all<{ course_slug: string; status: string }>();
+      .prepare("SELECT c.slug AS course_slug, l.status, length(trim(l.body_markdown)) AS body_length FROM lessons l INNER JOIN courses c ON c.id = l.course_id WHERE c.slug IN ('ai', 'systems')")
+      .all<{ course_slug: string; status: string; body_length: number }>();
     expect(result.results).toHaveLength(35);
-    expect(result.results.every((lesson) => lesson.status === "draft")).toBe(true);
+    expect(result.results.every((lesson) => lesson.status === "published")).toBe(true);
+    expect(result.results.every((lesson) => lesson.body_length > 450)).toBe(true);
+    expect(result.results.filter((lesson) => lesson.course_slug === "ai")).toHaveLength(17);
+    expect(result.results.filter((lesson) => lesson.course_slug === "systems")).toHaveLength(18);
   });
 
   it("includes a four-module capstone stage in every learning path", async () => {
