@@ -400,3 +400,7 @@ html[data-atmosphere="orbit"] .project-row:hover{transform:translateX(-4px)}
  .workspace-document-heading input{font-size:12px}
  .workspace-editor{padding:16px}
 }
+.workspace-document-heading{align-items:center}
+.workspace-delete-button{flex:0 0 auto;white-space:nowrap}
+.workspace-delete-button:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:390px){.workspace-document-count{font-size:7px}.workspace-delete-button{font-size:8px;padding:7px 8px}}

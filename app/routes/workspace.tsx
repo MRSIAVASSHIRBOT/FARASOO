@@ -304,6 +304,7 @@ export default function Workspace() {
             <label className="sr-only" htmlFor="workspace-document-title">عنوان یادداشت فعال</label>
             <input id="workspace-document-title" value={titleDraft} maxLength={120} onChange={(event) => setTitleDraft(event.target.value)} onBlur={commitDocumentTitle} onKeyDown={handleTitleKeyDown} aria-label="عنوان یادداشت فعال" />
             <span className="workspace-document-count">{library?.documents.length ?? 0} / {MAX_WORKSPACE_DOCUMENTS}</span>
+            <button type="button" className="copy-link-button workspace-delete-button" onClick={handleDeleteDocument} disabled={(library?.documents.length ?? 0) <= 1 || storageNeedsRecovery}>حذف یادداشت</button>
           </div>
           <label className="sr-only" htmlFor="workspace-draft">متن یادداشت شخصی</label>
           <textarea
@@ -319,7 +320,6 @@ export default function Workspace() {
             <button type="button" className="copy-link-button" onClick={() => {
               if (window.confirm("متن این یادداشت پاک شود؟")) updateActiveDocument(() => "");
             }}>پاک‌کردن متن</button>
-            <button type="button" className="copy-link-button" onClick={handleDeleteDocument} disabled={(library?.documents.length ?? 0) <= 1 || storageNeedsRecovery}>حذف یادداشت</button>
           </div>
         </> : <p className="workspace-empty-search">ابتدا یک یادداشت انتخاب کن یا یادداشت تازه بساز.</p>}
 
