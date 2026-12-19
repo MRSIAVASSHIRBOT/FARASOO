@@ -33,7 +33,7 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     const worker = await readFile(new URL("sw.js", subAppRoot), "utf8");
     const manifest = JSON.parse(await readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"));
 
-    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v110"');
+    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v111"');
     expect(worker).toContain('"./fraso-integration.css"');
     expect(worker).toContain('"./fraso-integration.js"');
     expect(manifest.start_url).toBe("./");
