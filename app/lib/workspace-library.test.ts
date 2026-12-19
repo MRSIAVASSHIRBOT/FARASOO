@@ -88,6 +88,25 @@ describe("Fraso multi-document workspace", () => {
     expect(() => createWorkspaceLibraryBackup(library)).toThrow(/between 1 and 100/);
   });
 
+  it("preserves legacy large-note backups while enforcing the total library budget", () => {
+    const legacy = JSON.stringify({
+      format: "fraso-workspace-backup",
+      version: 1,
+      exportedAt: stamp,
+      content: "x".repeat(500_000),
+    });
+    expect(parseWorkspaceLibraryBackup(legacy).documents[0].content).toHaveLength(500_000);
+
+    const oversizedLibrary = {
+      activeDocumentId: "large-a",
+      documents: [
+        createWorkspaceDocument("large-a", stamp, "بخش اول", "a".repeat(600_000)),
+        createWorkspaceDocument("large-b", stamp, "بخش دوم", "b".repeat(500_000)),
+      ],
+    };
+    expect(() => createWorkspaceLibraryBackup(oversizedLibrary)).toThrow(/1000000/);
+  });
+
   it("rejects invalid timestamps and oversized backup files", () => {
     expect(() => createWorkspaceLibraryBackup(createWorkspaceLibrary(first), "bad-date")).toThrow(/timestamp/);
     expect(() => parseWorkspaceLibraryBackup(" ".repeat(2_500_001))).toThrow(/too large/);
