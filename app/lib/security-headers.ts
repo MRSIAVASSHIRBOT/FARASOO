@@ -14,6 +14,16 @@ export function applySecurityHeaders(request: Request, response: Response): Resp
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
   headers.set("X-Permitted-Cross-Domain-Policies", "none");
 
+  // Server-rendered HTML must be revalidated so mobile browsers do not keep
+  // an old document that references assets from a previous build. Hashed
+  // static assets are served outside this handler and keep their own cache policy.
+  const contentType = headers.get("Content-Type")?.toLowerCase() ?? "";
+  if (contentType.includes("text/html")) {
+    headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+    headers.set("Pragma", "no-cache");
+    headers.set("Expires", "0");
+  }
+
   // Preview deployments use workers.dev hostnames and must not be indexed.
   // Production custom domains are intentionally unaffected by this rule.
   if (requestUrl.hostname.endsWith(".workers.dev")) {
