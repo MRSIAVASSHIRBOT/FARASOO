@@ -273,3 +273,8 @@ html[data-theme="iris"]{--accent:#b9a6e8;--accent2:#9274cf;--accent-soft:rgba(18
 .learning-activity-feedback.is-incorrect{border-color:rgba(208,158,92,.45)}
 @media(max-width:700px){.learning-activity{padding:15px}.learning-activity-options{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.learning-activity-option{transition:none}}
+
+.workspace-backup-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+.workspace-backup-import{display:inline-flex;align-items:center;cursor:pointer}
+.workspace-backup-status{margin:10px 0 0;color:var(--faint);font-size:10px;line-height:1.9}
+.workspace-backup-tools button:focus-visible,.workspace-backup-import:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
