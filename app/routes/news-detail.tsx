@@ -2,12 +2,22 @@ import { Link } from "react-router";
 import type { Route } from "./+types/news-detail";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedArticleBySlug } from "../lib/editorial-repository";
+import { getArticleBySlug } from "../lib/content";
 
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
+  const slug = params.slug ?? "";
+  const fallbackArticle = env.DB ? undefined : getArticleBySlug(slug);
   const article = env.DB
-    ? await getPublishedArticleBySlug(env.DB, params.slug ?? "")
-    : undefined;
+    ? await getPublishedArticleBySlug(env.DB, slug)
+    : fallbackArticle
+      ? {
+          ...fallbackArticle,
+          id: "fallback-" + fallbackArticle.slug,
+          canonicalUrl: null,
+          revision: 1,
+        }
+      : undefined;
   if (!article) throw new Response("مطلب پیدا نشد", { status: 404 });
   return { article };
 }
