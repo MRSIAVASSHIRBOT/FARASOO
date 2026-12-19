@@ -17,6 +17,10 @@ export const meta: Route.MetaFunction = () => [
   { name: "theme-color", content: "#102b31" },
 ];
 
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+];
+
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl" data-mode="dark" data-theme="lagoon">
