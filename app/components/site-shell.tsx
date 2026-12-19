@@ -3,11 +3,16 @@ import { Link, NavLink, useLocation } from "react-router";
 
 type ThemeName = "lagoon" | "grove" | "clay" | "iris";
 type ModeName = "dark" | "light";
+type AtmosphereName = "studio" | "orbit";
 const themes: { id: ThemeName; label: string; note: string }[] = [
   { id: "lagoon", label: "دریا", note: "فیروزه‌ای" },
   { id: "grove", label: "جنگل", note: "سبز آرام" },
   { id: "clay", label: "خاک", note: "گرم و روشن" },
   { id: "iris", label: "زنبق", note: "بنفش ملایم" },
+];
+const atmospheres: { id: AtmosphereName; label: string; note: string }[] = [
+  { id: "studio", label: "استودیو آرام", note: "مینیمال و متمرکز" },
+  { id: "orbit", label: "مدار پویا", note: "فنی و آینده‌نگر" },
 ];
 const navItems = [
   { to: "/", label: "خانه", end: true },
@@ -22,6 +27,7 @@ const navItems = [
 export function SiteShell({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemeName>("lagoon");
   const [mode, setMode] = useState<ModeName>("dark");
+  const [atmosphere, setAtmosphere] = useState<AtmosphereName>("studio");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
@@ -33,8 +39,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
     try {
       const savedTheme = window.localStorage.getItem("fraso-theme");
       const savedMode = window.localStorage.getItem("fraso-mode");
+      const savedAtmosphere = window.localStorage.getItem("fraso-atmosphere");
       if (themes.some((item) => item.id === savedTheme)) setTheme(savedTheme as ThemeName);
       if (savedMode === "light" || savedMode === "dark") setMode(savedMode);
+      if (atmospheres.some((item) => item.id === savedAtmosphere)) setAtmosphere(savedAtmosphere as AtmosphereName);
     } catch {
       // Keep the accessible defaults when browser storage is unavailable.
     } finally {
@@ -45,15 +53,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.mode = mode;
+    document.documentElement.dataset.atmosphere = atmosphere;
 
     if (!preferencesReady) return;
     try {
       window.localStorage.setItem("fraso-theme", theme);
       window.localStorage.setItem("fraso-mode", mode);
+      window.localStorage.setItem("fraso-atmosphere", atmosphere);
     } catch {
       // Theme selection still works for the current page without persistence.
     }
-  }, [theme, mode, preferencesReady]);
+  }, [theme, mode, atmosphere, preferencesReady]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -72,6 +82,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, []);
 
   return <div className="site-frame">
+    <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
     <div className="ambient ambient-one" aria-hidden="true" />
     <div className="ambient ambient-two" aria-hidden="true" />
     <header className="site-header">
@@ -83,13 +94,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <div className="header-actions">
         <button className="icon-button mode-toggle" type="button" onClick={() => setMode((value) => value === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "حالت روشن" : "حالت تاریک"} title={mode === "dark" ? "حالت روشن" : "حالت تاریک"}>{mode === "dark" ? <SunIcon /> : <MoonIcon />}</button>
         <div className="theme-picker">
-          <button className="theme-trigger" type="button" aria-expanded={themeOpen} aria-controls="theme-options" onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
-          {themeOpen && <div className="theme-menu" id="theme-options" role="group" aria-label="انتخاب پوسته">{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} onClick={() => { setTheme(item.id); setThemeOpen(false); }}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}</div>}
+          <button className="theme-trigger" type="button" aria-label="انتخاب رنگ و سبک نمایش" aria-expanded={themeOpen} aria-controls="theme-options" onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
+          {themeOpen && <div className="theme-menu" id="theme-options" role="group" aria-label="انتخاب رنگ و سبک"><div className="theme-menu-label">رنگ امضای فراسو</div>{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} onClick={() => { setTheme(item.id); }}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}<div className="theme-menu-divider" /><div className="theme-menu-label">حال‌وهوای طراحی</div><div className="atmosphere-options">{atmospheres.map((item) => <button className={`atmosphere-option ${atmosphere === item.id ? "is-selected" : ""}`} type="button" key={item.id} aria-pressed={atmosphere === item.id} onClick={() => setAtmosphere(item.id)}><strong>{item.label}</strong><small>{item.note}</small></button>)}</div></div>}
         </div>
         <Link to="/workspace" className="header-cta">ورود به فضای کار <ArrowIcon /></Link>
       </div>
     </header>
-    <main className="site-main">{children}</main>
+    <main id="main-content" tabIndex={-1} className="site-main">{children}</main>
     <footer className="site-footer">
       <div className="footer-top"><div><span className="eyebrow">A PLACE TO THINK & BUILD</span><h2>از یادگیری تا ساختن؛ <em>یک قدم جلوتر.</em></h2></div><Link to="/" className="footer-mark" aria-label="بازگشت به خانه">ف</Link></div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} فراسو · MR_SIAVASH_AI</span><span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span><Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link></div>

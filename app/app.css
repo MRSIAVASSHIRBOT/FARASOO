@@ -278,3 +278,32 @@ html[data-theme="iris"]{--accent:#b9a6e8;--accent2:#9274cf;--accent-soft:rgba(18
 .workspace-backup-import{display:inline-flex;align-items:center;cursor:pointer}
 .workspace-backup-status{margin:10px 0 0;color:var(--faint);font-size:10px;line-height:1.9}
 .workspace-backup-tools button:focus-visible,.workspace-backup-import:focus-visible,#workspace-backup-file:focus-visible + .workspace-backup-import{outline:2px solid var(--accent);outline-offset:3px}
+
+
+/* Visual atmosphere presets: these alter composition and surface language,
+   while color and light/dark mode remain independent user preferences. */
+.skip-link{position:absolute;z-index:1000;top:-60px;right:16px;padding:11px 16px;border:2px solid var(--accent);border-radius:12px;background:var(--panel);color:var(--text);font-size:13px;font-weight:700;transition:top var(--tr)}
+.skip-link:focus{top:12px;outline:3px solid var(--accent-soft);outline-offset:3px}
+#main-content:focus{outline:none}
+.theme-menu{width:250px;max-height:min(72vh,520px);overflow-y:auto}
+.theme-menu-label{padding:9px 10px 5px;color:var(--faint);font-size:10px;font-weight:700}
+.theme-menu-divider{height:1px;margin:8px 4px;background:var(--line)}
+.atmosphere-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px}
+.atmosphere-option{display:grid;gap:4px;min-height:62px;padding:9px;border:1px solid var(--line);border-radius:12px;background:transparent;text-align:right;cursor:pointer;transition:var(--tr)}
+.atmosphere-option strong{font-size:10px;color:var(--text)}
+.atmosphere-option small{font-size:9px;color:var(--muted)}
+.atmosphere-option:hover,.atmosphere-option.is-selected{border-color:var(--accent);background:var(--accent-soft)}
+html[data-atmosphere="studio"] .site-header{backdrop-filter:blur(16px)}
+html[data-atmosphere="studio"] .path-card{border-radius:28px;box-shadow:0 12px 36px rgba(0,0,0,.035)}
+html[data-atmosphere="studio"] .hero-art .orbit-one{border-style:solid;opacity:.32}
+html[data-atmosphere="studio"] .split-visual{border-radius:32px}
+html[data-atmosphere="orbit"] .site-frame{background-image:radial-gradient(ellipse at 82% 7%,var(--accent-soft),transparent 32%),linear-gradient(180deg,transparent 0%,var(--bg) 42%)}
+html[data-atmosphere="orbit"] .site-header{border-bottom-color:var(--line2);backdrop-filter:blur(18px)}
+html[data-atmosphere="orbit"] .hero-art .art-grid{opacity:.55;background-size:28px 28px}
+html[data-atmosphere="orbit"] .hero-art .orbit-one{border-style:dashed;border-width:1.5px;opacity:.62}
+html[data-atmosphere="orbit"] .hero-art .orbit-two{border-style:solid;opacity:.42}
+html[data-atmosphere="orbit"] .path-card{border-radius:16px;background:linear-gradient(145deg,var(--panel),transparent 80%);box-shadow:inset 0 1px var(--line)}
+html[data-atmosphere="orbit"] .split-visual{border-radius:18px}
+html[data-atmosphere="orbit"] .hero-copy h1{text-shadow:0 0 42px var(--accent-soft)}
+html[data-atmosphere="orbit"] .project-row:hover{transform:translateX(-4px)}
+@media(prefers-reduced-motion:reduce){.skip-link,.atmosphere-option{transition:none}}
