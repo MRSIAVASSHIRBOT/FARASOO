@@ -10,6 +10,7 @@ export default [
   route("academy/:courseId/:lessonSlug", "routes/academy-lesson.tsx"),
   route("news", "routes/news.tsx"),
   route("news/:slug", "routes/news-detail.tsx"),
+  route("search", "routes/search.tsx"),
   route("workspace", "routes/workspace.tsx"),
   route("about", "routes/about.tsx"),
   route("*", "routes/not-found.tsx"),

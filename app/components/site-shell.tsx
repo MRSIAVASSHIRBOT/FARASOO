@@ -15,6 +15,7 @@ const navItems = [
   { to: "/academy", label: "آکادمی", end: false },
   { to: "/news", label: "خبر و مقاله", end: false },
   { to: "/workspace", label: "فضای کار", end: false },
+  { to: "/search", label: "جست‌وجو", end: false },
   { to: "/about", label: "درباره", end: false },
 ];
 
@@ -59,20 +60,31 @@ export function SiteShell({ children }: { children: ReactNode }) {
     setThemeOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    const closeMenusOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setThemeOpen(false);
+      }
+    };
+    window.addEventListener("keydown", closeMenusOnEscape);
+    return () => window.removeEventListener("keydown", closeMenusOnEscape);
+  }, []);
+
   return <div className="site-frame">
     <div className="ambient ambient-one" aria-hidden="true" />
     <div className="ambient ambient-two" aria-hidden="true" />
     <header className="site-header">
       <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی"><span className="brand-mark">ف</span><span className="brand-copy"><strong>فراسو</strong><small>MR_SIAVASH_AI</small></span></Link>
-      <button className="mobile-menu-button" type="button" aria-label={menuOpen ? "بستن منو" : "باز کردن منو"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
-      <nav className={`primary-nav ${menuOpen ? "is-open" : ""}`} aria-label="ناوبری اصلی">
+      <button className="mobile-menu-button" type="button" aria-label={menuOpen ? "بستن منو" : "باز کردن منو"} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
+      <nav id="primary-navigation" className={`primary-nav ${menuOpen ? "is-open" : ""}`} aria-label="ناوبری اصلی">
         {navItems.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
       </nav>
       <div className="header-actions">
         <button className="icon-button mode-toggle" type="button" onClick={() => setMode((value) => value === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "حالت روشن" : "حالت تاریک"} title={mode === "dark" ? "حالت روشن" : "حالت تاریک"}>{mode === "dark" ? <SunIcon /> : <MoonIcon />}</button>
         <div className="theme-picker">
-          <button className="theme-trigger" type="button" aria-expanded={themeOpen} onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
-          {themeOpen && <div className="theme-menu" role="group" aria-label="انتخاب پوسته">{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} onClick={() => { setTheme(item.id); setThemeOpen(false); }}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}</div>}
+          <button className="theme-trigger" type="button" aria-expanded={themeOpen} aria-controls="theme-options" onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
+          {themeOpen && <div className="theme-menu" id="theme-options" role="group" aria-label="انتخاب پوسته">{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} onClick={() => { setTheme(item.id); setThemeOpen(false); }}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}</div>}
         </div>
         <Link to="/workspace" className="header-cta">ورود به فضای کار <ArrowIcon /></Link>
       </div>
