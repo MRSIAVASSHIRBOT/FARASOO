@@ -319,7 +319,7 @@ export default function Workspace() {
             <button type="button" className="copy-link-button" onClick={() => {
               if (window.confirm("متن این یادداشت پاک شود؟")) updateActiveDocument(() => "");
             }}>پاک‌کردن متن</button>
-            <button type="button" className="copy-link-button" onClick={handleDeleteDocument} disabled={library.documents.length <= 1 || storageNeedsRecovery}>حذف یادداشت</button>
+            <button type="button" className="copy-link-button" onClick={handleDeleteDocument} disabled={(library?.documents.length ?? 0) <= 1 || storageNeedsRecovery}>حذف یادداشت</button>
           </div>
         </> : <p className="workspace-empty-search">ابتدا یک یادداشت انتخاب کن یا یادداشت تازه بساز.</p>}
 
