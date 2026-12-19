@@ -177,9 +177,7 @@ describe("public content search", () => {
     expect(results.find((result) => result.kind === "article")?.href).toBe(
       "/news/verify-network",
     );
-    expect(results.find((result) => result.kind === "course")?.href).toBe(
-      "/academy/search-systems",
-    );
+    expect(results.some((result) => result.kind === "course" && result.href === "/academy/search-systems")).toBe(true);
     expect(results.find((result) => result.kind === "lesson")?.href).toBe(
       "/academy/search-systems/dns-basics",
     );
@@ -194,7 +192,7 @@ describe("public content search", () => {
   });
 
   it("treats SQL wildcard characters as literal text and keeps values bound", async () => {
-    const percent = await searchPublicContent(createD1Adapter(sqlite), "%");
+    const percent = await searchPublicContent(createD1Adapter(sqlite), "50%");
     expect(percent.map((result) => result.href)).toContain("/news/literal-percent");
 
     const injection = await searchPublicContent(

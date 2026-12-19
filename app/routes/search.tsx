@@ -29,6 +29,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export const meta: Route.MetaFunction = () => [
   { title: "جست‌وجو | فراسو" },
   { name: "description", content: "جست‌وجو در مقاله‌ها، مسیرهای آموزشی و درس‌های منتشرشدهٔ فراسو." },
+  { name: "robots", content: "noindex,follow" },
 ];
 
 export default function SearchPage({ loaderData }: Route.ComponentProps) {
