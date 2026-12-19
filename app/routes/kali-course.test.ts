@@ -9,7 +9,7 @@ describe("Kali Linux defensive course integration", () => {
     expect(course).toContain('<html lang="fa" dir="rtl">');
     expect(course).toContain("<title>کالی لینوکس و امنیت دفاعی | فراسو</title>");
     expect((course.match(/title:"فصل/g) ?? []).length).toBe(8);
-    expect((course.match(/id:"\\d+-\\d+"/g) ?? []).length).toBe(43);
+    expect((course.match(/id:"\d+-\d+"/g) ?? []).length).toBe(43);
     expect(course).not.toContain("MR_SIAVASH_AI/kali-linux.html");
   });
 
@@ -17,12 +17,12 @@ describe("Kali Linux defensive course integration", () => {
     const course = await read("../../public/kali-linux.html");
     expect(course).toContain("fraso_www_kali_course_progress_v1");
     expect(course).toContain("o.textContent = res.out");
-    expect(course).not.toMatch(/o\\.innerHTML\\s*=\\s*res\\.out/);
+    expect(course).not.toMatch(/o\.innerHTML\s*=\s*res\.out/);
     expect(course).toContain("127.0.0.1");
     expect(course).toContain("هیچ ترافیک شبکه‌ای ارسال نمی‌شود");
-    expect(course).not.toMatch(/^\\s*(?:msfvenom|meterpreter|hydra|aircrack-ng|airodump-ng)\\s+/im);
+    expect(course).not.toMatch(/^\s*(?:msfvenom|meterpreter|hydra|aircrack-ng|airodump-ng)\s+/im);
     expect(course).not.toMatch(/--os-shell|--file-read|rm -rf|shred -u|wipe -rf/i);
-    expect(course).not.toMatch(/new Function\\s*\\(|\\beval\\s*\\(/);
+    expect(course).not.toMatch(/new Function\s*\(|\beval\s*\(/);
   });
 
   it("links the course from both the home page and the academy", async () => {
