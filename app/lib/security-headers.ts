@@ -24,9 +24,11 @@ export function applySecurityHeaders(request: Request, response: Response): Resp
     headers.set("Expires", "0");
   }
 
-  // Preview deployments use workers.dev hostnames and must not be indexed.
-  // Production custom domains are intentionally unaffected by this rule.
-  if (requestUrl.hostname.endsWith(".workers.dev")) {
+  // Versioned and branch Preview workers.dev hostnames must not be indexed.
+  // The stable Fraso production workers.dev hostname remains indexable until a
+  // dedicated custom domain is connected.
+  const frasoProductionHost = "mr-siavash-www-ai.mrsiavashirbot.workers.dev";
+  if (requestUrl.hostname.endsWith(".workers.dev") && requestUrl.hostname !== frasoProductionHost) {
     headers.set("X-Robots-Tag", "noindex");
   }
 
