@@ -59,6 +59,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div className="path-card-bottom"><span>{path.lessons} درس در سرفصل</span><span>مسیر مرحله‌ای</span></div>
         </article>)}
       </div>
+      <article className="path-card path-amber">
+        <div className="path-card-top"><span className="path-number">04</span><span className="path-arrow">↗</span></div>
+        <div><span className="card-overline">امنیت دفاعی · دورهٔ مستقل</span><h3>کالی لینوکس و امنیت دفاعی</h3><p>آموزش مرحله‌ای با تمرکز بر شناخت سیستم، ارزیابی امن، سخت‌سازی و گزارش‌نویسی.</p></div>
+        <div className="path-card-bottom"><span>۸ فصل · ۴۳ درس</span><a href="/kali-linux.html">ورود به دوره ↗</a></div>
+      </article>
     </section>
     <section className="split-feature">
       <div className="split-visual"><div className="visual-topline"><span>FIELD NOTES / 001</span><span>BUILD LOG</span></div><div className="visual-stack"><span className="stack-line stack-line-one" /><span className="stack-line stack-line-two" /><span className="stack-line stack-line-three" /><span className="stack-orb" /><span className="stack-caption">FROM CONCEPT<br />TO CREATION</span></div><div className="visual-bottomline"><span>THINK CLEAR</span><span>MAKE USEFUL</span></div></div>
