@@ -108,7 +108,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
       
       <nav id="primary-navigation" className="primary-nav" aria-label="ناوبری اصلی">
         {navItems.map((item) => item.external
-          ? <a key={item.to} href={item.to} className="nav-link">{item.label}</a>
+          ? <a
+              key={item.to}
+              href={item.to}
+              className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}
+              aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}
+            >{item.label}</a>
           : <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
       </nav>
       <div className="header-actions">
