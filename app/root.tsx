@@ -11,11 +11,24 @@ import type { Route } from "./+types/root";
 import { SiteShell } from "./components/site-shell";
 import "./app.css";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "فراسو | یادگیری، ساختن، اندیشیدن" },
-  { name: "description", content: "فضایی برای مسیر یادگیری، ساخت پروژه‌های نرم‌افزاری، آکادمی و یادداشت‌های فناوری." },
-  { name: "theme-color", content: "#102b31" },
-];
+const SITE_ORIGIN = "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev";
+
+export const meta: Route.MetaFunction = ({ location }) => {
+  // Keep canonical URLs route-aware and independent of query-string variants.
+  const canonicalUrl = new URL(location.pathname, SITE_ORIGIN).toString();
+
+  return [
+    { title: "فراسو | یادگیری، ساختن، اندیشیدن" },
+    { name: "description", content: "فضایی برای مسیر یادگیری، ساخت پروژه‌های نرم‌افزاری، آکادمی و یادداشت‌های فناوری." },
+    { name: "theme-color", content: "#102b31" },
+    { property: "og:site_name", content: "فراسو" },
+    { property: "og:locale", content: "fa_IR" },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: canonicalUrl },
+    { name: "twitter:card", content: "summary" },
+    { tagName: "link", rel: "canonical", href: canonicalUrl },
+  ];
+};
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
