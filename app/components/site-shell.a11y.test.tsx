@@ -9,9 +9,8 @@ const css = readFileSync(new URL("../app.css", import.meta.url), "utf8");
 function ruleBody(selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const matches = [...css.matchAll(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, "g"))];
-  const body = matches.at(-1)?.[1];
-  if (!body) throw new Error(`Missing CSS rule: ${selector}`);
-  return body;
+  if (matches.length === 0) throw new Error(`Missing CSS rule: ${selector}`);
+  return matches.map((match) => match[1]).join(";");
 }
 
 function cssColor(body: string, name: string): string {
