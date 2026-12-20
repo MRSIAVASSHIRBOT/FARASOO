@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-lesson";
+import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedLessonBySlug } from "../lib/academy-repository";
 import { MarkdownContent } from "../lib/markdown";
@@ -19,17 +20,17 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   return { lesson };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => [
-  {
-    title: loaderData?.lesson
-      ? loaderData.lesson.title + " | " + loaderData.lesson.courseTitle + " | فراسو"
-      : "درس آکادمی | فراسو",
-  },
-  {
-    name: "description",
-    content: loaderData?.lesson?.summary ?? "درس منتشرشده در آکادمی فراسو.",
-  },
-];
+export const meta: Route.MetaFunction = ({ loaderData }) => {
+  const title = loaderData?.lesson
+    ? loaderData.lesson.title + " | " + loaderData.lesson.courseTitle + " | فراسو"
+    : "درس آکادمی | فراسو";
+  const description = loaderData?.lesson?.summary ?? "درس منتشرشده در آکادمی فراسو.";
+  return [
+    { title },
+    { name: "description", content: description },
+    ...createSocialMetadata(title, description),
+  ];
+};
 
 export default function AcademyLesson({ loaderData }: Route.ComponentProps) {
   const { lesson } = loaderData;
