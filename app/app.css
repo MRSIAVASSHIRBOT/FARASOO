@@ -638,3 +638,27 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Preserve comfortable touch targets on compact phones as well. */
+@media (max-width: 700px) {
+  .primary-nav .nav-link {
+    min-height: 44px;
+  }
+  .header-actions .icon-button,
+  .theme-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 390px) {
+  .header-actions .icon-button,
+  .theme-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
