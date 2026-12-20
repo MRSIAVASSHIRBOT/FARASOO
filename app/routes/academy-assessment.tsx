@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-assessment";
+import { createSocialMetadata } from "../lib/seo";
 import { courseAssessments, scoreAssessment } from "../lib/assessments";
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -11,10 +12,15 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { assessment: courseAssessments[courseId] };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => [
-  { title: loaderData?.assessment.title + " | فراسو" },
-  { name: "description", content: "ارزیابی مفهومی و بازخورد آموزشی آکادمی فراسو." },
-];
+export const meta: Route.MetaFunction = ({ loaderData }) => {
+  const title = (loaderData?.assessment.title ?? "ارزیابی مفهومی") + " | فراسو";
+  const description = "ارزیابی مفهومی و بازخورد آموزشی آکادمی فراسو.";
+  return [
+    { title },
+    { name: "description", content: description },
+    ...createSocialMetadata(title, description),
+  ];
+};
 
 export default function AcademyAssessment({ loaderData }: Route.ComponentProps) {
   const { assessment } = loaderData;
