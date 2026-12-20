@@ -1,9 +1,13 @@
 import type { Route } from "./+types/telegram";
+import { createSocialMetadata } from "../lib/seo";
 import { buildTelegramBotStartUrl } from "../lib/content";
 
+const pageTitle = "اتصال به ربات تلگرامی | فراسو";
+const pageDescription = "ورود مستقیم به MR_SIAVASH_EL_AI از فراسو و گفت‌وگو دربارهٔ مطالب سایت.";
 export const meta: Route.MetaFunction = () => [
-  { title: "اتصال به ربات تلگرامی | فراسو" },
-  { name: "description", content: "ورود مستقیم به MR_SIAVASH_EL_AI از فراسو و گفت‌وگو دربارهٔ مطالب سایت." },
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription),
 ];
 
 export default function TelegramConnection() {
