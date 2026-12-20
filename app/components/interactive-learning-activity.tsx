@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { useState } from "react";
 import { evaluateLearningChoice } from "../lib/learning-experience";
 import type { LearningChoiceActivity } from "../lib/learning-experience";
 
@@ -6,12 +6,7 @@ type InteractiveLearningActivityProps = {
   activity: LearningChoiceActivity;
 };
 
-// The Python class clock updates its parent ten times per second. The activity
-// owns independent input state, so skip those parent-driven re-renders while
-// its static activity definition remains unchanged.
-export const InteractiveLearningActivity = memo(function InteractiveLearningActivity({
-  activity,
-}: InteractiveLearningActivityProps) {
+export function InteractiveLearningActivity({ activity }: InteractiveLearningActivityProps) {
   const [selectedOptionId, setSelectedOptionId] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const result = submitted ? evaluateLearningChoice(activity, selectedOptionId) : null;
@@ -74,4 +69,4 @@ export const InteractiveLearningActivity = memo(function InteractiveLearningActi
       )}
     </section>
   );
-});
+}
