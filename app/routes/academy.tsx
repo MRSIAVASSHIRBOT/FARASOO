@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/academy";
+import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { listPublishedCourses } from "../lib/academy-repository";
 import { learningPaths } from "../lib/content";
@@ -10,9 +11,12 @@ export async function loader({ context }: Route.LoaderArgs) {
   return { courses };
 }
 
+const pageTitle = "آکادمی | فراسو";
+const pageDescription = "مسیرهای یادگیری پروژه‌محور در نرم‌افزار، هوش مصنوعی و سیستم‌ها.";
 export const meta: Route.MetaFunction = () => [
-  { title: "آکادمی | فراسو" },
-  { name: "description", content: "مسیرهای یادگیری پروژه‌محور در نرم‌افزار، هوش مصنوعی و سیستم‌ها." },
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription),
 ];
 
 export default function Academy({ loaderData }: Route.ComponentProps) {
