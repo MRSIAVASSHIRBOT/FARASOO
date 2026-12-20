@@ -40,7 +40,7 @@ export default function Academy({ loaderData }: Route.ComponentProps) {
       <article className="academy-path path-amber">
         <div className="academy-path-index"><span>04</span><small>LAB</small></div>
         <div className="academy-path-content"><div className="academy-path-tags"><span>مقدماتی تا متوسط</span><span>امنیت دفاعی</span></div><h3>کالی لینوکس و امنیت دفاعی</h3><p>مبانی لینوکس و شبکه، ارزیابی مجاز، امن‌سازی سیستم، تحلیل دفاعی و مستندسازی. ترمینال داخل دوره فقط شبیه‌سازی مرورگری است.</p></div>
-        <div className="academy-path-meta"><strong>۴۳</strong><span>درس در ۸ فصل</span><a href="/kali-linux.html" aria-label="ورود به دورهٔ کالی لینوکس">↗</a></div>
+        <div className="academy-path-meta"><strong>۴۳</strong><span>درس در ۸ فصل</span><a href="/kali-linux" aria-label="ورود به دورهٔ کالی لینوکس">↗</a></div>
       </article>
     </section>
     <section className="learning-method"><span className="eyebrow">THE LEARNING LOOP</span><h2>چرخهٔ یادگیری <em>فراسو</em></h2><div className="method-steps"><div><b>01</b><strong>مفهوم</strong><span>درک ایدهٔ اصلی</span></div><i>←</i><div><b>02</b><strong>تمرین</strong><span>حل مسئلهٔ کوچک</span></div><i>←</i><div><b>03</b><strong>پروژه</strong><span>ساخت خروجی واقعی</span></div><i>←</i><div><b>04</b><strong>بازبینی</strong><span>اصلاح و مستندسازی</span></div></div></section>
