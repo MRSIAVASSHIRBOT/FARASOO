@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-detail";
 import { createSocialMetadata } from "../lib/seo";
@@ -6,7 +6,10 @@ import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedCourseBySlug } from "../lib/academy-repository";
 import { getLearningPathDetails } from "../lib/content";
 import { loadCompletedLessonIds } from "../lib/learning-progress";
-import { InteractivePythonClass } from "../components/interactive-python-class";
+const InteractivePythonClass = lazy(async () => {
+  const module = await import("../components/interactive-python-class");
+  return { default: module.InteractivePythonClass };
+});
 
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
@@ -89,7 +92,19 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
       </div>
       <p>این نشانگر فقط از درس‌های منتشرشده و علامت‌های ثبت‌شده در همین مرورگر محاسبه می‌شود؛ پیشرفت حساب کاربری یا تأیید مهارت نیست.</p>
     </section>}</header>
-    {path.slug === "software" && <InteractivePythonClass />}
+    {path.slug === "software" && (
+      <Suspense fallback={
+        <section className="python-class-section" aria-busy="true">
+          <div className="python-class-intro">
+            <span className="eyebrow">FRASO INTERACTIVE CLASS / PYTHON</span>
+            <h2>کلاس تعاملی پایتون</h2>
+            <p role="status">کلاس در حال آماده‌سازی است…</p>
+          </div>
+        </section>
+      }>
+        <InteractivePythonClass />
+      </Suspense>
+    )}
     <section className="academy-detail-columns">
       <div className="academy-detail-main">
         <div className="academy-detail-section"><span className="eyebrow">CURRICULUM MAP</span><h2>نقشهٔ مسیر</h2>{path.modules.map((module) => <article className="curriculum-module" key={module.id}><div className="curriculum-module-number">{module.title}</div><div><h3>{module.title}</h3><ul>{module.lessons.map((lesson) => <li key={lesson.id}>{lesson.available ? <Link to={`/academy/${path.slug}/${lesson.slug}`}>{lesson.title}</Link> : lesson.title}<span>{lesson.statusLabel}</span></li>)}</ul><p><strong>خروجی ماژول:</strong> {module.outcome}</p></div></article>)}</div>
