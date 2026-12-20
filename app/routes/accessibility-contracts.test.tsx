@@ -9,10 +9,10 @@ import { courseAssessments } from "../lib/assessments";
 
 describe("public page accessibility contracts", () => {
   it("exposes the decorative homepage artwork as one named graphic", () => {
-    const loaderData = { courses: null } as unknown as HomeRoute.ComponentProps["loaderData"];
+    const props = { loaderData: { courses: null } } as unknown as HomeRoute.ComponentProps;
     const markup = renderToStaticMarkup(
       <MemoryRouter initialEntries={["/"]}>
-        <Home loaderData={loaderData} />
+        <Home {...props} />
       </MemoryRouter>,
     );
 
@@ -22,10 +22,10 @@ describe("public page accessibility contracts", () => {
   });
 
   it("announces assessment progress and keeps questions grouped with named radio options", () => {
-    const loaderData = { assessment: courseAssessments.software } as unknown as AssessmentRoute.ComponentProps["loaderData"];
+    const props = { loaderData: { assessment: courseAssessments.software } } as unknown as AssessmentRoute.ComponentProps;
     const markup = renderToStaticMarkup(
       <MemoryRouter initialEntries={["/academy/software/assessment"]}>
-        <AcademyAssessment loaderData={loaderData} />
+        <AcademyAssessment {...props} />
       </MemoryRouter>,
     );
 
