@@ -1,9 +1,14 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/privacy";
+import { createSocialMetadata } from "../lib/seo";
+
+const pageTitle = "حریم خصوصی | فراسو";
+const pageDescription = "توضیح روشن دربارهٔ داده‌های محلی، ذخیره‌سازی مرورگر و وضعیت حساب‌های کاربری فراسو.";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "حریم خصوصی | فراسو" },
-  { name: "description", content: "توضیح روشن دربارهٔ داده‌های محلی و وضعیت حساب‌های کاربری فراسو." },
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription),
 ];
 
 export default function Privacy() {
