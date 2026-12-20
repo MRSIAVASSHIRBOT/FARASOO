@@ -9,6 +9,7 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import { SiteShell } from "./components/site-shell";
+import "@fontsource-variable/vazirmatn";
 import "./app.css";
 
 const SITE_ORIGIN = "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev";
