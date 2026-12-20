@@ -1,9 +1,13 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/resume";
+import { createSocialMetadata } from "../lib/seo";
 
+const pageTitle = "رزومه و مسیر حرفه‌ای | فراسو";
+const pageDescription = "معرفی، مسیر یادگیری و حوزه‌های تمرکز در فراسو.";
 export const meta: Route.MetaFunction = () => [
-  { title: "رزومه و مسیر حرفه‌ای | فراسو" },
-  { name: "description", content: "معرفی، مسیر یادگیری و حوزه‌های تمرکز در فراسو." },
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription),
 ];
 
 const focusAreas = [
