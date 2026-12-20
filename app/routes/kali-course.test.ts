@@ -7,6 +7,11 @@ describe("Kali Linux defensive course integration", () => {
   it("preserves the full Persian course structure and standalone page identity", async () => {
     const course = await read("../../public/kali-linux.html");
     expect(course).toContain('<html lang="fa" dir="rtl">');
+    expect(course).toContain('<link rel="canonical" href="https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux" />');
+    expect(course).toContain('<meta property="og:url" content="https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux" />');
+    expect(course).toContain('<meta name="twitter:card" content="summary" />');
+    expect(course).toContain('<script type="application/ld+json">');
+    expect(course).toContain('"@type": "Course"');
     expect(course).toContain("<title>کالی لینوکس و امنیت دفاعی | فراسو</title>");
     expect((course.match(/title:"فصل/g) ?? []).length).toBe(8);
     expect((course.match(/id:"\d+-\d+"/g) ?? []).length).toBe(43);
