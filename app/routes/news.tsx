@@ -18,10 +18,10 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
 const pageTitle = "خبر و مقاله | فراسو";
 const pageDescription = "خبرها، تحلیل‌ها و یادداشت‌های فناوری با منبع و زمینهٔ روشن.";
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
-  ...createSocialMetadata(pageTitle, pageDescription),
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 export default function News({ loaderData }: Route.ComponentProps) {
