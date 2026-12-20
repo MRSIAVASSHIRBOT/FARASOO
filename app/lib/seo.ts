@@ -1,11 +1,26 @@
 /**
- * Shared social-card metadata for public Fraso routes.
- * Canonical URL and site-wide Open Graph context are supplied by the root route.
+ * Shared canonical and social-card metadata for public Fraso routes.
+ * The leaf route owns its metadata in React Router, so every page calls this helper.
  */
-export function createSocialMetadata(title: string, description: string) {
+const SITE_ORIGIN = "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev";
+
+export function createSocialMetadata(
+  title: string,
+  description: string,
+  pathname: string,
+  ogType: "website" | "article" = "website",
+) {
+  const canonicalUrl = new URL(pathname, SITE_ORIGIN).toString();
+
   return [
+    { tagName: "link", rel: "canonical", href: canonicalUrl },
+    { property: "og:site_name", content: "فراسو" },
+    { property: "og:locale", content: "fa_IR" },
+    { property: "og:type", content: ogType },
+    { property: "og:url", content: canonicalUrl },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
+    { name: "twitter:card", content: "summary" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
   ];
