@@ -26,7 +26,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     systems: "path-amber",
   };
   const paths = loaderData.courses === null
-    ? learningPaths
+    ? learningPaths.map((path) => ({ ...path, slug: path.id }))
     : loaderData.courses.map((course) => ({
         ...course,
         accent: accentBySlug[course.slug] ?? "path-cyan",
