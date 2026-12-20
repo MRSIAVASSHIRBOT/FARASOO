@@ -13,6 +13,24 @@ describe("Kali Linux defensive course integration", () => {
     expect(course).not.toContain("MR_SIAVASH_AI/kali-linux.html");
   });
 
+  it("persists the last opened lesson separately from completion progress", async () => {
+    const course = await read("../../public/kali-linux.html");
+    expect(course).toContain('const LAST_LESSON_KEY = STORE_KEY + "_last_lesson";');
+    expect(course).toContain("localStorage.setItem(LAST_LESSON_KEY, id)");
+    expect(course).toContain("function getLastLesson()");
+    expect(course).toContain("return ALL_LESSONS.some(lesson => lesson.id === savedId) ? savedId : null;");
+    expect(course).toContain("const lastLesson = getLastLesson();");
+    expect(course).toContain("selectLesson(lastLesson || ALL_LESSONS[0].id)");
+  });
+
+  it("retains a quiz for each of the 8 chapters and offers it after chapter completion", async () => {
+    const course = await read("../../public/kali-linux.html");
+    expect((course.match(/quiz:\s*\[/g) ?? []).length).toBe(8);
+    expect(course).toContain("function showQuizPrompt(chapter)");
+    expect(course).toContain("function renderQuiz(chapter)");
+    expect(course).toContain("showQuizPrompt(item.chapter)");
+  });
+
   it("keeps the terminal simulator local-only and output-safe", async () => {
     const course = await read("../../public/kali-linux.html");
     expect(course).toContain("fraso_www_kali_course_progress_v1");
