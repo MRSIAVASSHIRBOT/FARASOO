@@ -40,7 +40,7 @@ export default function AcademyAssessment({ loaderData }: Route.ComponentProps) 
         <span className="eyebrow">FRASO ACADEMY / KNOWLEDGE CHECK</span>
         <h1>{assessment.title}</h1>
         <p className="page-lead">{assessment.introduction}</p>
-        <div className="assessment-progress"><span>{Object.keys(answers).length} از {assessment.questions.length} پرسش پاسخ داده شده</span><span>حد نصاب پیشنهادی: ۷۰٪</span></div>
+        <div className="assessment-progress" role="status" aria-live="polite" aria-atomic="true"><span>{Object.keys(answers).length} از {assessment.questions.length} پرسش پاسخ داده شده</span><span>حد نصاب پیشنهادی: ۷۰٪</span></div>
       </header>
 
       <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); if (Object.keys(answers).length === assessment.questions.length) setSubmitted(true); }}>
