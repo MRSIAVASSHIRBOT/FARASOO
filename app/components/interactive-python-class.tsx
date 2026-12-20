@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { InteractiveLearningActivity } from "./interactive-learning-activity";
 import {
@@ -54,13 +54,48 @@ export function InteractivePythonClass() {
     setCurrentTime(Math.min(pythonClassTotalDuration, Math.max(0, seconds)));
   }
 
-  function jumpToChapter(index: number) {
+  const jumpToChapter = useCallback((index: number) => {
     const safeIndex = Math.max(0, Math.min(pythonClassChapters.length - 1, index));
     const offset = pythonClassChapters.slice(0, safeIndex)
       .flatMap((chapter) => chapter.scenes)
       .reduce((total, scene) => total + scene.duration, 0);
-    seek(offset);
-  }
+    setCurrentTime(offset);
+    setPlaying(false);
+  }, []);
+
+  // The playback clock updates at 10 fps. Keep static chapter navigation
+  // nodes stable between scene ticks; they only need to refresh at chapter
+  // boundaries, not for every code-animation frame.
+  const chapterRail = useMemo(() => (
+    <aside className="python-class-rail" aria-label="فصل‌های کلاس">
+      <div className="python-class-rail-heading"><span>نقشهٔ کلاس</span><small>{chapterIndex + 1} از ۶</small></div>
+      {pythonClassChapters.map((chapter, index) => (
+        <button
+          className={"python-class-chapter" + (chapter.id === active.chapter.id ? " is-active" : "")}
+          key={chapter.id}
+          type="button"
+          onClick={() => jumpToChapter(index)}
+          aria-current={chapter.id === active.chapter.id ? "step" : undefined}
+        >
+          <span className="python-class-chapter-number">{String(index + 1).padStart(2, "0")}</span>
+          <span className="python-class-chapter-copy"><strong>{chapter.title}</strong><small>{chapter.scenes.length} صحنه</small></span>
+        </button>
+      ))}
+    </aside>
+  ), [active.chapter.id, chapterIndex, jumpToChapter]);
+
+  const chapterMarkers = useMemo(() => (
+    <div className="python-class-timeline-chapters">
+      {pythonClassChapters.map((chapter, index) => (
+        <button
+          type="button"
+          key={chapter.id}
+          onClick={() => jumpToChapter(index)}
+          aria-label={"رفتن به فصل " + (index + 1)}
+        />
+      ))}
+    </div>
+  ), [jumpToChapter]);
 
   function togglePlayback() {
     if (currentTime >= pythonClassTotalDuration) setCurrentTime(0);
@@ -105,21 +140,7 @@ export function InteractivePythonClass() {
       </div>
 
       <div className="python-class-layout">
-        <aside className="python-class-rail" aria-label="فصل‌های کلاس">
-          <div className="python-class-rail-heading"><span>نقشهٔ کلاس</span><small>{chapterIndex + 1} از ۶</small></div>
-          {pythonClassChapters.map((chapter, index) => (
-            <button
-              className={"python-class-chapter" + (chapter.id === active.chapter.id ? " is-active" : "")}
-              key={chapter.id}
-              type="button"
-              onClick={() => { jumpToChapter(index); setPlaying(false); }}
-              aria-current={chapter.id === active.chapter.id ? "step" : undefined}
-            >
-              <span className="python-class-chapter-number">{String(index + 1).padStart(2, "0")}</span>
-              <span className="python-class-chapter-copy"><strong>{chapter.title}</strong><small>{chapter.scenes.length} صحنه</small></span>
-            </button>
-          ))}
-        </aside>
+        {chapterRail}
 
         <div className="python-class-player" ref={playerRef} tabIndex={0} onKeyDown={handleKeys} aria-label="پخش‌کنندهٔ کلاس تعاملی پایتون">
           <div className="python-class-player-top">
@@ -168,9 +189,7 @@ export function InteractivePythonClass() {
               onChange={(event) => seek(Number(event.target.value))}
               style={{ "--python-class-progress": progressPercent + "%" } as CSSProperties}
             />
-            <div className="python-class-timeline-chapters">{pythonClassChapters.map((chapter, index) => (
-              <button type="button" key={chapter.id} onClick={() => { jumpToChapter(index); setPlaying(false); }} aria-label={"رفتن به فصل " + (index + 1)} />
-            ))}</div>
+            {chapterMarkers}
           </div>
 
           <div className="python-class-controls">
