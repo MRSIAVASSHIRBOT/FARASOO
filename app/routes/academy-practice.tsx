@@ -25,7 +25,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { courseId: validatedCourseId, exercises };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => {
+export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = loaderData
     ? "تمرین عملی " + courseTitles[loaderData.courseId] + " | فراسو"
     : "تمرین عملی | فراسو";
@@ -33,7 +33,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
   return [
     { title },
     { name: "description", content: description },
-    ...createSocialMetadata(title, description),
+    ...createSocialMetadata(title, description, location.pathname),
   ];
 };
 
