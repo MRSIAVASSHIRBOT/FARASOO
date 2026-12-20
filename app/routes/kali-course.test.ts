@@ -48,8 +48,8 @@ describe("Kali Linux defensive course integration", () => {
       read("./home.tsx"),
       read("./academy.tsx"),
     ]);
-    expect(home).toContain('href="/kali-linux.html"');
-    expect(academy).toContain('href="/kali-linux.html"');
+    expect(home).toContain('href="/kali-linux"');
+    expect(academy).toContain('href="/kali-linux"');
     expect(home).toContain("۸ فصل · ۴۳ درس");
     expect(academy).toContain("۸ فصل · ۴۳ درس");
   });
