@@ -2387,6 +2387,19 @@ function setDone(id, val){ if(val) progress[id]=true; else delete progress[id]; 
 const ALL_LESSONS = [];
 COURSE.forEach((ch, ci) => ch.lessons.forEach(l => ALL_LESSONS.push({...l, chapter:ch, ci})));
 
+const LAST_LESSON_KEY = STORE_KEY + "_last_lesson";
+function getLastLesson(){
+  try {
+    const savedId = localStorage.getItem(LAST_LESSON_KEY);
+    return ALL_LESSONS.some(lesson => lesson.id === savedId) ? savedId : null;
+  } catch(e) {
+    return null;
+  }
+}
+function saveLastLesson(id){
+  try { localStorage.setItem(LAST_LESSON_KEY, id); } catch(e) {}
+}
+
 function faNum(n){
   const fa = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
   return String(n).replace(/[0-9]/g, d => fa[+d]);
@@ -2794,6 +2807,7 @@ function selectLesson(id){
   const item = ALL_LESSONS.find(l => l.id === id);
   if(!item) return;
   currentLessonId = id;
+  saveLastLesson(id);
 
   navEl.querySelectorAll(".lesson-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.lesson === id);
@@ -2961,7 +2975,8 @@ window.addEventListener("resize", syncSidebarAccessibility);
 function init(){
   renderNav();
   updateStats();
-  if(ALL_LESSONS.length) selectLesson(ALL_LESSONS[0].id);
+  const lastLesson = getLastLesson();
+  if(ALL_LESSONS.length) selectLesson(lastLesson || ALL_LESSONS[0].id);
   const firstCh = navEl.querySelector('.chapter');
   if(firstCh) firstCh.classList.add("open");
 
