@@ -5,10 +5,10 @@ import { createSocialMetadata } from "../lib/seo";
 const pageTitle = "حریم خصوصی | فراسو";
 const pageDescription = "توضیح روشن دربارهٔ داده‌های محلی، ذخیره‌سازی مرورگر و وضعیت حساب‌های کاربری فراسو.";
 
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
-  ...createSocialMetadata(pageTitle, pageDescription),
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 export default function Privacy() {
