@@ -62,7 +62,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div><span className="card-overline">{path.level}</span><h3>{path.title}</h3><p>{path.description}</p></div>
           <div className="path-card-bottom"><span>{path.lessons} درس در سرفصل</span><span>مسیر مرحله‌ای</span></div>
         </Link>)}
-        <a href="/kali-linux.html" className="path-card path-amber" aria-label="ورود به دورهٔ کالی لینوکس و امنیت دفاعی">
+        <a href="/kali-linux" className="path-card path-amber" aria-label="ورود به دورهٔ کالی لینوکس و امنیت دفاعی">
         <div className="path-card-top"><span className="path-number">04</span><span className="path-arrow">↗</span></div>
         <div><span className="card-overline">امنیت دفاعی · دورهٔ مستقل</span><h3>کالی لینوکس و امنیت دفاعی</h3><p>آموزش مرحله‌ای با تمرکز بر شناخت سیستم، ارزیابی امن، سخت‌سازی و گزارش‌نویسی.</p></div>
         <div className="path-card-bottom"><span>۸ فصل · ۴۳ درس</span><span>ورود به دوره ↗</span></div>
