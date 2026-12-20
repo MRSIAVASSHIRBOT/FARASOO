@@ -2,7 +2,7 @@
 
 بازسازی پلتفرم فارسی «فراسو»؛ یک محصول چندبخشی برای معرفی حرفه‌ای، آموزش، خبر و مقاله، و فضای کار هوشمند.
 
-> وضعیت انتشار: شاخهٔ `main` روی Cloudflare Worker اصلی `mr-siavash-www-ai` مستقر است. در آخرین بررسی، نسخهٔ `ec211b02-1b28-4493-a1a2-5e01ba58475f` با ۱۰۰٪ ترافیک فعال بود. نشانی عمومی فعلی از نوع `workers.dev` است؛ هنوز دامنهٔ اختصاصی و canonical فراسو متصل نشده است.
+> وضعیت انتشار: شاخهٔ `main` روی Cloudflare Worker اصلی `mr-siavash-www-ai` مستقر است. آخرین Build تأییدشدهٔ شاخهٔ `main` با موفقیت منتشر شد و Worker عمومی پاسخ‌گو است. نشانی عمومی فعلی از نوع `workers.dev` است؛ هنوز دامنهٔ اختصاصی و canonical فراسو متصل نشده است.
 
 ## نشانی‌های عمومی
 
@@ -44,14 +44,13 @@
 
 ## وضعیت محیط‌ها
 
-- **Production Worker:** `mr-siavash-www-ai` روی نشانی workers.dev بالا است. آخرین Deploy بررسی‌شده از commit `464c4ff58059dfefa7fde71767ce8075be50f511` انجام شده و نسخهٔ `ec211b02-1b28-4493-a1a2-5e01ba58475f` با ۱۰۰٪ ترافیک فعال است.
+- **Production Worker:** `mr-siavash-www-ai` روی نشانی workers.dev بالا است. آخرین Deploy بررسی‌شده از شاخهٔ `main` در ۲۰۲۶-۱۲-۲۰ با موفقیت انجام شد و ۱۰۰٪ ترافیک به نسخهٔ تازهٔ Worker اختصاص یافت.
 - **Production D1:** دیتابیس مستقل `fraso-production-db` به binding با نام `DB` متصل است. در بررسی read-only مورخ ۲۰۲۶-۱۲-۲۰، ۱۴ migration ثبت‌شده، ۳ دورهٔ منتشرشده و ۴۹ درس منتشرشده مشاهده شد.
 - **Preview D1:** دیتابیس مستقل `fraso-preview-db` برای buildهای Preview استفاده می‌شود و به Production متصل نیست.
 - **دامنه:** هنوز دامنهٔ اختصاصی/canonical فراسو به Worker متصل نشده است؛ نشانی عمومی فعلی همان workers.dev است.
 - سایر دیتابیس‌های HUB، EL و پروژه‌های دیگر مستقل باقی مانده‌اند و به فراسو متصل نیستند.
 
-برای بررسی وضعیت استقرار، گزارش Build در Cloudflare در دسترس است:
-https://dash.cloudflare.com/ae50292f7e60c0d6d0052727e61c4033/workers/services/view/mr-siavash-www-ai/production/builds/5a50d8b3-563d-4d66-bdac-77cd4057ecb8
+برای بررسی وضعیت زنده و تاریخچهٔ Deploy، بخش Workers & Pages در داشبورد Cloudflare را ببینید.
 
 ## اجرای محلی
 
