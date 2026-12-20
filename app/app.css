@@ -776,3 +776,8 @@ html[data-mode="light"][data-theme="iris"] {
 .workspace-create-button {
   min-height: 44px;
 }
+
+/* Workspace autosave feedback: pending is distinct from a confirmed save. */
+.save-indicator.is-pending{color:var(--muted)}
+.save-indicator.is-pending i{background:#d5a56e}
+.save-indicator.is-unavailable i{background:#c96b5c}
