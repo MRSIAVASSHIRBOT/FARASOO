@@ -4,10 +4,10 @@ import { createSocialMetadata } from "../lib/seo";
 
 const pageTitle = "رزومه و مسیر حرفه‌ای | فراسو";
 const pageDescription = "معرفی، مسیر یادگیری و حوزه‌های تمرکز در فراسو.";
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
-  ...createSocialMetadata(pageTitle, pageDescription),
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 const focusAreas = [
