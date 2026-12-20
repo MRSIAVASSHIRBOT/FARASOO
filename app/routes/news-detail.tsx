@@ -24,13 +24,13 @@ export async function loader({ params, context, request }: Route.LoaderArgs) {
   return { article, publicOrigin: new URL(request.url).origin };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => {
+export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = loaderData?.article ? `${loaderData.article.title} | فراسو` : "خبر و مقاله | فراسو";
   const description = loaderData?.article?.excerpt ?? "مطالب و یادداشت‌های فراسو.";
   return [
     { title },
     { name: "description", content: description },
-    ...createSocialMetadata(title, description),
+    ...createSocialMetadata(title, description, location.pathname, "article"),
   ];
 };
 
