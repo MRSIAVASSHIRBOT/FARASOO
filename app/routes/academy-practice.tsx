@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-practice";
+import { createSocialMetadata } from "../lib/seo";
 import { getExercisesForCourse } from "../lib/practical-exercises";
 import { loadPracticeProgress, savePracticeProgress } from "../lib/practice-storage";
 
@@ -24,10 +25,17 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { courseId: validatedCourseId, exercises };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => [
-  { title: loaderData ? "تمرین عملی " + courseTitles[loaderData.courseId] + " | فراسو" : "تمرین عملی | فراسو" },
-  { name: "description", content: "محیط تمرین مرحله‌ای آکادمی فراسو با راهنما، فضای پاسخ و خودارزیابی." },
-];
+export const meta: Route.MetaFunction = ({ loaderData }) => {
+  const title = loaderData
+    ? "تمرین عملی " + courseTitles[loaderData.courseId] + " | فراسو"
+    : "تمرین عملی | فراسو";
+  const description = "محیط تمرین مرحله‌ای آکادمی فراسو با راهنما، فضای پاسخ و خودارزیابی.";
+  return [
+    { title },
+    { name: "description", content: description },
+    ...createSocialMetadata(title, description),
+  ];
+};
 
 export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
   const { courseId, exercises } = loaderData;
