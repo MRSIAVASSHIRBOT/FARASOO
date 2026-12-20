@@ -53,6 +53,37 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     expect(navigation).toContain('className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}');
   });
 
+  it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
+    const privatePages = await Promise.all([
+      readFile(new URL("admin-support.html", subAppRoot), "utf8"),
+      readFile(new URL("academy-content-studio.html", subAppRoot), "utf8"),
+      readFile(new URL("academy-runner.html", subAppRoot), "utf8"),
+      readFile(new URL("legacy-app.html", subAppRoot), "utf8"),
+      readFile(new URL("ai-workspace.html", subAppRoot), "utf8"),
+    ]);
+
+    for (const page of privatePages) {
+      expect(page).toContain('<meta name="robots" content="noindex,nofollow">');
+    }
+  });
+
+  it("provides canonical and social metadata for public course and news pages", async () => {
+    const [kali, news, article] = await Promise.all([
+      readFile(new URL("kali-linux.html", subAppRoot), "utf8"),
+      readFile(new URL("news/index.html", subAppRoot), "utf8"),
+      readFile(new URL("news/gpt-live-1-2-full-duplex-video.html", subAppRoot), "utf8"),
+    ]);
+
+    for (const page of [kali, news, article]) {
+      expect(page).toContain('property="og:image"');
+      expect(page).toContain('name="twitter:card"');
+      expect(page).toContain('name="description"');
+    }
+    expect(kali).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/kali-linux.html">`);
+    expect(news).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/">`);
+    expect(article).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/gpt-live-1-2-full-duplex-video.html">`);
+  });
+
   it("publishes a unified sitemap for the host site and imported pages", async () => {
     const [robots, sitemap] = await Promise.all([
       readFile(new URL("robots.txt", publicRoot), "utf8"),
