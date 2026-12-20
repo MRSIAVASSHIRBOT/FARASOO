@@ -48,13 +48,13 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => {
+export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = loaderData?.path ? loaderData.path.title + " | آکادمی فراسو" : "مسیر آموزشی | فراسو";
   const description = loaderData?.path?.description ?? "سرفصل‌های آکادمی فراسو.";
   return [
     { title },
     { name: "description", content: description },
-    ...createSocialMetadata(title, description),
+    ...createSocialMetadata(title, description, location.pathname),
   ];
 };
 
