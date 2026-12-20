@@ -1,9 +1,8 @@
 # Fraso release readiness
 
 Last verified: 2026-12-20  
-Target branch: `main`  
-Verified source commit: `464c4ff58059dfefa7fde71767ce8075be50f511`  
-Active Worker version: `ec211b02-1b28-4493-a1a2-5e01ba58475f`
+Target source branch: `main`
+- The main-branch deployment was confirmed successful in Cloudflare Workers Builds on 2026-12-20.
 
 ## Production deployment
 
@@ -13,8 +12,7 @@ The main branch is deployed to the Cloudflare Worker `mr-siavash-www-ai`.
 - Kali course: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux.html
 - Academy: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/academy
 - Imported MR_SIAVASH_AI sub-app: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/
-- Latest verified Cloudflare Workers Build: https://dash.cloudflare.com/ae50292f7e60c0d6d0052727e61c4033/workers/services/view/mr-siavash-www-ai/production/builds/5a50d8b3-563d-4d66-bdac-77cd4057ecb8
-- The latest deployment uses Worker version `ec211b02-1b28-4493-a1a2-5e01ba58475f`, with 100% of traffic assigned to it.
+- The latest verified deployment succeeded and assigned 100% of traffic to the new Worker version. The version identifier is intentionally not pinned here because each subsequent deployment creates a new version.
 - The production Worker has the D1 binding `DB`, backed by the separate `fraso-production-db` database.
 - A read-only check on 2026-12-20 found 14 applied migrations, 3 published courses, and 49 published lessons in Production D1.
 - The public endpoint is currently a Cloudflare `workers.dev` hostname. No canonical Fraso custom domain is connected yet.
@@ -84,6 +82,5 @@ Never enable sign-up with a fake email sender or a client-trusted owner ID.
 
 - Platform foundation and imported MR_SIAVASH_AI sub-app: [PR #1](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_WWW_AI/pull/1), merged into `main`.
 - Last-opened-lesson persistence for the Kali course: [PR #2](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_WWW_AI/pull/2), merged into `main`.
-- Main source commit: `464c4ff58059dfefa7fde71767ce8075be50f511`.
 - GitHub quality workflow: successful for the merged source commit.
 - Cloudflare production Build: successful, followed by a confirmed deployment to the Worker. The temporary force-deploy flag was removed from the Build trigger afterward; the regular deploy command is restored.
