@@ -14,10 +14,14 @@ import {
 } from "../lib/workspace-library";
 import type { WorkspaceLibrary } from "../lib/workspace-library";
 import type { Route } from "./+types/workspace";
+import { createSocialMetadata } from "../lib/seo";
 
+const pageTitle = "فضای کار | فراسو";
+const pageDescription = "دفتر چندسندی برای یادداشت‌ها، پیش‌نویس‌ها و شکل‌دادن به ایده‌ها.";
 export const meta: Route.MetaFunction = () => [
-  { title: "فضای کار | فراسو" },
-  { name: "description", content: "دفتر چندسندی برای یادداشت‌ها، پیش‌نویس‌ها و شکل‌دادن به ایده‌ها." },
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription),
 ];
 
 const STORAGE_KEY = "fraso-workspace-library";
