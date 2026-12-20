@@ -43,7 +43,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="hero-actions"><Link to="/academy" className="button button-primary">شروع یادگیری <ArrowIcon /></Link><Link to="/resume" className="button button-quiet">آشنایی با مسیر من <span>↖</span></Link></div>
         <div className="hero-footnote"><span>01 / LEARN</span><span>02 / BUILD</span><span>03 / SHARE</span></div>
       </div>
-      <div className="hero-art" aria-label="نمای گرافیکی انتزاعی فراسو">
+      <div className="hero-art" role="img" aria-label="نمای گرافیکی انتزاعی فراسو">
         <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
         <div className="orbit-core"><span className="core-letter">ف</span><span className="core-caption">BEYOND THE HORIZON</span></div>
         <div className="art-note art-note-top"><span className="note-dot" /><span>IDEAS IN MOTION</span></div>
