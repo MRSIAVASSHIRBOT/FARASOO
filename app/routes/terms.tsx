@@ -5,10 +5,10 @@ import { createSocialMetadata } from "../lib/seo";
 const pageTitle = "شرایط استفاده | فراسو";
 const pageDescription = "محدوده، شرایط و مسئولیت‌های استفاده از نسخهٔ فعلی پلتفرم فراسو.";
 
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
-  ...createSocialMetadata(pageTitle, pageDescription),
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 export default function Terms() {
