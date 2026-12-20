@@ -20,7 +20,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   return { lesson };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => {
+export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = loaderData?.lesson
     ? loaderData.lesson.title + " | " + loaderData.lesson.courseTitle + " | فراسو"
     : "درس آکادمی | فراسو";
@@ -28,7 +28,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
   return [
     { title },
     { name: "description", content: description },
-    ...createSocialMetadata(title, description),
+    ...createSocialMetadata(title, description, location.pathname),
   ];
 };
 
