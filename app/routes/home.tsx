@@ -3,6 +3,7 @@ import type { Route } from "./+types/home";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { listPublishedCourses } from "../lib/academy-repository";
 import { learningPaths, projectShowcase } from "../lib/content";
+import { createSocialMetadata } from "../lib/seo";
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
@@ -10,14 +11,15 @@ export async function loader({ context }: Route.LoaderArgs) {
   return { courses };
 }
 
-export const meta: Route.MetaFunction = () => [
-  { title: "فراسو | خانه" },
-  { name: "description", content: "مسیر یادگیری، ساخت پروژه و کشف ایده‌های تازه در فراسو." },
-  { property: "og:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },
-  { property: "og:description", content: "یک فضای فارسی برای یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به پروژه‌های واقعی." },
-  { name: "twitter:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },
-  { name: "twitter:description", content: "یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به پروژه‌های واقعی." },
-];
+export const meta: Route.MetaFunction = ({ location }) => {
+  const title = "فراسو | یادگیری، ساختن، اندیشیدن";
+  const description = "یک فضای فارسی برای یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به پروژه‌های واقعی.";
+  return [
+    { title: "فراسو | خانه" },
+    { name: "description", content: "مسیر یادگیری، ساخت پروژه و کشف ایده‌های تازه در فراسو." },
+    ...createSocialMetadata(title, description, location.pathname),
+  ];
+};
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const accentBySlug: Record<string, string> = {
