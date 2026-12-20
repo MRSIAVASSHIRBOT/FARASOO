@@ -13,10 +13,10 @@ export async function loader({ context }: Route.LoaderArgs) {
 
 const pageTitle = "آکادمی | فراسو";
 const pageDescription = "مسیرهای یادگیری پروژه‌محور در نرم‌افزار، هوش مصنوعی و سیستم‌ها.";
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
-  ...createSocialMetadata(pageTitle, pageDescription),
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 export default function Academy({ loaderData }: Route.ComponentProps) {
