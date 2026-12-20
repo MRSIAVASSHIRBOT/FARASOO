@@ -82,7 +82,7 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
       expect(page).toContain('name="twitter:card"');
       expect(page).toContain('name="description"');
     }
-    expect(kali).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/kali-linux.html">`);
+    expect(kali).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/kali-linux.html" />`);
     expect(news).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/">`);
     expect(article).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/gpt-live-1-2-full-duplex-video.html">`);
   });
