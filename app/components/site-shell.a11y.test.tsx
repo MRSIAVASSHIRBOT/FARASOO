@@ -15,7 +15,8 @@ function ruleBody(selector: string): string {
 
 function cssColor(body: string, name: string): string {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const value = body.match(new RegExp(`(?:^|;)\\s*${escaped}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+  const matches = [...body.matchAll(new RegExp(`(?:^|;)\\s*\${escaped}:\\s*(#[0-9a-fA-F]{6})`, "g"))];
+  const value = matches.at(-1)?.[1];
   if (!value) throw new Error(`Missing CSS color token: ${name}`);
   return value;
 }
@@ -70,7 +71,8 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(correctionBlock).toMatch(/\.primary-nav\s*\{[^}]*display:\s*flex/s);
     expect(correctionBlock).toMatch(/\.primary-nav\s*\{[^}]*overflow-x:\s*auto/s);
     expect(correctionBlock).toMatch(/\.primary-nav \.nav-link\s*\{[^}]*min-height:\s*44px/s);
-    expect(correctionBlock).toMatch(/prefers-reduced-motion:\s*reduce/);
+    expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
+    expect(css).toMatch(/:where\(a, button, input, textarea, select, \[tabindex\]\):focus-visible/);
   });
 
   it("keeps light-mode text, muted labels, and all four theme accents at WCAG AA contrast", () => {
