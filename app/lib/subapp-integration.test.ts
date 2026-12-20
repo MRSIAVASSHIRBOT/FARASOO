@@ -33,9 +33,11 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     const worker = await readFile(new URL("sw.js", subAppRoot), "utf8");
     const manifest = JSON.parse(await readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"));
 
-    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v111"');
+    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v112"');
     expect(worker).toContain('"./fraso-integration.css"');
     expect(worker).toContain('"./fraso-integration.js"');
+    expect(worker).toContain('"./news/index.html"');
+    expect(worker).toContain('"./news/gpt-live-1-2-full-duplex-video.html"');
     expect(manifest.start_url).toBe("./");
     expect(manifest.scope).toBe("./");
   });
