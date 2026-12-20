@@ -21,6 +21,7 @@ const pageDescription = "دفتر چندسندی برای یادداشت‌ها�
 export const meta: Route.MetaFunction = () => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
+  { name: "robots", content: "noindex,follow" },
   ...createSocialMetadata(pageTitle, pageDescription),
 ];
 
