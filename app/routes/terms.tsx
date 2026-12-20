@@ -1,9 +1,14 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/terms";
+import { createSocialMetadata } from "../lib/seo";
+
+const pageTitle = "شرایط استفاده | فراسو";
+const pageDescription = "محدوده، شرایط و مسئولیت‌های استفاده از نسخهٔ فعلی پلتفرم فراسو.";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "شرایط استفاده | فراسو" },
-  { name: "description", content: "محدوده و شرایط استفاده از نسخهٔ آزمایشی فراسو." },
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription),
 ];
 
 export default function Terms() {
