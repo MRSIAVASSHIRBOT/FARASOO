@@ -18,11 +18,11 @@ import { createSocialMetadata } from "../lib/seo";
 
 const pageTitle = "فضای کار | فراسو";
 const pageDescription = "دفتر چندسندی برای یادداشت‌ها، پیش‌نویس‌ها و شکل‌دادن به ایده‌ها.";
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
   { name: "robots", content: "noindex,follow" },
-  ...createSocialMetadata(pageTitle, pageDescription),
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 const STORAGE_KEY = "fraso-workspace-library";
