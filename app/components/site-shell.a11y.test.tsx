@@ -15,7 +15,7 @@ function ruleBody(selector: string): string {
 
 function cssColor(body: string, name: string): string {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const matches = [...body.matchAll(new RegExp(`(?:^|;)\\s*\${escaped}:\\s*(#[0-9a-fA-F]{6})`, "g"))];
+  const matches = [...body.matchAll(new RegExp(`(?:^|;)\\s*${escaped}:\\s*(#[0-9a-fA-F]{6})`, "g"))];
   const value = matches.at(-1)?.[1];
   if (!value) throw new Error(`Missing CSS color token: ${name}`);
   return value;
