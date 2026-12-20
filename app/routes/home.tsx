@@ -13,6 +13,10 @@ export async function loader({ context }: Route.LoaderArgs) {
 export const meta: Route.MetaFunction = () => [
   { title: "فراسو | خانه" },
   { name: "description", content: "مسیر یادگیری، ساخت پروژه و کشف ایده‌های تازه در فراسو." },
+  { property: "og:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },
+  { property: "og:description", content: "یک فضای فارسی برای یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به پروژه‌های واقعی." },
+  { name: "twitter:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },
+  { name: "twitter:description", content: "یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به پروژه‌های واقعی." },
 ];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
