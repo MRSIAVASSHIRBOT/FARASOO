@@ -1,0 +1,4 @@
+# Vite emits content-hashed filenames under /assets.
+# Their URLs change whenever the file content changes, so long-lived browser caching is safe.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
