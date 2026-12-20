@@ -40,10 +40,17 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     expect(manifest.scope).toBe("./");
   });
 
-  it("uses a full document navigation to enter the independent sub-application", async () => {
+  it("uses a full document navigation and marks the active sub-application link", async () => {
     const shell = await readFile(new URL("../components/site-shell.tsx", import.meta.url), "utf8");
-    expect(shell).toContain('external: true');
-    expect(shell).toContain('<a key={item.to} href={item.to} className="nav-link">');
+    const navigationStart = shell.indexOf("{navItems.map");
+    const navigationEnd = shell.indexOf("</nav>", navigationStart);
+    const navigation = shell.slice(navigationStart, navigationEnd);
+
+    expect(shell).toContain("external: true");
+    expect(navigation).toContain("? <a");
+    expect(navigation).toContain("href={item.to}");
+    expect(navigation).toContain('aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}');
+    expect(navigation).toContain('className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}');
   });
 
   it("publishes a unified sitemap for the host site and imported pages", async () => {
