@@ -36,6 +36,7 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v112"');
     expect(worker).toContain('"./fraso-integration.css"');
     expect(worker).toContain('"./fraso-integration.js"');
+    expect(worker).toContain('"./news/"');
     expect(worker).toContain('"./news/index.html"');
     expect(worker).toContain('"./news/gpt-live-1-2-full-duplex-video.html"');
     expect(manifest.start_url).toBe("./");
