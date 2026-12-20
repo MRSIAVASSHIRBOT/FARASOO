@@ -4,10 +4,10 @@ import { createSocialMetadata } from "../lib/seo";
 
 const pageTitle = "دربارهٔ فراسو | MR_SIAVASH_AI";
 const pageDescription = "فلسفه و مسیر پلتفرم فراسو.";
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
-  ...createSocialMetadata(pageTitle, pageDescription),
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 const principles = [
