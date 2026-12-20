@@ -438,3 +438,203 @@ html[data-atmosphere="orbit"] .project-row:hover{transform:translateX(-4px)}
 .closing-actions{position:relative;z-index:1}
 @media(max-width:850px){.telegram-connection-grid{grid-template-columns:1fr 1fr}.telegram-connection-grid .editorial-card:last-child{grid-column:1/-1}}
 @media(max-width:700px){.telegram-connection-grid{grid-template-columns:1fr}.telegram-connection-grid .editorial-card:last-child{grid-column:auto}.telegram-connection-boundary{padding:18px}.telegram-connection-identity{gap:10px}.closing-actions{align-items:stretch}.closing-actions .button{width:100%;justify-content:center}}
+
+
+/* Fraso quality pass — navigation, focus, touch targets and course discovery. */
+html {
+  scroll-padding-block-start: 18px;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-kerning: normal;
+  overflow-wrap: break-word;
+}
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.site-header {
+  isolation: isolate;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.primary-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  gap: clamp(8px, 1.25vw, 22px);
+}
+.nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.header-actions {
+  flex: 0 0 auto;
+}
+.header-actions .icon-button,
+.theme-trigger {
+  min-width: 44px;
+  min-height: 44px;
+}
+.theme-menu {
+  width: min(280px, calc(100vw - 28px));
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.theme-option,
+.atmosphere-option {
+  min-height: 44px;
+}
+.button,
+.header-cta {
+  min-height: 44px;
+}
+.path-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: stretch;
+}
+.path-card {
+  min-height: 250px;
+  text-decoration: none;
+}
+.path-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.path-card-bottom {
+  align-items: center;
+}
+.site-main :is(section, article, .page-hero, .article-breadcrumb) {
+  scroll-margin-block: 18px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .path-card:hover {
+    transform: translateY(-4px);
+  }
+  .nav-link:hover {
+    color: var(--text);
+  }
+}
+@media (max-width: 1180px) {
+  .site-header {
+    gap: 16px;
+  }
+  .primary-nav {
+    gap: 9px;
+  }
+  .nav-link {
+    font-size: 11px;
+  }
+}
+@media (max-width: 900px) {
+  .site-header {
+    padding-inline: 4%;
+  }
+  .primary-nav {
+    gap: 7px;
+  }
+  .nav-link {
+    font-size: 10px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .site-header {
+    gap: 8px 10px;
+    padding: 10px clamp(14px, 4vw, 20px) 7px;
+  }
+  .brand-lockup {
+    min-width: 0;
+  }
+  .brand-copy {
+    min-width: 0;
+  }
+  .brand-copy small {
+    font-size: 7px;
+    letter-spacing: .1em;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .header-actions .icon-button,
+  .theme-trigger {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+  .primary-nav {
+    justify-content: flex-start;
+    flex-basis: 100%;
+    min-height: 48px;
+    gap: 8px;
+    padding: 4px 2px 9px;
+    margin-inline: -2px;
+    scroll-padding-inline: 12px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .primary-nav .nav-link {
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 11px;
+    scroll-snap-align: start;
+  }
+  .theme-menu {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    max-width: calc(100vw - 28px);
+  }
+  .path-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+  }
+  .path-card {
+    min-height: 220px;
+    padding: 21px;
+  }
+  .hero-actions {
+    gap: 10px;
+  }
+  .hero-actions .button {
+    min-height: 46px;
+  }
+}
+@media (max-width: 390px) {
+  .brand-mark {
+    width: 37px;
+    height: 37px;
+  }
+  .brand-copy strong {
+    font-size: 14px;
+  }
+  .header-actions .icon-button,
+  .theme-trigger {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  .theme-trigger {
+    padding-inline: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
