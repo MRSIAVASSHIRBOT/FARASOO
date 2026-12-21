@@ -787,12 +787,17 @@ html[data-mode="light"][data-theme="iris"] {
 @media (max-width: 700px) {
   .theme-picker { position: relative; }
   .theme-menu {
+    inset-inline-start: auto;
+    inset-inline-end: auto;
     left: 0;
     right: auto;
-    inset-inline-start: auto;
-    inset-inline-end: 0;
+    top: calc(100% + 10px);
     width: min(280px, calc(100vw - 28px));
     max-width: calc(100vw - 28px);
+    max-height: min(72vh, 520px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     z-index: 40;
     transform-origin: top left;
   }

@@ -65,6 +65,18 @@ describe("SiteShell accessibility contracts", () => {
 });
 
 describe("Fraso responsive and color-accessibility safeguards", () => {
+  it("anchors the mobile theme picker inside the viewport and keeps its options scrollable", () => {
+    const correctionBlock = css.slice(css.lastIndexOf("/* Fraso mobile and visual-identity corrections"));
+    expect(correctionBlock).toMatch(/\.theme-picker\s*\{[^}]*position:\s*relative/s);
+    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*inset-inline-start:\s*auto/s);
+    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*inset-inline-end:\s*auto/s);
+    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*left:\s*0/s);
+    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*right:\s*auto/s);
+    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*max-width:\s*calc\(100vw - 28px\)/s);
+    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*max-height:\s*min\(72vh, 520px\)/s);
+    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*overflow-y:\s*auto/s);
+  });
+
   it("keeps the mobile primary navigation visible and horizontally scrollable", () => {
     const correctionBlock = css.slice(css.lastIndexOf("/* Fraso quality corrections"));
     expect(correctionBlock).toMatch(/\.site-header\s*\{[^}]*flex-wrap:\s*wrap/s);
