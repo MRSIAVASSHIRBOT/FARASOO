@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 import type { Route } from "./+types/academy-detail";
 import AcademyDetail from "./academy-detail";
 
-async function renderAcademyDetail(slug: "software" | "ai") {
+async function renderAcademyDetail(slug: "software" | "ai" | "css" | "html") {
   const props = {
     loaderData: {
       path: {
         id: slug,
         slug,
-        title: slug === "software" ? "مبانی مهندسی نرم‌افزار" : "هوش مصنوعی",
+        title: slug === "software" ? "مبانی مهندسی نرم‌افزار" : slug === "ai" ? "هوش مصنوعی" : slug.toUpperCase(),
         description: "مسیر آموزشی نمونه",
         level: "مقدماتی",
         lessons: 1,
@@ -32,7 +32,7 @@ async function renderAcademyDetail(slug: "software" | "ai") {
           }],
         }],
       },
-      contentSource: "database",
+      contentSource: slug === "css" || slug === "html" ? "standalone" : "database",
     },
   } as unknown as Route.ComponentProps;
 
@@ -78,6 +78,21 @@ describe("academy detail route bundle boundaries", () => {
     expect(markup).toContain("academy-embedded-course-frame");
     expect(markup).toContain('data-course-url="/courses/ai-course-pto.html.txt"');
     expect(markup).toContain("sandbox=\"allow-scripts\"");
+  });
+
+
+  it("renders CSS and HTML source documents and avoids unavailable generic actions", async () => {
+    const cssMarkup = await renderAcademyDetail("css");
+    const htmlMarkup = await renderAcademyDetail("html");
+
+    expect(cssMarkup).toContain('data-course-url="/courses/css-course.html.txt"');
+    expect(htmlMarkup).toContain('data-course-url="/courses/html-course.html.txt"');
+    expect(cssMarkup).toContain('sandbox="allow-scripts"');
+    expect(htmlMarkup).toContain('sandbox="allow-scripts"');
+    expect(cssMarkup).not.toContain('href="/academy/css/assessment"');
+    expect(cssMarkup).not.toContain('href="/academy/css/practice"');
+    expect(htmlMarkup).not.toContain('href="/academy/html/assessment"');
+    expect(htmlMarkup).not.toContain('href="/academy/html/practice"');
   });
 
   it("does not render the Python class on unrelated learning tracks", async () => {
