@@ -353,7 +353,29 @@ export default function Workspace() {
         {activeDocument ? <>
           <div className="workspace-document-heading">
             <label className="sr-only" htmlFor="workspace-document-title">عنوان یادداشت فعال</label>
-            <input id="workspace-document-title" value={titleDraft} maxLength={120} onChange={(event) => setTitleDraft(event.target.value)} onBlur={commitDocumentTitle} onKeyDown={handleTitleKeyDown} aria-label="عنوان یادداشت فعال" />
+            <input
+              id="workspace-document-title"
+              value={titleDraft}
+              maxLength={120}
+              onChange={(event) => {
+                const title = event.target.value;
+                setTitleDraft(title);
+                // Persist non-empty title edits as they happen so pagehide/unmount
+                // can flush the latest title even if the field never blurs.
+                if (!library || !activeDocument || !title.trim()) return;
+                saveLibrary({
+                  ...library,
+                  documents: library.documents.map((document) =>
+                    document.id === activeDocument.id
+                      ? { ...document, title, updatedAt: new Date().toISOString() }
+                      : document,
+                  ),
+                });
+              }}
+              onBlur={commitDocumentTitle}
+              onKeyDown={handleTitleKeyDown}
+              aria-label="عنوان یادداشت فعال"
+            />
             <span className="workspace-document-count">{library?.documents.length ?? 0} / {MAX_WORKSPACE_DOCUMENTS}</span>
             <button type="button" className="copy-link-button workspace-delete-button" onClick={handleDeleteDocument} disabled={(library?.documents.length ?? 0) <= 1 || storageNeedsRecovery}>حذف یادداشت</button>
           </div>
