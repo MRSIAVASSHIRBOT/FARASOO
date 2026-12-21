@@ -40,12 +40,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="hero-kicker"><span className="status-pulse" /><span>یک فضای شخصی برای فکرکردن و ساختن</span><span className="kicker-line" /><span className="kicker-en">EST. 2026</span></div>
         <h1>آینده را<br /><em>از همین‌جا</em><br />می‌سازیم.</h1>
         <p className="hero-description">فراسو جایی است برای یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به محصولاتی که واقعاً به کار می‌آیند.</p>
-        <div className="hero-actions"><Link to="/academy" className="button button-primary">شروع یادگیری <ArrowIcon /></Link><Link to="/resume" className="button button-quiet">آشنایی با مسیر من <span>↖</span></Link></div>
+        <div className="hero-actions"><Link to="/academy" className="button button-primary">شروع یادگیری <ArrowIcon /></Link><Link to="/resume" prefetch="render" className="button button-quiet">آشنایی با مسیر من <span>↖</span></Link></div>
         <div className="hero-footnote"><span>01 / LEARN</span><span>02 / BUILD</span><span>03 / SHARE</span></div>
       </div>
       <div className="hero-art" role="img" aria-label="نمای گرافیکی انتزاعی فراسو">
         <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
-        <div className="orbit-core"><span className="core-letter">ف</span><span className="core-caption">BEYOND THE HORIZON</span></div>
+        <div className="orbit-core"><svg className="core-symbol" viewBox="0 0 120 120" aria-hidden="true"><circle className="core-symbol-ring" cx="60" cy="60" r="43" /><path className="core-symbol-diamond" d="M60 18 102 60 60 102 18 60Z" /><circle className="core-symbol-center" cx="60" cy="60" r="9" /></svg><span className="core-caption">BEYOND THE HORIZON</span></div>
         <div className="art-note art-note-top"><span className="note-dot" /><span>IDEAS IN MOTION</span></div>
         <div className="art-note art-note-bottom"><strong>∞</strong><span>کنجکاوی، بدون توقف</span></div>
         <div className="art-coordinate">THINK / BUILD / SHARE</div><div className="art-grid" />
@@ -79,7 +79,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div className="section-topline"><div><span className="eyebrow">WHAT WE BUILD</span><h2>از ایده تا <em>اثر</em></h2></div><Link to="/resume" className="text-link">مسیر و نمونه‌کارها <ArrowIcon /></Link></div>
       <div className="project-list">{projectShowcase.map((project) => <article className="project-row" key={project.number}><span className="project-index">{project.number}</span><div className="project-main"><h3>{project.title}</h3><p>{project.description}</p></div><span className="project-tag">{project.tag}</span><span className="project-arrow">↗</span></article>)}</div>
     </section>
-    <section className="closing-banner"><div><span className="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>یک مسیر تازه، <em>یک شروع دقیق.</em></h2><p>از یک درس کوچک شروع کن؛ به یک پروژهٔ واقعی برس.</p></div><div className="closing-actions"><Link to="/academy" className="button button-primary">کشف آکادمی <ArrowIcon /></Link><Link to="/telegram" className="button button-outline">گفت‌وگو با ربات تلگرام ↗</Link><a href="/mr-siavash-ai/" className="button button-outline">ورود به محیط کامل MR_SIAVASH_AI ↗</a></div><span className="closing-watermark">ف</span></section>
+    <section className="closing-banner"><div><span className="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>یک مسیر تازه، <em>یک شروع دقیق.</em></h2><p>از یک درس کوچک شروع کن؛ به یک پروژهٔ واقعی برس.</p></div><div className="closing-actions"><Link to="/academy" className="button button-primary">کشف آکادمی <ArrowIcon /></Link><Link to="/telegram" className="button button-outline">گفت‌وگو با ربات تلگرام ↗</Link><a href="/mr-siavash-ai/" className="button button-outline">ورود به محیط کامل MR_SIAVASH_AI ↗</a></div><svg className="closing-watermark-art" viewBox="0 0 360 260" aria-hidden="true"><circle cx="180" cy="130" r="88" /><circle cx="180" cy="130" r="116" /><path d="M32 130h296M180 0v260M78 38l204 184M282 38 78 222" /></svg></section>
   </>;
 }
 

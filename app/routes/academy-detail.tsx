@@ -11,14 +11,41 @@ const InteractivePythonClass = lazy(async () => {
   return { default: module.InteractivePythonClass };
 });
 
+const embeddedCourses = {
+  ai: { src: "/courses/ai-course-pto.html.gz", title: "دورهٔ جامع هوش مصنوعی", description: "۹۶ صحنه در ۶ فصل، همراه با اجرای تعاملی و درس متنی." },
+  css: { src: "/courses/css-course.html.gz", title: "دورهٔ جامع CSS", description: "۴۸ صحنه در ۶ فصل، از قواعد پایه تا پروژهٔ چیدمان." },
+  html: { src: "/courses/html-course.html.gz", title: "دورهٔ جامع HTML", description: "۹۳ صحنه در ۶ فصل، از ساختار سند تا صفحهٔ کامل." },
+} as const;
+
+const standaloneCourses = {
+  css: {
+    id: "css", slug: "css", title: "آموزش CSS از صفر", description: "یادگیری طراحی وب با CSS، از سلکتورها تا چیدمان واکنش‌گرا.",
+    level: "مبتدی", lessons: 48, overview: "این دوره از قاعده‌های CSS و سلکتورها آغاز می‌شود و به رنگ، تایپوگرافی، Box Model، Flexbox و یک پروژهٔ واقعی می‌رسد.",
+    prerequisites: ["آشنایی مقدماتی با HTML", "نیازی به تجربهٔ قبلی CSS نیست"],
+    outcomes: ["نوشتن قواعد و سلکتورهای CSS", "کنترل رنگ، متن، فاصله و ابعاد", "ساخت چیدمان با Flexbox", "پیاده‌سازی یک صفحهٔ واکنش‌گرا"],
+    modules: [],
+  },
+  html: {
+    id: "html", slug: "html", title: "آموزش HTML از صفر", description: "یادگیری ساختار وب و تگ‌های معنایی HTML با تمرین و مثال.",
+    level: "مبتدی", lessons: 93, overview: "این دوره از مفهوم وب و ساخت نخستین سند شروع می‌کند و تگ‌های متنی، پیوندها، تصاویر، فرم‌ها، جدول‌ها و پروژهٔ صفحهٔ شخصی را پوشش می‌دهد.",
+    prerequisites: ["آشنایی عمومی با رایانه و مرورگر", "نیازی به تجربهٔ قبلی برنامه‌نویسی نیست"],
+    outcomes: ["ساخت سند معتبر HTML", "استفاده از تگ‌های معنایی و ساختاری", "ساخت پیوند، تصویر، جدول و فرم", "ساخت صفحهٔ شخصی کامل"],
+    modules: [],
+  },
+} as const;
+
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const slug = params.courseId ?? "";
 
+  if (Object.hasOwn(standaloneCourses, slug)) {
+    return { path: standaloneCourses[slug as keyof typeof standaloneCourses], contentSource: "standalone" as const };
+  }
+
   if (env.DB) {
     const path = await getPublishedCourseBySlug(env.DB, slug);
-    if (!path) throw new Response("مسیر آموزشی پیدا نشد", { status: 404 });
-    return { path, contentSource: "database" as const };
+    if (path) return { path, contentSource: "database" as const };
+    if (slug !== "ai") throw new Response("مسیر آموزشی پیدا نشد", { status: 404 });
   }
 
   const source = getLearningPathDetails(slug);
@@ -92,6 +119,10 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
       </div>
       <p>این نشانگر فقط از درس‌های منتشرشده و علامت‌های ثبت‌شده در همین مرورگر محاسبه می‌شود؛ پیشرفت حساب کاربری یا تأیید مهارت نیست.</p>
     </section>}</header>
+    {embeddedCourses[path.slug as keyof typeof embeddedCourses] && <section className="academy-embedded-course" aria-label={embeddedCourses[path.slug as keyof typeof embeddedCourses].title}>
+      <div className="academy-embedded-course-heading"><div><span className="eyebrow">INTERACTIVE COURSE / FRASO ACADEMY</span><h2>{embeddedCourses[path.slug as keyof typeof embeddedCourses].title}</h2><p>{embeddedCourses[path.slug as keyof typeof embeddedCourses].description}</p></div><a href={embeddedCourses[path.slug as keyof typeof embeddedCourses].src} target="_blank" rel="noopener noreferrer">بازکردن مستقل ↗</a></div>
+      <iframe className="academy-embedded-course-frame" src={embeddedCourses[path.slug as keyof typeof embeddedCourses].src} title={embeddedCourses[path.slug as keyof typeof embeddedCourses].title} loading="lazy" sandbox="allow-scripts" referrerPolicy="strict-origin" />
+    </section>}
     {path.slug === "software" && (
       <Suspense fallback={
         <section className="python-class-section" aria-busy="true">
@@ -105,12 +136,12 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
         <InteractivePythonClass />
       </Suspense>
     )}
-    <section className="academy-detail-columns">
+    {contentSource !== "standalone" && <section className="academy-detail-columns">
       <div className="academy-detail-main">
         <div className="academy-detail-section"><span className="eyebrow">CURRICULUM MAP</span><h2>نقشهٔ مسیر</h2>{path.modules.map((module) => <article className="curriculum-module" key={module.id}><div className="curriculum-module-number">{module.title}</div><div><h3>{module.title}</h3><ul>{module.lessons.map((lesson) => <li key={lesson.id}>{lesson.available ? <Link to={`/academy/${path.slug}/${lesson.slug}`}>{lesson.title}</Link> : lesson.title}<span>{lesson.statusLabel}</span></li>)}</ul><p><strong>خروجی ماژول:</strong> {module.outcome}</p></div></article>)}</div>
         <div className="academy-detail-section"><span className="eyebrow">EXPECTED OUTCOMES</span><h2>در پایان چه چیزی یاد می‌گیری؟</h2><ul className="outcome-list">{path.outcomes.map((item) => <li key={item}>{item}</li>)}</ul></div>
       </div>
       <aside className="academy-detail-aside"><div className="curriculum-card"><span className="eyebrow">BEFORE YOU START</span><h3>پیش‌نیازها</h3><ul>{path.prerequisites.map((item) => <li key={item}>{item}</li>)}</ul><div className="curriculum-card-note">{contentSource === "database" ? "این مسیر از محتوای منتشرشدهٔ آکادمی فراسو خوانده می‌شود. درس‌ها کوتاه و مقدماتی‌اند و با تمرین و بازبینی‌های تکمیلی به‌مرور گسترش پیدا می‌کنند." : "این صفحه در حال حاضر از نقشهٔ محتوایی استفاده می‌کند؛ متن درس‌ها پس از اتصال پایگاه محتوای این محیط در دسترس قرار می‌گیرد."}</div><Link className="button button-outline" to="/academy">بازگشت به آکادمی ↗</Link></div></aside>
-    </section>
+    </section>}
   </div>;
 }

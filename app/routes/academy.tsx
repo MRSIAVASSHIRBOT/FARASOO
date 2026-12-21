@@ -29,19 +29,24 @@ export default function Academy({ loaderData }: Route.ComponentProps) {
     lessons: path.lessons,
   }));
   const hasDatabase = loaderData.courses !== null;
+  const supplementalPaths = [
+    { id: "html", slug: "html", title: "HTML از صفر تا ساخت صفحه", description: "ساختار وب، معنای تگ‌ها، فرم‌ها، رسانه و پروژهٔ عملی صفحهٔ شخصی.", level: "مبتدی", lessons: 93, accent: "path-amber" },
+    { id: "css", slug: "css", title: "CSS از صفر تا طراحی واکنش‌گرا", description: "سلکتورها، رنگ، تایپوگرافی، Box Model، Flexbox و پروژهٔ واقعی.", level: "مبتدی", lessons: 48, accent: "path-violet" },
+  ];
+  const academyPaths = [...paths, ...supplementalPaths.filter((extra) => !paths.some((path) => path.slug === extra.slug))];
 
   return <div className="page-wrap">
     <section className="page-hero academy-hero"><span className="eyebrow">FRASO ACADEMY / LEARN BY BUILDING</span><h1>یادگیری را<br /><em>به مهارت تبدیل کن.</em></h1><p className="page-lead">آکادمی فراسو برای یادگیری مرحله‌به‌مرحله طراحی شده است؛ هر مسیر از پیش‌نیازها شروع می‌شود و به تمرین، پروژه و بازبینی می‌رسد.</p><div className="academy-callout"><span className="callout-number">A / 01</span><span>اول فهمیدن، بعد تمرین، سپس ساختن.</span><span className="callout-arrow">↙</span></div></section>
-    <section className="content-section academy-section"><div className="section-topline"><div><span className="eyebrow">CURRICULUM</span><h2>مسیرهای <em>یادگیری</em></h2></div><span className="section-count">{String(paths.length).padStart(2, "0")} مسیر منتشرشده</span></div>
-      {paths.length === 0 ? <div className="editorial-card"><h3>هنوز مسیری منتشر نشده است.</h3><p>مسیرهای آموزشی پس از آماده‌شدن سرفصل و بازبینی در این بخش قرار می‌گیرند.</p></div> : <div className="academy-path-list">{paths.map((path, index) => <article className={"academy-path " + (index === 0 ? "path-cyan" : index === 1 ? "path-violet" : "path-amber")} key={path.slug}><div className="academy-path-index"><span>0{index + 1}</span><small>PATH</small></div><div className="academy-path-content"><div className="academy-path-tags"><span>{path.level}</span><span>مسیر آموزشی</span></div><h3>{path.title}</h3><p>{path.description}</p></div><div className="academy-path-meta"><strong>{String(path.lessons).padStart(2, "0")}</strong><span>درس در سرفصل</span><Link to={"/academy/" + path.slug} aria-label={"مشاهدهٔ سرفصل " + path.title}>↗</Link></div></article>)}</div>}
+    <section className="content-section academy-section"><div className="section-topline"><div><span className="eyebrow">CURRICULUM</span><h2>مسیرهای <em>یادگیری</em></h2></div><span className="section-count">{String(academyPaths.length).padStart(2, "0")} مسیر آموزشی</span></div>
+      {paths.length === 0 ? <div className="editorial-card"><h3>هنوز مسیری منتشر نشده است.</h3><p>مسیرهای آموزشی پس از آماده‌شدن سرفصل و بازبینی در این بخش قرار می‌گیرند.</p></div> : <div className="academy-path-list">{academyPaths.map((path, index) => <Link to={"/academy/" + path.slug} className={"academy-path " + (index === 0 ? "path-cyan" : index === 1 ? "path-violet" : index === 2 ? "path-amber" : path.accent)} key={path.slug} aria-label={"ورود به دورهٔ " + path.title}><div className="academy-path-index"><span>{String(index + 1).padStart(2, "0")}</span><small>PATH</small></div><div className="academy-path-content"><div className="academy-path-tags"><span>{path.level}</span><span>مسیر آموزشی</span></div><h3>{path.title}</h3><p>{path.description}</p></div><div className="academy-path-meta"><strong>{String(path.lessons).padStart(2, "0")}</strong><span>درس در سرفصل</span><span className="academy-path-open" aria-hidden="true">↗</span></div></Link>)}</div>}
     </section>
     <section className="content-section academy-section">
       <div className="section-topline"><div><span className="eyebrow">DEFENSIVE SECURITY / PRACTICAL COURSE</span><h2>دورهٔ مستقل <em>کالی لینوکس</em></h2></div><span className="section-count">۸ فصل · ۴۳ درس</span></div>
-      <article className="academy-path path-amber">
+      <a href="/kali-linux" className="academy-path path-amber" aria-label="ورود به دورهٔ کالی لینوکس و امنیت دفاعی">
         <div className="academy-path-index"><span>04</span><small>LAB</small></div>
         <div className="academy-path-content"><div className="academy-path-tags"><span>مقدماتی تا متوسط</span><span>امنیت دفاعی</span></div><h3>کالی لینوکس و امنیت دفاعی</h3><p>مبانی لینوکس و شبکه، ارزیابی مجاز، امن‌سازی سیستم، تحلیل دفاعی و مستندسازی. ترمینال داخل دوره فقط شبیه‌سازی مرورگری است.</p></div>
-        <div className="academy-path-meta"><strong>۴۳</strong><span>درس در ۸ فصل</span><a href="/kali-linux" aria-label="ورود به دورهٔ کالی لینوکس">↗</a></div>
-      </article>
+        <div className="academy-path-meta"><strong>۴۳</strong><span>درس در ۸ فصل</span><span className="academy-path-open" aria-hidden="true">↗</span></div>
+      </a>
     </section>
     <section className="learning-method"><span className="eyebrow">THE LEARNING LOOP</span><h2>چرخهٔ یادگیری <em>فراسو</em></h2><div className="method-steps"><div><b>01</b><strong>مفهوم</strong><span>درک ایدهٔ اصلی</span></div><i>←</i><div><b>02</b><strong>تمرین</strong><span>حل مسئلهٔ کوچک</span></div><i>←</i><div><b>03</b><strong>پروژه</strong><span>ساخت خروجی واقعی</span></div><i>←</i><div><b>04</b><strong>بازبینی</strong><span>اصلاح و مستندسازی</span></div></div></section>
     <section className="academy-note"><span className="note-icon">✳</span><div><h3>محتوا باید کیفیت داشته باشد، نه فقط تعداد.</h3><p>سرفصل‌های هر مسیر را باز کن و پیش‌نیازها، ماژول‌ها و خروجی مورد انتظار را ببین. درس‌های کوتاه این مسیرها اکنون منتشر شده‌اند. هر درس با هدف یادگیری، توضیح مفهومی، تمرین و معیار تسلط پیش می‌رود؛ محتوا نیز با مثال‌ها، منابع و بازبینی‌های تکمیلی به‌مرور گسترش پیدا می‌کند.</p></div></section>
