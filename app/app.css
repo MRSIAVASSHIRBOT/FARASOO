@@ -839,3 +839,16 @@ html[data-mode="light"][data-theme="iris"] {
   .core-symbol { width: 96px; height: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .academy-path-open { transition: none; } }
+
+.academy-course-frame-wrap { position: relative; }
+.academy-course-frame-status,
+.academy-course-frame-error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--accent-soft);
+  font-size: 11px;
+  line-height: 1.9;
+}
+.academy-course-frame-error { color: #b94a48; }

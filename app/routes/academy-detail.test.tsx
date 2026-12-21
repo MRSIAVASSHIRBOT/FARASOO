@@ -76,7 +76,7 @@ describe("academy detail route bundle boundaries", () => {
   it("renders the isolated AI course frame on the AI track", async () => {
     const markup = await renderAcademyDetail("ai");
     expect(markup).toContain("academy-embedded-course-frame");
-    expect(markup).toContain("courses/ai-course-pto.html.gz");
+    expect(markup).toContain("courses/ai-course-pto.html.b64");
     expect(markup).toContain("sandbox=\"allow-scripts\"");
   });
 

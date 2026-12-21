@@ -1,3 +1,4 @@
+import { CourseHtmlFrame } from "../components/course-html-frame";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-detail";
@@ -12,9 +13,9 @@ const InteractivePythonClass = lazy(async () => {
 });
 
 const embeddedCourses = {
-  ai: { src: "/courses/ai-course-pto.html.gz", title: "دورهٔ جامع هوش مصنوعی", description: "۹۶ صحنه در ۶ فصل، همراه با اجرای تعاملی و درس متنی." },
-  css: { src: "/courses/css-course.html.gz", title: "دورهٔ جامع CSS", description: "۴۸ صحنه در ۶ فصل، از قواعد پایه تا پروژهٔ چیدمان." },
-  html: { src: "/courses/html-course.html.gz", title: "دورهٔ جامع HTML", description: "۹۳ صحنه در ۶ فصل، از ساختار سند تا صفحهٔ کامل." },
+  ai: { src: "/courses/ai-course-pto.html.b64", title: "دورهٔ جامع هوش مصنوعی", description: "۹۶ صحنه در ۶ فصل، همراه با اجرای تعاملی و درس متنی." },
+  css: { src: "/courses/css-course.html.b64", title: "دورهٔ جامع CSS", description: "۴۸ صحنه در ۶ فصل، از قواعد پایه تا پروژهٔ چیدمان." },
+  html: { src: "/courses/html-course.html.b64", title: "دورهٔ جامع HTML", description: "۹۳ صحنه در ۶ فصل، از ساختار سند تا صفحهٔ کامل." },
 } as const;
 
 const standaloneCourses = {
@@ -121,7 +122,7 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
     </section>}</header>
     {embeddedCourses[path.slug as keyof typeof embeddedCourses] && <section className="academy-embedded-course" aria-label={embeddedCourses[path.slug as keyof typeof embeddedCourses].title}>
       <div className="academy-embedded-course-heading"><div><span className="eyebrow">INTERACTIVE COURSE / FRASO ACADEMY</span><h2>{embeddedCourses[path.slug as keyof typeof embeddedCourses].title}</h2><p>{embeddedCourses[path.slug as keyof typeof embeddedCourses].description}</p></div><a href={embeddedCourses[path.slug as keyof typeof embeddedCourses].src} target="_blank" rel="noopener noreferrer">بازکردن مستقل ↗</a></div>
-      <iframe className="academy-embedded-course-frame" src={embeddedCourses[path.slug as keyof typeof embeddedCourses].src} title={embeddedCourses[path.slug as keyof typeof embeddedCourses].title} loading="lazy" sandbox="allow-scripts" referrerPolicy="strict-origin" />
+      <CourseHtmlFrame className="academy-embedded-course-frame" contentUrl={embeddedCourses[path.slug as keyof typeof embeddedCourses].src} title={embeddedCourses[path.slug as keyof typeof embeddedCourses].title} />
     </section>}
     {path.slug === "software" && (
       <Suspense fallback={
