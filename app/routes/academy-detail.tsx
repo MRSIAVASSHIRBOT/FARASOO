@@ -121,7 +121,7 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
       <p>این نشانگر فقط از درس‌های منتشرشده و علامت‌های ثبت‌شده در همین مرورگر محاسبه می‌شود؛ پیشرفت حساب کاربری یا تأیید مهارت نیست.</p>
     </section>}</header>
     {embeddedCourses[path.slug as keyof typeof embeddedCourses] && <section className="academy-embedded-course" aria-label={embeddedCourses[path.slug as keyof typeof embeddedCourses].title}>
-      <div className="academy-embedded-course-heading"><div><span className="eyebrow">INTERACTIVE COURSE / FRASO ACADEMY</span><h2>{embeddedCourses[path.slug as keyof typeof embeddedCourses].title}</h2><p>{embeddedCourses[path.slug as keyof typeof embeddedCourses].description}</p></div><a href={embeddedCourses[path.slug as keyof typeof embeddedCourses].src} target="_blank" rel="noopener noreferrer">بازکردن مستقل ↗</a></div>
+      <div className="academy-embedded-course-heading"><div><span className="eyebrow">INTERACTIVE COURSE / FRASO ACADEMY</span><h2>{embeddedCourses[path.slug as keyof typeof embeddedCourses].title}</h2><p>{embeddedCourses[path.slug as keyof typeof embeddedCourses].description}</p></div><span className="academy-course-isolation-note">اجرای تعاملی در محیط جداگانه و محدودشده</span></div>
       <CourseHtmlFrame className="academy-embedded-course-frame" contentUrl={embeddedCourses[path.slug as keyof typeof embeddedCourses].src} title={embeddedCourses[path.slug as keyof typeof embeddedCourses].title} />
     </section>}
     {path.slug === "software" && (

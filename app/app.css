@@ -852,3 +852,14 @@ html[data-mode="light"][data-theme="iris"] {
   line-height: 1.9;
 }
 .academy-course-frame-error { color: #b94a48; }
+
+.academy-course-isolation-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+}
