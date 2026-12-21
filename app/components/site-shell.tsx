@@ -114,7 +114,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}
               aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}
             >{item.label}</a>
-          : <NavLink key={item.to} to={item.to} end={item.end} prefetch={item.prefetch ?? "intent"} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
+          : <NavLink key={item.to} to={item.to} end={item.end} prefetch={item.to === "/resume" ? "render" : "intent"} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
       </nav>
       <div className="header-actions">
         <button className="icon-button mode-toggle" type="button" onClick={() => setMode((value) => value === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "حالت روشن" : "حالت تاریک"} title={mode === "dark" ? "حالت روشن" : "حالت تاریک"}>{mode === "dark" ? <SunIcon /> : <MoonIcon />}</button>
