@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🌐</text></svg>"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HTML از صفر - دورهٔ کامل دستور به دستور</title>
+<style>
+:root{--night:#0a0806;--surface:#171310;--raised:#211a14;--main:#f59e0b;--light:#fcd34d;--dim:#a89a8a;--faint:#7a6e5f;--text:#f7f0e8;--ok:#4ade80;--mono:ui-monospace,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--night);color:var(--text);font-family:'Vazirmatn',system-ui,sans-serif;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.o1{width:420px;height:420px;background:rgba(245,158,11,.14);top:-120px;right:-100px;animation:float 14s ease-in-out infinite}
+.o2{width:360px;height:360px;background:rgba(251,146,60,.10);bottom:-120px;left:-80px;animation:float 18s ease-in-out infinite reverse}
+@keyframes float{50%{transform:translateY(40px) translateX(-20px)}}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px;position:relative;z-index:1}
+header{text-align:center;padding:48px 0 28px}
+.tag{display:inline-block;font-size:13px;color:var(--light);border:1px solid rgba(245,158,11,.35);border-radius:99px;padding:6px 18px;background:rgba(245,158,11,.08);backdrop-filter:blur(6px)}
+h1{font-size:clamp(30px,5.5vw,50px);margin:18px 0 10px;font-weight:800}
+h1 span{background:linear-gradient(90deg,#f59e0b,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);max-width:680px;margin:0 auto;line-height:2}
+.start{margin-top:28px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#1a1206;font-weight:700;border:none;border-radius:14px;padding:15px 44px;font-size:17px;cursor:pointer;font-family:inherit;box-shadow:0 8px 30px rgba(245,158,11,.3);transition:transform .2s,box-shadow .2s}
+.start:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(245,158,11,.4)}
+.studio{display:none;grid-template-columns:280px 1fr;gap:18px;margin-top:24px}.studio.on{display:grid}
+@media(max-width:900px){.studio{grid-template-columns:1fr}}
+.chapters{background:rgba(23,19,16,.8);backdrop-filter:blur(10px);border:1px solid rgba(245,158,11,.15);border-radius:18px;padding:14px;align-self:start}
+.chapters h3{font-size:14px;color:var(--faint);margin-bottom:10px}
+.ch{display:flex;gap:10px;padding:11px;border-radius:12px;cursor:pointer;align-items:center;transition:background .2s,transform .2s}
+.ch:hover{background:var(--raised);transform:translateX(-3px)}
+.ch.active{background:rgba(245,158,11,.14)}
+.ch .num{width:32px;height:32px;border-radius:10px;background:rgba(245,158,11,.15);color:var(--light);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ch.active .num{background:linear-gradient(135deg,#f59e0b,#d97706);color:#1a1206;font-weight:700}
+.ch .t{font-size:13.5px}.ch .d{font-size:11px;color:var(--faint)}
+.player{background:rgba(23,19,16,.85);backdrop-filter:blur(10px);border:1px solid rgba(245,158,11,.15);border-radius:18px;overflow:hidden}
+.stage{background:linear-gradient(160deg,#1c1610,#0d0a07);padding:26px 24px;min-height:100px}
+.scene-tag{font-size:12px;color:var(--main);margin-bottom:8px}
+.sub-title{font-size:18px;line-height:1.9;animation:fadein .5s ease}
+.note{font-size:13px;color:var(--dim);margin-top:8px}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.codebox,.terminal{font-family:var(--mono);direction:ltr;text-align:left;padding:14px 18px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.codebox{background:#100c08;border-top:1px solid rgba(245,158,11,.15);min-height:170px;color:#f0e4d4}
+.terminal{background:#080604;border-top:1px solid rgba(245,158,11,.15);min-height:80px;color:#d9c8b2}
+.cur{display:inline-block;width:8px;height:15px;background:var(--main);vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bar{height:6px;background:var(--raised);cursor:pointer}.bar .fill{height:100%;background:linear-gradient(90deg,#f59e0b,#d97706);width:0%;transition:width .3s}
+.controls{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+button.c{background:var(--raised);border:1px solid rgba(245,158,11,.2);color:var(--text);border-radius:10px;padding:8px 15px;cursor:pointer;font-family:inherit;font-size:13px;transition:all .2s}
+button.c:hover{background:rgba(245,158,11,.2);transform:translateY(-1px)}
+button.c.play{background:linear-gradient(135deg,#f59e0b,#d97706);color:#1a1206;font-weight:700;min-width:86px}
+.time{font-size:12px;color:var(--dim);margin-inline-start:auto}
+.lesson{margin-top:18px;background:rgba(23,19,16,.85);backdrop-filter:blur(10px);border:1px solid rgba(245,158,11,.15);border-radius:18px;padding:18px}
+.lesson h2{font-size:17px;margin-bottom:4px}.lesson .lh{color:var(--faint);font-size:12.5px;margin-bottom:14px}
+.cmd-card{background:var(--raised);border:1px solid rgba(245,158,11,.12);border-radius:12px;padding:14px 16px;margin-bottom:12px;transition:transform .2s,border-color .2s}
+.cmd-card:hover{transform:translateX(-3px);border-color:rgba(245,158,11,.3)}
+.cmd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cmd-name{font-family:var(--mono);direction:ltr;color:var(--main);font-size:15px;background:#100c08;padding:3px 10px;border-radius:7px}
+.cmd-en{font-size:12px;color:var(--light);direction:ltr}
+.cmd-exp{font-size:14px;line-height:2}
+.cmd-ex{font-size:13px;color:var(--dim);margin-top:8px;line-height:1.9}
+.cmd-ex code{font-family:var(--mono);direction:ltr;display:inline-block;background:#100c08;color:var(--light);padding:1px 7px;border-radius:6px;font-size:12px}
+.hint{font-size:12px;color:var(--faint);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="wrap">
+<header>
+<span class="tag">🌐 دورهٔ آموزش صفر تا صد HTML - دستور به دستور</span>
+<h1>HTML را از <span>صفر</span> یاد بگیر</h1>
+<p class="sub">۶ فصل، ۹۶ صحنه، پوشش کامل تگ‌های HTML از مطلق صفر تا ساخت صفحهٔ شخصی کامل. زیر ویدیو، درس متنی: هر تگ با املای صحیح، تلفظ انگلیسی، توضیح کامل و مثال جداگانه.</p>
+<button class="start" id="startBtn">شروع دوره</button>
+</header>
+<div class="studio" id="studio">
+<aside class="chapters"><h3>فصل‌ها</h3><div id="chList"></div></aside>
+<main>
+<div class="player">
+<div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+<div class="stage"><div class="scene-tag" id="sceneTag"></div><div class="sub-title" id="sub"></div><div class="note" id="note"></div></div>
+<div class="codebox" id="code"></div>
+<div class="terminal" id="term"></div>
+<div class="controls">
+<button class="c play" id="playBtn">پخش</button><button class="c" id="backBtn">-۵s</button><button class="c" id="fwdBtn">+۵s</button><button class="c" id="speedBtn">سرعت ۱×</button><button class="c" id="restartBtn">از اول</button><span class="time" id="time"></span>
+</div>
+</div>
+<div class="lesson" id="lesson"><h2>📚 درس متنی این فصل</h2><p class="lh">هر تگی که در ویدیو دیدی، اینجا با توضیح کامل و مثال آمده</p><div id="lessonList"></div></div>
+</main>
+</div>
+<p class="hint">پخش/توقف با Space، پرش ۵ ثانیه با کلیدهای چپ و راست</p>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const FA=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fmt=s=>FA(Math.floor(s/60))+':'+FA(String(Math.floor(s%60)).padStart(2,'0'));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const chapters=[
+{id:1,title:'آشنایی با وب و اولین صفحه',tag:'مطلق صفر',dur:130,scenes:[
+{at:0,sub:'HTML یعنی زبان اسکلت هر صفحهٔ وب. مرورگر فقط این کد را می‌خواند و صفحه را می‌سازد.',cmd:'HTML',en:'HTML - تلفظ: اچ‌تی‌ام‌ال (HyperText Markup Language)',exp:'HTML یک زبان نشانه‌گذاری است، نه زبان برنامه‌نویسی. یعنی با آن به مرورگر می‌گوییم هر چیزی کجاست: عنوان، پاراگراف، عکس، لینک. پسوند فایل‌هایش html. است.',ex:'مثال: فایل <code>index.html</code> را بساز، در مرورگر باز کن؛ صفحهٔ اول توست.'},
+{at:8,sub:'هر صفحهٔ HTML با اعلان doctype شروع می‌شود.',cmd:'<!DOCTYPE html>',en:'DOCTYPE - تلفظ: دوک‌تایپ',exp:'این خط به مرورگر می‌گوید «این سند HTML5 مدرن است». باید دقیقاً در اولین خط فایل باشد. حروف کوچک و بزرگ را هم می‌پذیرد ولی استاندارد این است.',ex:'مثال: <code>&lt;!DOCTYPE html&gt;</code> را اول فایل بنویس؛ بدون آن مرورگر در حالت قدیمی رندر می‌کند.'},
+{at:16,sub:'همهٔ صفحه داخل تگ <html> قرار می‌گیرد.',cmd:'<html>',en:'html - تلفظ: اچ‌تی‌ام‌ال',exp:'تگ ریشهٔ سند است. هر تگ HTML با &lt;نام&gt; باز و با &lt;/نام&gt; بسته می‌شود. ویژگی lang زبان صفحه را تعیین می‌کند.',ex:'مثال: <code>&lt;html lang="fa" dir="rtl"&gt;</code> یعنی صفحهٔ فارسی و راست‌به‌چپ.'},
+{at:24,sub:'داخل <html> دو بخش داریم: <head> و <body>.',cmd:'<head>',en:'head - تلفظ: هد',exp:'head اطلاعات پشت صحنهٔ صفحه است: عنوان، انکدینگ، لینک CSS. چیزهایی که در آن می‌گذاری مستقیم روی صفحه دیده نمی‌شوند.',ex:'مثال: <code>&lt;head&gt;&lt;title&gt;سایت من&lt;/title&gt;&lt;/head&gt;</code> عنوان تب مرورگر را می‌سازد.'},
+{at:32,sub:'هر چیزی که کاربر می‌بیند داخل <body> است.',cmd:'<body>',en:'body - تلفظ: بادی',exp:'body بدنهٔ صفحه است: همهٔ متن‌ها، عکس‌ها، دکمه‌ها و لینک‌ها اینجا می‌روند. هر صفحه فقط یک body دارد.',ex:'مثال: <code>&lt;body&gt;&lt;p&gt;سلام&lt;/p&gt;&lt;/body&gt;</code> کلمهٔ سلام را روی صفحه می‌نویسد.'},
+{at:40,sub:'با <title> اسم تب مرورگر را تعیین می‌کنیم.',cmd:'<title>',en:'title - تلفظ: تایتل',exp:'متن داخل title در تب مرورگر و در نتایج گوگل نمایش داده می‌شود. حتماً در head بنویس، نه در body.',ex:'مثال: <code>&lt;title&gt;فروشگاه من&lt;/title&gt;</code> تب را به «فروشگاه من» تغییر می‌دهد.'},
+{at:48,sub:'اولین صفحهٔ کامل تو: پنج خط که همه‌چیز را می‌سازد.',code:'<!DOCTYPE html>\n<html lang="fa" dir="rtl">\n<head>\n  <title>اولین سایت من</title>\n</head>\n<body>\n  <p>سلام دنیا!</p>\n</body>\n</html>',out:'سلام دنیا!',note:'این را در فایل index.html ذخیره کن و با مرورگر باز کن.'},
+{at:58,sub:'کامنت در HTML با <!-- --> نوشته می‌شود و دیده نمی‌شود.',cmd:'<!-- -->',en:'comment - تلفظ: کامنت',exp:'کامنت توضیحی برای خود برنامه‌نویس است؛ مرورگر آن را نادیده می‌گیرد. برای یادداشت‌گذاری یا موقتاً خاموش‌کردن کد عالی است.',ex:'مثال: <code>&lt;!-- این بخش بعداً ساخته می‌شود --&gt;</code> هیچ چیزی در صفحه نشان نمی‌دهد.'},
+{at:66,sub:'با <meta charset> انکدینگ فارسی را درست می‌کنیم.',cmd:'<meta charset="UTF-8">',en:'meta - تلفظ: متا',exp:'meta اطلاعات پایهٔ صفحه است. charset="UTF-8" یعنی همهٔ زبان‌های دنیا (فارسی هم) درست نمایش داده شوند. بدون آن ممکن است حروف فارسی علامت سؤال شوند.',ex:'مثال: <code>&lt;meta charset="UTF-8"&gt;</code> را در head بگذار تا فارسی خراب نشود.'},
+{at:74,sub:'عنوان‌ها با <h1> تا <h6> ساخته می‌شوند.',cmd:'<h1>',en:'h1 - تلفظ: اچ‌وان (heading one)',exp:'h1 مهم‌ترین عنوان صفحه است (هر صفحه فقط یک h1 بهتر است)، بعد h2 تا h6 به‌ترتیب کوچک‌تر می‌شوند. موتورهای جست‌وجو از آن‌ها برای فهمیدن ساختار صفحه استفاده می‌کنند.',ex:'مثال: <code>&lt;h1&gt;دربارهٔ من&lt;/h1&gt;</code> بزرگ‌ترین عنوان را می‌سازد.'},
+{at:82,sub:'پاراگراف با <p> ساخته می‌شود.',cmd:'<p>',en:'p - تلفظ: پی (paragraph)',exp:'p هر بلاک متن را یک پاراگراف می‌کند و خودش قبل و بعدش فاصله می‌گذارد. مرورگر چند Enter پشت سر هم را نادیده می‌گیرد؛ پس هر پاراگراف را جدا داخل p بگذار.',ex:'مثال: <code>&lt;p&gt;خط اول&lt;/p&gt;&lt;p&gt;خط دوم&lt;/p&gt;</code> دو پاراگراف جدا می‌دهد.'},
+{at:90,sub:'اگر داخل یک پاراگراف خط شکستن بخواهی، <br> بزن.',cmd:'<br>',en:'br - تلفظ: بی‌آر (break)',exp:'br یک تگ بدون بستن است (تگ خالی) و متن را به خط بعد می‌برد. برای شعر یا آدرس مناسب است، نه برای جدا کردن پاراگراف‌ها.',ex:'مثال: <code>خط اول&lt;br&gt;خط دوم</code> خط دوم را زیر اول می‌گذارد.'},
+{at:98,sub:'خط جداکنندهٔ افقی با <hr> کشیده می‌شود.',cmd:'<hr>',en:'hr - تلفظ: اچ‌آر (horizontal rule)',exp:'hr یک خط افقی کم‌رنگ می‌کشد تا موضوع را از هم جدا کند. این هم تگ خالی است و بسته نمی‌شود.',ex:'مثال: <code>&lt;p&gt;بخش اول&lt;/p&gt;&lt;hr&gt;&lt;p&gt;بخش دوم&lt;/p&gt;</code> بین دو بخش خط می‌گذارد.'},
+{at:106,sub:'تگ‌ها می‌توانند داخل هم باشند؛ این را nesting می‌گویند.',code:'<h1>دربارهٔ من</h1>\n<p>من <strong>علی</strong> هستم و\n  <em>برنامه‌نویسی</em> دوست دارم.</p>',out:'عنوان بزرگ + پاراگراف با کلمات پررنگ',note:'ترتیب بستن را رعایت کن: آخرین تگِ باز اول بسته شود.'},
+{at:114,sub:'ویژگی‌ها (attributes) داخل تگ باز نوشته می‌شوند: نام="مقدار".',cmd:'attribute',en:'attribute - تلفظ: اتریبیوت',exp:'attribute اطلاعات اضافهٔ تگ است؛ مثل href برای لینک، src برای عکس، lang برای زبان. همیشه به‌شکل نام="مقدار" در تگ باز نوشته می‌شود.',ex:'مثال: <code>&lt;html lang="fa"&gt;</code> اینجا lang یک attribute است.'},
+{at:122,sub:'فصل اول تمام شد! اسکلت صفحه، عنوان، پاراگراف و کامنت را یاد گرفتی.',code:'<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="UTF-8">\n  <title>تمرین</title>\n</head>\n<body>\n  <h1>فصل ۱ کامل شد!</h1>\n</body>\n</html>',out:'فصل ۱ کامل شد!',note:'تمرین: یک صفحهٔ خودمعرفی با h1 و دو p بساز.'}]},
+{id:2,title:'تگ‌های متنی و قالب‌بندی',tag:'متن‌ها',dur:130,scenes:[
+{at:0,sub:'در این فصل همهٔ تگ‌های شکل‌دهندهٔ متن را یاد می‌گیری.',code:'<h1>فصل دوم</h1>\n<p>قالب‌بندی متن</p>',out:'فصل دوم',note:'هر تگ این فصل را در صفحهٔ تمرینت امتحان کن.'},
+{at:8,sub:'با <strong> متن مهم و پررنگ می‌شود.',cmd:'<strong>',en:'strong - تلفظ: استرانگ',exp:'strong یعنی این متن از نظر معنایی مهم است و مرورگر آن را bold (پررنگ) نشان می‌دهد. از نظر سئو هم وزن دارد.',ex:'مثال: <code>&lt;p&gt;این &lt;strong&gt;خیلی مهم&lt;/strong&gt; است&lt;/p&gt;</code> کلمهٔ مهم را پررنگ می‌کند.'},
+{at:16,sub:'با <em> متن تأکید (ایتالیک) می‌شود.',cmd:'<em>',en:'em - تلفظ: اِم (emphasis)',exp:'em یعنی تأکید؛ مرورگر آن را اریب (italic) نشان می‌دهد. برای مواقعی که لحن جمله را تغییر می‌دهی.',ex:'مثال: <code>&lt;p&gt;من &lt;em&gt;همین الان&lt;/em&gt; رسیدم&lt;/p&gt;</code> روی «همین الان» تأکید می‌گذارد.'},
+{at:24,sub:'<b> و <i> هم پررنگ و اریب می‌کنند، ولی معنایی ندارند.',cmd:'<b> / <i>',en:'b, i - تلفظ: بی، آی (bold, italic)',exp:'b فقط شکل ظاهری را پررنگ می‌کند و i فقط اریب، بدون هیچ معنای خاص. قاعدهٔ مدرن: اگر معنای مهم بودن داری strong/em بزن، اگر فقط شکل می‌خواهی b/i.',ex:'مثال: <code>&lt;b&gt;ضخیم&lt;/b&gt; و &lt;i&gt;اریب&lt;/i&gt;</code> فقط ظاهر را تغییر می‌دهد.'},
+{at:32,sub:'با <u> متن زیرش خط می‌خورد.',cmd:'<u>',en:'u - تلفظ: یو (underline)',exp:'u یک خط زیر متن می‌کشد. چون خط زیر معمولاً به معنی لینک است، کم استفاده کن تا گیج نشود.',ex:'مثال: <code>&lt;u&gt;زیرخط‌دار&lt;/u&gt;</code> متن را زیرخط می‌کشد.'},
+{at:40,sub:'با <mark> متن با رنگ زرد هایلایت می‌شود.',cmd:'<mark>',en:'mark - تلفظ: مارک',exp:'mark مثل ماژیکِ هایلایتر متن را زرد نشان می‌دهد. برای برجسته کردن بخشی از متن در نتیجهٔ جست‌وجو عالی است.',ex:'مثال: <code>&lt;p&gt;کلمهٔ &lt;mark&gt;کلیدی&lt;/mark&gt; اینجاست&lt;/p&gt;</code> کلمهٔ کلیدی را زرد می‌کند.'},
+{at:48,sub:'<small> متن را کوچک‌تر می‌کند.',cmd:'<small>',en:'small - تلفظ: اسمول',exp:'small برای متن ریزِ کنارِ اصلی است: کپی‌رایت، توضیح ریز، سلب مسئولیت. اندازهٔ متن را یک پله کوچک می‌کند.',ex:'مثال: <code>&lt;p&gt;قیمت: ۱۰۰۰ &lt;small&gt;(بدون مالیات)&lt;/small&gt;&lt;/p&gt;</code>'},
+{at:56,sub:'با <sub> و <sup> متن را پایین و بالا می‌بریم.',cmd:'<sub> <sup>',en:'sub, sup - تلفظ: ساب، سوپ',exp:'sub متن را پایین‌تر می‌آورد (مثل فرمول شیمیایی H2O) و sup بالاتر می‌برد (مثل توان 10²). کاربردشان ریاضی و شیمی است.',ex:'مثال: <code>H&lt;sub&gt;2&lt;/sub&gt;O</code> و <code>2&lt;sup&gt;3&lt;/sup&gt;</code> فرمول علمی می‌سازد.'},
+{at:64,sub:'<del> حذف‌شده و <ins> اضافه‌شده را نشان می‌دهد.',cmd:'<del> <ins>',en:'del, ins - تلفظ: دِل، اینس',exp:'del متن را خط می‌زند (مثل قیمت قدیمی) و ins زیرخط می‌گذارد (قیمت جدید). این جفت برای نمایش تغییرات محصول عالی است.',ex:'مثال: <code>&lt;del&gt;۲۰۰ تومان&lt;/del&gt; &lt;ins&gt;۱۵۰ تومان&lt;/ins&gt;</code> تخفیف را نشان می‌دهد.'},
+{at:72,sub:'نقل‌قول با <blockquote> جدا می‌شود.',cmd:'<blockquote>',en:'blockquote - تلفظ: بلاک‌کوت',exp:'blockquote یک نقل‌قول بلاک‌شده می‌سازد؛ مرورگر آن را با تورفتگی و فاصله نشان می‌دهد. ویژگی cite هم آدرس منبع را می‌گیرد.',ex:'مثال: <code>&lt;blockquote&gt;هر کسی می‌تواند کد بنویسد&lt;/blockquote&gt;</code> نقل‌قول تورفته می‌دهد.'},
+{at:80,sub:'کد کامپیوتری داخل متن با <code> نشان داده می‌شود.',cmd:'<code>',en:'code - تلفظ: کُد',exp:'code برای نشان دادن کد یا نام فایل داخل متن است؛ مرورگر آن را با فونت یک‌عرض (monospace) نشان می‌دهد تا خوانا باشد.',ex:'مثال: <code>&lt;p&gt;با &lt;code&gt;print()&lt;/code&gt; چاپ می‌کنیم&lt;/p&gt;</code>'},
+{at:88,sub:'<pre> شکل و فاصلهٔ متن را همان‌طور که نوشته‌ای حفظ می‌کند.',cmd:'<pre>',en:'pre - تلفظ: پِری (preformatted)',exp:'pre همهٔ فاصله‌ها و خط‌های تورفته را دقیقاً همان‌طور که نوشته‌ای نمایش می‌دهد؛ برای کد چندخطی یا اسکی‌آرت به‌کار می‌رود.',ex:'مثال: <code>&lt;pre&gt; if (x) { return; }&lt;/pre&gt;</code> تورفتگی‌ها حفظ می‌شود.'},
+{at:96,sub:'<span> یک ظرف درون‌خطی است؛ خودش شکل ندارد.',cmd:'<span>',en:'span - تلفظ: اسپن',exp:'span بخشی از متن را برای استایل‌دهی بعدی می‌پیچد، بدون اینکه خط را بشکند. در فصل CSS به‌تنهایی رنگ و فونت می‌گیرد.',ex:'مثال: <code>&lt;p&gt;متن &lt;span&gt;خاص&lt;/span&gt; ادامه&lt;/p&gt;</code>'},
+{at:104,sub:'<div> یک ظرف بلاکی برای گروه‌بندی است.',cmd:'<div>',en:'div - تلفظ: دیو (division)',exp:'div چند تگ را در یک جعبه می‌گذارد تا با هم جابه‌جا یا استایل شوند. مهم‌ترین ابزار چیدمان صفحه در HTML است.',ex:'مثال: <code>&lt;div&gt;&lt;h2&gt;عنوان&lt;/h2&gt;&lt;p&gt;متن&lt;/p&gt;&lt;/div&gt;</code> دو تگ در یک جعبه.'},
+{at:112,sub:'کاراکترهای خاص با entity نوشته می‌شوند: ;&nbsp;&lt; &amp;gt; &amp;amp;',cmd:'&lt; &gt; &amp;amp;',en:'entity - تلفظ: انتیتی',exp:'چون &lt; و &gt; برای تگ‌ها رزرو شده‌اند، برای نمایش خودشان از &amp;lt; و &amp;gt; استفاده می‌کنیم. &amp;nbsp; فاصلهٔ غیرشکستنی است و &amp;copy; علامت کپی‌رایت.',ex:'مثال: <code>5 &amp;lt; 10</code> در صفحه «5 &lt; 10» را نشان می‌دهد.'},
+{at:120,sub:'فصل دوم تمام شد! حالا هر متنی را می‌توانی قالب‌بندی کنی.',code:'<h1>تمرین فصل ۲</h1>\n<p>من <strong>علی</strong> هستم،\n<em>۱۸ ساله</em>، و عاشق\n<mark>کدنویسی</mark> هستم.</p>',out:'پاراگراف با پررنگ، اریب و هایلایت',note:'تمرین: یک پاراگراف با strong، em و mark بساز.'}]},
+{id:3,title:'لینک، تصویر و رسانه',tag:'رسانه',dur:130,scenes:[
+{at:0,sub:'این فصل صفحه‌ات را زنده می‌کند: لینک، عکس، ویدیو.',code:'<h1>فصل سوم</h1>\n<p>لینک و تصویر</p>',out:'فصل سوم',note:'با لینک‌ها اینترنت به هم وصل می‌شود!'},
+{at:8,sub:'لینک با <a> ساخته می‌شود.',cmd:'<a href="">',en:'a - تلفظ: اِی (anchor)',exp:'a مهم‌ترین تگ وب است. ویژگی href آدرس مقصد را می‌گیرد و متن بین تگ‌ها قابل کلیک می‌شود. می‌توانی به سایت دیگر، صفحهٔ دیگر یا یک فایل لینک بدهی.',ex:'مثال: <code>&lt;a href="https://google.com"&gt;گوگل&lt;/a&gt;</code> لینک قابل کلیک می‌سازد.'},
+{at:16,sub:'با target="_blank" لینک در تب جدید باز می‌شود.',cmd:'target="_blank"',en:'target - تلفظ: تارگت',exp:'target تعیین می‌کند لینک کجا باز شود: _blank یعنی تب جدید، _self (پیش‌فرض) یعنی همان صفحه. برای لینک‌های بیرونی از _blank استفاده کن.',ex:'مثال: <code>&lt;a href="..." target="_blank"&gt;تب جدید&lt;/a&gt;</code>'},
+{at:24,sub:'با href="#name" می‌توانی به بخشی از همان صفحه پرش کنی.',cmd:'href="#id"',en:'anchor - تلفظ: انکر',exp:'اگر به یک تگ id بدهی (مثلاً id="top")، لینک href="#top" صفحه را به آن بخش می‌برد. برای فهرست مطالب بالای صفحه عالی است.',ex:'مثال: <code>&lt;h2 id="about"&gt;&lt;/h2&gt;</code> و <code>&lt;a href="#about"&gt;درباره&lt;/a&gt;</code>'},
+{at:32,sub:'لینک ایمیل با mailto: ساخته می‌شود.',cmd:'mailto:',en:'mailto - تلفظ: میل‌تو',exp:'اگر href با mailto: شروع شود، کلیک روی لینک برنامهٔ ایمیل کاربر را باز می‌کند و آدرس را پر می‌کند.',ex:'مثال: <code>&lt;a href="mailto:me@site.com"&gt;ایمیل بزن&lt;/a&gt;</code>'},
+{at:40,sub:'عکس با <img> گذاشته می‌شود.',cmd:'<img src="">',en:'img - تلفظ: آی‌ام‌جی (image)',exp:'img تگ خالی است و بسته نمی‌شود. src آدرس فایل عکس را می‌گیرد (آدرس اینترنتی یا فایل کنار صفحه). مهم‌ترین تگ بعد از a است.',ex:'مثال: <code>&lt;img src="cat.jpg"&gt;</code> عکس گربه را نشان می‌دهد.'},
+{at:48,sub:'ویژگی alt متنِ جایگزین عکس است.',cmd:'alt=""',en:'alt - تلفظ: آلت (alternative)',exp:'اگر عکس لود نشود یا کاربر نابینا از صفحه‌خوان استفاده کند، متن alt خوانده می‌شود. برای سئو هم ضروری است؛ همیشه بنویس.',ex:'مثال: <code>&lt;img src="cat.jpg" alt="گربهٔ پشمالو"&gt;</code>'},
+{at:56,sub:'اندازهٔ عکس با width و height کنترل می‌شود.',cmd:'width height',en:'width, height - تلفظ: ویدث، هایت',exp:'width عرض و height ارتفاع را به پیکسل می‌گیرد. نوشتن هر دو خوب است چون مرورگر از قبل جا برای عکس کنار می‌گذارد و صفحه نمی‌پرد.',ex:'مثال: <code>&lt;img src="cat.jpg" width="300" height="200"&gt;</code>'},
+{at:64,sub:'عکس با توضیح: <figure> و <figcaption>.',cmd:'<figure>',en:'figure - تلفظ: فیگور',exp:'figure عکس یا نمودار را با توضیحش در یک واحد می‌پیچد و figcaption متن زیر عکس را می‌سازد. از نظر معنایی درست‌تر از p کنار img است.',ex:'مثال: <code>&lt;figure&gt;&lt;img src="cat.jpg"&gt;&lt;figcaption&gt;گربهٔ من&lt;/figcaption&gt;&lt;/figure&gt;</code>'},
+{at:72,sub:'ویدیو با <video> گذاشته می‌شود.',cmd:'<video>',en:'video - تلفظ: ویدیو',exp:'video فایل ویدیو را پخش می‌کند. ویژگی controls دکمه‌های پخش را می‌دهد، autoplay خودکار پخش می‌کند و loop تکرار. تگ <source> داخلش فایل را تعیین می‌کند.',ex:'مثال: <code>&lt;video controls&gt;&lt;source src="clip.mp4"&gt;&lt;/video&gt;</code>'},
+{at:80,sub:'صدا با <audio> پخش می‌شود.',cmd:'<audio>',en:'audio - تلفظ: آودیو',exp:'audio مثل video است ولی برای فایل صوتی. با controls دکمه‌های پخش می‌دهد و می‌توانی چند <source> برای فرمت‌های مختلف بگذاری.',ex:'مثال: <code>&lt;audio controls&gt;&lt;source src="song.mp3"&gt;&lt;/audio&gt;</code>'},
+{at:88,sub:'سایت دیگر را با <iframe> داخل صفحه نشان می‌دهیم.',cmd:'<iframe>',en:'iframe - تلفظ: آی‌فریم',exp:'iframe یک پنجرهٔ کوچک به سایت دیگر داخل صفحهٔ توست. کاربرد اصلی: ویدیوی یوتیوب، نقشهٔ گوگل، پخش‌کنندهٔ موسیقی.',ex:'مثال: <code>&lt;iframe src="https://example.com" width="400"&gt;&lt;/iframe&gt;</code>'},
+{at:96,sub:'لینک دانلود با ویژگی download ساخته می‌شود.',cmd:'download',en:'download - تلفظ: دانلود',exp:'اگر به لینک a ویژگی download بدهی، مرورگر به‌جای باز کردن فایل، آن را دانلود می‌کند. برای فایل‌های pdf و zip عالی است.',ex:'مثال: <code>&lt;a href="file.pdf" download&gt;دانلود&lt;/a&gt;</code>'},
+{at:104,sub:'ویژگی title روی هر تگی متن راهنما نشان می‌دهد.',cmd:'title=""',en:'title - تلفظ: تایتل',exp:'title یک attribute جهانی است؛ وقتی موس روی تگ می‌رود، یک بالن راهنما نشان می‌دهد. روی لینک‌ها و عکس‌ها کاربرد دارد.',ex:'مثال: <code>&lt;a href="..." title="به سایت ما"&gt;خانه&lt;/a&gt;</code>'},
+{at:112,sub:'منوی سایت با <nav> ساخته می‌شود.',cmd:'<nav>',en:'nav - تلفظ: ناو (navigation)',exp:'nav یک تگ معنایی است و می‌گوید «این‌ها لینک‌های منوی اصلی‌اند». برای سئو و صفحه‌خوان‌ها مفید است.',ex:'مثال: <code>&lt;nav&gt;&lt;a href="#"&gt;خانه&lt;/a&gt; &lt;a href="#"&gt;تماس&lt;/a&gt;&lt;/nav&gt;</code>'},
+{at:120,sub:'فصل سوم تمام شد! صفحه‌ات حالا لینک و عکس و ویدیو دارد.',code:'<nav>\n  <a href="#home">خانه</a>\n  <a href="#about">درباره</a>\n</nav>\n<img src="me.jpg" alt="عکس من" width="200">\n<a href="cv.pdf" download>دانلود رزومه</a>',out:'منو + عکس + لینک دانلود',note:'تمرین: سه لینک، یک عکس با alt و یک ویدیو بگذار.'}]},
+{id:4,title:'لیست‌ها و جدول‌ها',tag:'ساختار',dur:130,scenes:[
+{at:0,sub:'در این فصل داده‌ها را مرتب می‌کنیم: لیست‌ها و جدول‌ها.',code:'<h1>فصل چهارم</h1>\n<p>لیست و جدول</p>',out:'فصل چهارم',note:'جدول‌ها هنوز قلب نمایش داده‌های جدولی‌اند.'},
+{at:8,sub:'لیست گلوله‌ای با <ul> ساخته می‌شود.',cmd:'<ul>',en:'ul - تلفظ: یو‌ال (unordered list)',exp:'ul لیست بدون ترتیب می‌سازد (گلوله‌ای). هر آیتم داخل آن باید تگ <li> باشد. برای فهرست مهارت‌ها، خرید و منوها.',ex:'مثال: <code>&lt;ul&gt;&lt;li&gt;سیب&lt;/li&gt;&lt;li&gt;پرتقال&lt;/li&gt;&lt;/ul&gt;</code>'},
+{at:16,sub:'<li> هر آیتم لیست را می‌سازد.',cmd:'<li>',en:'li - تلفظ: ال‌آی (list item)',exp:'li فقط داخل ul یا ol معنا دارد. هر li یک ردیف لیست است و می‌تواند متن، لینک یا حتی لیست دیگر داشته باشد.',ex:'مثال: <code>&lt;li&gt;متن آیتم&lt;/li&gt;</code>'},
+{at:24,sub:'لیست شماره‌دار با <ol> ساخته می‌شود.',cmd:'<ol>',en:'ol - تلفظ: او‌ال (ordered list)',exp:'ol لیست شماره‌دار می‌سازد: ۱، ۲، ۳. ویژگی start از عدد دلخواه شروع می‌کند و reversed ترتیب را برعکس می‌کند.',ex:'مثال: <code>&lt;ol&gt;&lt;li&gt;اول&lt;/li&gt;&lt;li&gt;دوم&lt;/li&gt;&lt;/ol&gt;</code>'},
+{at:32,sub:'لیست‌ها را می‌توان داخل هم گذاشت؛ به این می‌گویند لیست تودرتو.',code:'<ul>\n  <li>میوه‌ها\n    <ul>\n      <li>سیب</li>\n      <li>موز</li>\n    </ul>\n  </li>\n  <li>سبزیجات</li>\n</ul>',out:'لیست گلوله‌ای داخل آیتم',note:'لیست داخلی باید داخل li والد گذاشته شود.'},
+{at:40,sub:'جدول با <table> ساخته می‌شود.',cmd:'<table>',en:'table - تلفظ: تیبل',exp:'table داده‌های ردیف و ستونی را نشان می‌دهد. داخلش ردیف‌ها با <tr> و خانه‌ها با <td> ساخته می‌شوند. برای نمایش دادهٔ جدولی است، نه چیدمان صفحه.',ex:'مثال: <code>&lt;table&gt;&lt;tr&gt;&lt;td&gt;علی&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</code>'},
+{at:48,sub:'<tr> هر ردیف جدول را می‌سازد.',cmd:'<tr>',en:'tr - تلفظ: تی‌آر (table row)',exp:'tr یک ردیف کامل جدول است. هرچه داخلش بگذاری (td یا th) به ترتیب در ستون‌های همان ردیف می‌نشیند.',ex:'مثال: <code>&lt;tr&gt;&lt;td&gt;۱&lt;/td&gt;&lt;td&gt;۲&lt;/td&gt;&lt;/tr&gt;</code> دو ستون در یک ردیف.'},
+{at:56,sub:'<td> خانهٔ داده و <th> خانهٔ سرستون است.',cmd:'<td> <th>',en:'td, th - تلفظ: تی‌دی، تی‌اچ',exp:'td یعنی table data (دادهٔ معمولی) و th یعنی table header (سرستون؛ پررنگ و وسط‌چین). ردیف اول جدول معمولاً از th ساخته می‌شود.',ex:'مثال: <code>&lt;th&gt;نام&lt;/th&gt;&lt;td&gt;علی&lt;/td&gt;</code>'},
+{at:64,sub:'سرستون‌ها را داخل <thead> و بقیه را در <tbody> بگذار.',cmd:'<thead>',en:'thead - تلفظ: تی‌هد',exp:'thead بخش سرستون جدول و tbody بدنهٔ داده‌هاست. این جداسازی به مرورگر و صفحه‌خوان‌ها ساختار جدول را می‌فهماند و برای استایل‌دهی هم مفید است.',ex:'مثال: <code>&lt;thead&gt;&lt;tr&gt;&lt;th&gt;نام&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;...&lt;/tbody&gt;</code>'},
+{at:72,sub:'با colspan و rowspan یک خانه چند ستون یا ردیف را می‌گیرد.',cmd:'colspan rowspan',en:'colspan, rowspan - تلفظ: کول‌اسپن، روو‌اسپن',exp:'colspan="2" یعنی این خانه به‌جای یک ستون، دو ستون را بپوشاند. rowspan هم همین کار را برای ردیف‌ها می‌کند. برای جدول‌های نامنظم کاربرد دارد.',ex:'مثال: <code>&lt;td colspan="2"&gt;خانهٔ پهن&lt;/td&gt;</code> دو ستون را می‌پوشاند.'},
+{at:80,sub:'عنوان جدول با <caption> نوشته می‌شود.',cmd:'<caption>',en:'caption - تلفظ: کپشن',exp:'caption توضیح یک‌خطی بالای جدول می‌گذارد و به خواننده و موتور جست‌وجو می‌گوید جدول دربارهٔ چیست.',ex:'مثال: <code>&lt;table&gt;&lt;caption&gt;نمرات کلاس&lt;/caption&gt;...&lt;/table&gt;</code>'},
+{at:88,sub:'جدول کامل اول تو: نمرات دانش‌آموزان.',code:'<table border="1">\n  <caption>نمرات</caption>\n  <thead>\n    <tr><th>نام</th><th>نمره</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>علی</td><td>۱۸</td></tr>\n    <tr><td>سارا</td><td>۱۹</td></tr>\n  </tbody>\n</table>',out:'جدول دوستونه با سرستون',note:'border="1" راه قدیمی است؛ در فصل CSS زیبا می‌کنیم.'},
+{at:96,sub:'لیست توضیحی <dl> برای واژه‌نامه و سوال‌و جواب است.',cmd:'<dl>',en:'dl - تلفظ: دی‌ال (description list)',exp:'dl لیست توضیحی می‌سازد: <dt> واژه است و <dd> توضیحش. برای واژه‌نامه، مشخصات محصول و پرسش‌وپاسخ عالی است.',ex:'مثال: <code>&lt;dl&gt;&lt;dt&gt;HTML&lt;/dt&gt;&lt;dd&gt;زبان صفحه‌های وب&lt;/dd&gt;&lt;/dl&gt;</code>'},
+{at:104,sub:'جزئیات بازشدنی با <details> و <summary> ساخته می‌شود.',cmd:'<details>',en:'details - تلفظ: دیتیلز',exp:'details یک جعبهٔ بازشدنی می‌سازد که کاربر با کلیک باز و بسته می‌کند، بدون هیچ جاوااسکریپتی! summary عنوان همیشه‌دیده‌شده است.',ex:'مثال: <code>&lt;details&gt;&lt;summary&gt;بیشتر بدانید&lt;/summary&gt;&lt;p&gt;متن&lt;/p&gt;&lt;/details&gt;</code>'},
+{at:112,sub:'فصل چهارم تمام شد! حالا داده‌ها را مرتب نمایش می‌دهی.',code:'<details>\n  <summary>مهارت‌های من</summary>\n  <ul>\n    <li>HTML</li>\n    <li>در حال یادگیری CSS</li>\n  </ul>\n</details>',out:'جعبهٔ بازشدنی با لیست',note:'تمرین: جدول نمرات ۳ نفر + یک لیست تودرتو بساز.'}]},
+{id:5,title:'فرم‌ها و ورودی کاربر',tag:'فرم‌ها',dur:130,scenes:[
+{at:0,sub:'فرم‌ها راه گفتگو با کاربرند: ثبت‌نام، جست‌وجو، نظر.',code:'<h1>فصل پنجم</h1>\n<p>فرم‌ها</p>',out:'فصل پنجم',note:'هر سایتی که واردش می‌شوی، یک فرم دارد.'},
+{at:8,sub:'همهٔ فیلدها داخل <form> می‌روند.',cmd:'<form>',en:'form - تلفظ: فورم',exp:'form ظرف اصلی فرم است. ویژگی action می‌گوید داده‌ها به کجا بروند و method می‌گوید چطور (get یا post).',ex:'مثال: <code>&lt;form action="/save" method="post"&gt;...&lt;/form&gt;</code>'},
+{at:16,sub:'مهم‌ترین تگ فرم: <input> با انواع مختلف.',cmd:'<input>',en:'input - تلفظ: اینپوت',exp:'input تگ خالی و همه‌کاره است. ویژگی type شکل آن را عوض می‌کند: text، password، number، email و ده‌ها نوع دیگر.',ex:'مثال: <code>&lt;input type="text" placeholder="نام"&gt;</code> جعبهٔ متن می‌سازد.'},
+{at:24,sub:'انواع مهم input: متن، رمز و شماره.',cmd:'type="text"',en:'type - تلفظ: تایپ',exp:'type="text" متن معمولی، type="password" حروف را پنهان می‌کند، type="number" فقط عدد می‌پذیرد و فلش بالا/پایین می‌دهد.',ex:'مثال: <code>&lt;input type="password"&gt;</code> و <code>&lt;input type="number"&gt;</code>'},
+{at:32,sub:'input های تخصصی: ایمیل، تاریخ و رنگ.',cmd:'type="email"',en:'email, date, color - تلفظ: ایمیل، دیت، کالر',exp:'type="email" فرمت ایمیل را چک می‌کند، type="date" تقویم باز می‌کند و type="color" پالت رنگ. مرورگر همه را خودش می‌سازد!',ex:'مثال: <code>&lt;input type="date"&gt;</code> تقویم انتخاب تاریخ می‌دهد.'},
+{at:40,sub:'برچسب هر فیلد با <label> نوشته می‌شود.',cmd:'<label>',en:'label - تلفظ: لِیبل',exp:'label عنوان فیلد است. اگر for آن با id فیلد یکی باشد، کلیک روی لیبل هم فیلد را فعال می‌کند. برای دسترس‌پذیری حیاتی است.',ex:'مثال: <code>&lt;label for="n"&gt;نام&lt;/label&gt;&lt;input id="n"&gt;</code>'},
+{at:48,sub:'دکمه‌ها با <button> ساخته می‌شوند.',cmd:'<button>',en:'button - تلفظ: باتن',exp:'button قابل کلیک است. type="submit" فرم را می‌فرستد، type="reset" همه را پاک می‌کند و type="button" هیچ کاری خودکار نمی‌کند (برای جاوااسکریپت).',ex:'مثال: <code>&lt;button type="submit"&gt;ارسال&lt;/button&gt;</code>'},
+{at:56,sub:'جعبهٔ انتخاب با <input type="checkbox"> ساخته می‌شود.',cmd:'checkbox',en:'checkbox - تلفظ: چک‌باکس',exp:'checkbox تیک زدنی است: می‌توانی چندتا را هم‌زمان تیک بزنی. ویژگی checked آن را از اول تیک‌خورده می‌کند.',ex:'مثال: <code>&lt;input type="checkbox" checked&gt; قوانین را قبول دارم</code>'},
+{at:64,sub:'انتخاب تک‌گزینه‌ای با <input type="radio"> است.',cmd:'radio',en:'radio - تلفظ: ریدیو',exp:'radio دکمه‌های گردی است که فقط یکی از آن‌ها انتخاب می‌شود. همهٔ radio های یک گروه باید name یکسان داشته باشند.',ex:'مثال: <code>&lt;input type="radio" name="g"&gt; مرد &lt;input type="radio" name="g"&gt; زن</code>'},
+{at:72,sub:'منوی کشویی با <select> و <option> ساخته می‌شود.',cmd:'<select>',en:'select - تلفظ: سلِکت',exp:'select لیست کشویی می‌سازد و هر گزینه یک <option> است. ویژگی selected گزینهٔ پیش‌فرض را تعیین می‌کند.',ex:'مثال: <code>&lt;select&gt;&lt;option&gt;تهران&lt;/option&gt;&lt;option selected&gt;شیراز&lt;/option&gt;&lt;/select&gt;</code>'},
+{at:80,sub:'متن چندخطی با <textarea> نوشته می‌شود.',cmd:'<textarea>',en:'textarea - تلفظ: تکست‌اِریا',exp:'textarea برای متن بلند چندخطی است (نظر، پیام). ویژگی rows ارتفاع و cols عرض را تعیین می‌کند. این تگ بسته می‌شود!',ex:'مثال: <code>&lt;textarea rows="4" cols="30"&gt;&lt;/textarea&gt;</code>'},
+{at:88,sub:'متن راهنما با placeholder و فیلد اجباری با required.',cmd:'placeholder',en:'placeholder, required - تلفظ: پلیس‌هولدر، ریکوایرد',exp:'placeholder متن کم‌رنگ داخل فیلد خالی است. required یعنی تا پر نشود فرم ارسال نمی‌شود؛ مرورگر خودش پیام خطا می‌دهد.',ex:'مثال: <code>&lt;input required placeholder="مثلاً علی"&gt;</code>'},
+{at:96,sub:'فرم کامل ثبت‌نام: همهٔ آموخته‌ها در یک صفحه.',code:'<form action="/register" method="post">\n  <label for="n">نام:</label>\n  <input id="n" type="text" required>\n  <label for="p">رمز:</label>\n  <input id="p" type="password">\n  <label for="e">ایمیل:</label>\n  <input id="e" type="email">\n  <input type="checkbox"> شرایط را قبول دارم\n  <button type="submit">ثبت‌نام</button>\n</form>',out:'فرم ثبت‌نام کامل',note:'این فرم را ذخیره کن و امتحان کن؛ بدون CSS هم کار می‌کند.'},
+{at:104,sub:'فیلدها را با <fieldset> گروه‌بندی کن.',cmd:'<fieldset>',en:'fieldset - تلفظ: فیلدسِت',exp:'fieldset فیلدهای مرتبط را در یک کادر می‌پیچد و <legend> عنوان آن کادر را می‌سازد. فرم‌های طولانی را منظم می‌کند.',ex:'مثال: <code>&lt;fieldset&gt;&lt;legend&gt;اطلاعات شخصی&lt;/legend&gt;...&lt;/fieldset&gt;</code>'},
+{at:112,sub:'مخفی و غیرفعال: hidden و disabled.',cmd:'hidden disabled',en:'hidden, disabled - تلفظ: هیدن، دیسِیبلد',exp:'hidden فیلد را می‌فرستد ولی نشان نمی‌دهد؛ disabled فیلد را خاموش می‌کند (ارسال هم نمی‌شود) و readonly فقط نمایش می‌دهد.',ex:'مثال: <code>&lt;input value="102" readonly&gt;</code> قابل تغییر نیست.'},
+{at:120,sub:'فصل پنجم تمام شد! حالا می‌توانی با کاربر گفتگو کنی.',code:'<form>\n  <fieldset>\n    <legend>نظر شما</legend>\n    <textarea rows="3"></textarea>\n    <button type="submit">ارسال نظر</button>\n  </fieldset>\n</form>',out:'فرم نظرسنجی',note:'تمرین: فرم ورود با نام، رمز و دکمهٔ یادآوری بساز.'}]},
+{id:6,title:'ساختار معنایی و پروژهٔ نهایی',tag:'پروژه',dur:130,scenes:[
+{at:0,sub:'فصل آخر: تگ‌های معنایی و ساخت صفحهٔ کامل شخصی.',code:'<h1>فصل ششم</h1>\n<p>پروژهٔ نهایی</p>',out:'فصل ششم',note:'بعد از این فصل می‌توانی سایت واقعی بسازی.'},
+{at:8,sub:'تگ‌های معنایی به مرورگر معنا می‌دهند، نه فقط شکل.',cmd:'semantic',en:'semantic - تلفظ: سمانتیک',exp:'تگ‌های معنایی ساختار صفحه را توصیف می‌کنند: header، nav، main، footer و ... به‌جای همه‌چیز را div نوشتن. برای سئو و دسترس‌پذیری ضروری است.',ex:'مثال: <code>&lt;header&gt;</code> به‌جای <code>&lt;div class="header"&gt;</code>'},
+{at:16,sub:'<header> بخش بالای صفحه یا بخش است.',cmd:'<header>',en:'header - تلفظ: هدر',exp:'header لوگو، عنوان و منوی صفحه را نگه می‌دارد. فرقش با head: head در headِ سند است و header در بدنهٔ صفحه.',ex:'مثال: <code>&lt;header&gt;&lt;h1&gt;سایت من&lt;/h1&gt;&lt;/header&gt;</code>'},
+{at:24,sub:'<main> محتوای اصلی صفحه است.',cmd:'<main>',en:'main - تلفظ: مِین',exp:'main محتوای یکتای صفحه را می‌پیچد؛ چیزهایی که در سایر صفحات تکرار نمی‌شوند. هر صفحه فقط یک main باید داشته باشد.',ex:'مثال: <code>&lt;main&gt;&lt;article&gt;...&lt;/article&gt;&lt;/main&gt;</code>'},
+{at:32,sub:'<section> و <article> بخش‌های محتوا را می‌سازند.',cmd:'<section>',en:'section, article - تلفظ: سکشن، آرتیکل',exp:'section یک بخش موضوعی است و article یک محتوای مستقل (پست، خبر، محصول). article می‌تواند تنها بایستد، section معمولاً داخل صفحه معنا دارد.',ex:'مثال: <code>&lt;article&gt;&lt;h2&gt;عنوان پست&lt;/h2&gt;&lt;p&gt;...&lt;/p&gt;&lt;/article&gt;</code>'},
+{at:40,sub:'<aside> محتوای کناری و <footer> پایین صفحه است.',cmd:'<aside>',en:'aside, footer - تلفظ: اِساید، فوتر',exp:'aside برای ستون کناری (دربارهٔ نویسنده، تبلیغ) و footer برای پایین صفحه (کپی‌رایت، لینک‌ها).',ex:'مثال: <code>&lt;footer&gt;&lt;p&gt;© ۲۰۲۶ سایت من&lt;/p&gt;&lt;/footer&gt;</code>'},
+{at:48,sub:'ساختار استاندارد یک صفحهٔ مدرن: پنج تگ معنایی.',code:'<body>\n  <header>منو و لوگو</header>\n  <nav>لینک‌ها</nav>\n  <main>محتوا</main>\n  <aside>ستون کناری</aside>\n  <footer>پایین صفحه</footer>\n</body>',out:'اسکلت استاندارد صفحه',note:'این قالب را حفظ کن؛ در همهٔ پروژه‌هاست.'},
+{at:58,sub:'پروژهٔ نهایی - مرحله ۱: اسکلت و هدر صفحهٔ شخصی.',code:'<!DOCTYPE html>\n<html lang="fa" dir="rtl">\n<head>\n  <meta charset="UTF-8">\n  <title>علی - توسعه‌دهنده</title>\n</head>\n<body>\n  <header>\n    <h1>علی محمدی</h1>\n    <p>توسعه‌دهندهٔ وب</p>\n  </header>',out:'هدر صفحهٔ شخصی',note:'شروع پروژه! فایل پروژه.html بساز.'},
+{at:70,sub:'مرحله ۲: منوی ناوبری با لینک‌های داخلی.',code:'<nav>\n  <a href="#about">درباره</a>\n  <a href="#skills">مهارت‌ها</a>\n  <a href="#contact">تماس</a>\n</nav>\n<main>\n  <section id="about">\n    <h2>دربارهٔ من</h2>\n    <p>عاشق ساخت وب‌سایت!</p>\n  </section>',out:'منو + بخش درباره',note:'لینک‌های #id به بخش‌های صفحه می‌پرند.'},
+{at:82,sub:'مرحله ۳: بخش مهارت‌ها با لیست و جدول.',code:'<section id="skills">\n  <h2>مهارت‌ها</h2>\n  <ul>\n    <li>HTML - کامل</li>\n    <li>CSS - در حال یادگیری</li>\n  </ul>\n  <table border="1">\n    <tr><th>زبان</th><th>سطح</th></tr>\n    <tr><td>HTML</td><td>۹۰٪</td></tr>\n  </table>\n</section>',out:'لیست و جدول مهارت‌ها',note:'همهٔ آموخته‌های فصل ۴ اینجا استفاده شد.'},
+{at:94,sub:'مرحله ۴: عکس، فرم تماس و فوتر.',code:'<img src="me.jpg" alt="عکس علی" width="150">\n<section id="contact">\n  <h2>تماس با من</h2>\n  <form>\n    <input type="email" placeholder="ایمیل شما" required>\n    <textarea rows="3"></textarea>\n    <button type="submit">ارسال</button>\n  </form>\n</section>\n<footer>\n  <p>© ۲۰۲۶ - ساخته‌شده با HTML</p>\n</footer>\n</body>\n</html>',out:'پروژهٔ کامل شخصی',note:'تبریک! اولین سایت کاملت آماده است.'},
+{at:108,sub:'مرحله ۵: بررسی و بهبود - فایل را با اعتبارسنجی چک کن.',cmd:'validator',en:'validator - تلفظ: ولیدیتور',exp:'سرویس W3C Validator (validator.w3.org) کدت را می‌خواند و خطاهای HTML را نشان می‌دهد. تگ‌های بسته‌نشده و id تکراری رایج‌ترین خطاها هستند.',ex:'مثال: فایل را در validator آپلود کن و خطاها را رفع کن.'},
+{at:118,sub:'مسیر ادامه: CSS برای زیبایی، جاوااسکریپت برای تعامل.',code:'<p>قدم بعدی:\n  1. CSS  -> زیبایی\n  2. JS   -> تعامل\n  3. پروژه واقعی!</p>',out:'نقشهٔ راه ادامه',note:'حالا دورهٔ CSS از صفر را ادامه بده!'},
+{at:126,sub:'دورهٔ HTML تمام شد! حالا اسکلت هر سایتی را می‌سازی.',code:'<h1>دورهٔ HTML تمام شد!</h1>\n<p>شش فصل، ۹۶ صحنه، یک پروژهٔ واقعی.</p>\n<p>قدم بعدی: CSS</p>',out:'دورهٔ HTML کامل شد!',note:'میدان مال توست - شروع کن!'}]}
+];
+
+const t=chapters.reduce((a,c)=>a+c.dur,0);
+let cur=0,playing=false,elapsed=0,speed=1,timer=null,typed=0,typeTimer=null;
+const scTotal=chapters.reduce((a,c)=>a+c.scenes.length,0);
+
+function sceneAt(ch,t){let s=ch.scenes[0];for(const sc of ch.scenes){if(sc.at<=t)s=sc;else break;}return s;}
+function render(){
+  const c=chapters[cur],s=sceneAt(c,elapsed);
+  $('sceneTag').textContent='فصل '+FA(c.id)+' - '+s.sub.slice(0,40)+(s.sub.length>40?'…':'');
+  $('sub').textContent=s.sub;
+  $('note').textContent=s.note||'';
+  if(s.code){
+    const shown=s.code.slice(0,typed);
+    $('code').innerHTML=esc(shown)+'<span class="cur"></span>';
+    $('term').innerHTML=s.out&&typed>=s.code.length?'<span class="ok">> '+esc(s.out)+'</span>':'';
+  }else{$('code').innerHTML='<span style="color:var(--faint)">'+(s.cmd?'دستور: '+esc(s.cmd):'')+'</span>';$('term').innerHTML='';}
+  $('fill').style.width=(elapsed/c.dur*100)+'%';
+  $('time').textContent=fmt(elapsed)+' / '+fmt(c.dur);
+  document.querySelectorAll('.ch').forEach((el,i)=>el.classList.toggle('active',i===cur));
+}
+function renderLesson(){
+  const c=chapters[cur];
+  $('lesson').querySelector('h2').textContent='📚 درس متنی فصل '+FA(c.id)+': '+c.title;
+  const cards=[...c.scenes].filter(s=>s.cmd).map(s=>
+   '<div class="cmd-card"><div class="cmd-head"><span class="cmd-name">'+esc(s.cmd)+'</span><span class="cmd-en">'+esc(s.en)+'</span></div><div class="cmd-exp">'+s.exp+'</div><div class="cmd-ex">'+s.ex+'</div></div>').join('');
+  $('lessonList').innerHTML=cards||'<p style="color:var(--faint)">این فصل آموزش گام‌به‌گام است؛ کارت‌های دستور در فصل‌های دیگر.</p>';
+}
+function buildList(){
+  $('chList').innerHTML=chapters.map((c,i)=>
+   '<div class="ch" data-i="'+i+'"><span class="num">'+FA(c.id)+'</span><div><div class="t">'+esc(c.title)+'</div><div class="d">'+FA(c.scenes.length)+' صحنه - '+fmt(c.dur)+'</div></div></div>').join('');
+  document.querySelectorAll('.ch').forEach(el=>el.onclick=()=>go(+el.dataset.i));
+}
+function go(i){
+  if(timer){clearInterval(timer);timer=null;}
+  if(typeTimer){clearInterval(typeTimer);typeTimer=null;}
+  cur=i;elapsed=0;playing=false;typed=0;
+  $('playBtn').textContent='پخش';
+  render();renderLesson();
+}
+function tick(){
+  elapsed++;
+  const c=chapters[cur],s=sceneAt(c,elapsed);
+  if(s.code&&typed<s.code.length){typed++;render();}
+  else render();
+  if(elapsed>=c.dur){
+    if(cur<chapters.length-1){go(cur+1);play();}
+    else{stop();elapsed=c.dur;render();}
+  }
+}
+function startType(){
+  if(typeTimer)clearInterval(typeTimer);
+  typeTimer=setInterval(()=>{
+    const s=sceneAt(chapters[cur],elapsed);
+    if(s.code&&typed<s.code.length){typed++;render();}
+    else clearInterval(typeTimer);
+  },45);
+}
+function play(){
+  playing=true;$('playBtn').textContent='توقف';
+  if(timer)clearInterval(timer);
+  timer=setInterval(tick,1000/Math.max(1,speed));
+  startType();
+}
+function stop(){playing=false;$('playBtn').textContent='پخش';if(timer)clearInterval(timer);timer=null;if(typeTimer)clearInterval(typeTimer);typeTimer=null;}
+$('startBtn').onclick=()=>{$('studio').classList.add('on');$('startBtn').textContent='دوره در جریان است';go(0);play();$('studio').scrollIntoView({behavior:'smooth'});};
+$('playBtn').onclick=()=>playing?stop():play();
+$('backBtn').onclick=()=>{elapsed=Math.max(0,elapsed-5);render();};
+$('fwdBtn').onclick=()=>{elapsed=Math.min(chapters[cur].dur,elapsed+5);render();};
+$('restartBtn').onclick=()=>{go(cur);};
+$('speedBtn').onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;$('speedBtn').textContent='سرعت '+(speed===1?'۱':speed===1.5?'۱.۵':'۲')+'×';if(playing)play();};
+$('bar').onclick=e=>{
+  const r=$('bar').getBoundingClientRect();
+  const p=(e.clientX-r.left)/r.width;
+  elapsed=Math.floor(chapters[cur].dur*p);
+  const s=sceneAt(chapters[cur],elapsed);
+  if(s.code)typed=s.code.length;
+  render();
+};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.code==='Space'){e.preventDefault();playing?stop():play();}
+  if(e.key==='ArrowLeft')$('backBtn').click();
+  if(e.key==='ArrowRight')$('fwdBtn').click();
+});
+buildList();
+</script>
+</body>
+</html>

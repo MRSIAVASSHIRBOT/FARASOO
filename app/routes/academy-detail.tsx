@@ -13,9 +13,9 @@ const InteractivePythonClass = lazy(async () => {
 });
 
 const embeddedCourses = {
-  ai: { src: "/courses/ai-course-pto.html.b64", title: "دورهٔ جامع هوش مصنوعی", description: "۹۶ صحنه در ۶ فصل، همراه با اجرای تعاملی و درس متنی." },
-  css: { src: "/courses/css-course.html.b64", title: "دورهٔ جامع CSS", description: "۴۸ صحنه در ۶ فصل، از قواعد پایه تا پروژهٔ چیدمان." },
-  html: { src: "/courses/html-course.html.b64", title: "دورهٔ جامع HTML", description: "۹۳ صحنه در ۶ فصل، از ساختار سند تا صفحهٔ کامل." },
+  ai: { src: "/courses/ai-course-pto.html.txt", title: "دورهٔ جامع هوش مصنوعی", description: "۹۶ صحنه در ۶ فصل، همراه با اجرای تعاملی و درس متنی." },
+  css: { src: "/courses/css-course.html.txt", title: "دورهٔ جامع CSS", description: "۴۸ صحنه در ۶ فصل، از قواعد پایه تا پروژهٔ چیدمان." },
+  html: { src: "/courses/html-course.html.txt", title: "دورهٔ جامع HTML", description: "۹۳ صحنه در ۶ فصل، از ساختار سند تا صفحهٔ کامل." },
 } as const;
 
 const standaloneCourses = {

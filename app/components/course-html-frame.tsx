@@ -28,20 +28,10 @@ export function CourseHtmlFrame({ contentUrl, title, className }: CourseHtmlFram
           cache: "force-cache",
         });
         if (!response.ok) throw new Error("دریافت فایل دوره با خطا روبه‌رو شد.");
-        const encoded = (await response.text()).trim();
-        if (!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
-          throw new Error("فایل دوره معتبر نیست.");
+        const html = await response.text();
+        if (!html.toLowerCase().includes("<html") || !html.toLowerCase().includes("<script")) {
+          throw new Error("محتوای HTML دوره معتبر یا کامل نیست.");
         }
-        if (typeof DecompressionStream === "undefined") {
-          throw new Error("این مرورگر از بازکردن بستهٔ فشردهٔ دوره پشتیبانی نمی‌کند.");
-        }
-
-        const binary = atob(encoded);
-        const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-        const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-        const decompressed = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
-        const html = await new Response(decompressed).text();
-        if (!html.toLowerCase().includes("<html")) throw new Error("محتوای HTML دوره قابل تشخیص نیست.");
         if (active) setDocumentHtml(html);
       } catch (cause) {
         if (controller.signal.aborted) return;

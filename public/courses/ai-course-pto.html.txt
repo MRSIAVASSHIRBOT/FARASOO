@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🧠</text></svg>"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>هوش مصنوعی از صفر - ۹۶ صحنه با اجرای زنده</title>
+<style>
+:root{--night:#0a0616;--surface:#171022;--raised:#221634;--main:#a78bfa;--light:#cbb8ff;--dim:#a094bd;--faint:#7d6f9a;--text:#f2eefc;--ok:#4ade80;--mono:ui-monospace,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--night);color:var(--text);font-family:'Vazirmatn',system-ui,sans-serif;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.o1{width:420px;height:420px;background:rgba(167,139,250,.14);top:-120px;right:-100px;animation:fl 14s ease-in-out infinite}
+.o2{width:360px;height:360px;background:rgba(99,102,241,.12);bottom:-120px;left:-80px;animation:fl 18s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translateY(40px) translateX(-20px)}}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px;position:relative;z-index:1}
+header{text-align:center;padding:48px 0 28px}
+.tag{display:inline-block;font-size:13px;color:var(--light);border:1px solid rgba(167,139,250,.35);border-radius:99px;padding:6px 18px;background:rgba(167,139,250,.08)}
+h1{font-size:clamp(30px,5.5vw,50px);margin:18px 0 10px;font-weight:800}
+h1 span{background:linear-gradient(90deg,#a78bfa,#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);max-width:680px;margin:0 auto;line-height:2}
+.start{margin-top:28px;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;font-weight:700;border:none;border-radius:14px;padding:15px 44px;font-size:17px;cursor:pointer;font-family:inherit;box-shadow:0 8px 30px rgba(167,139,250,.3);transition:transform .2s}
+.start:hover{transform:translateY(-3px)}
+.studio{display:none;grid-template-columns:280px 1fr;gap:18px;margin-top:24px}.studio.on{display:grid}
+@media(max-width:900px){.studio{grid-template-columns:1fr}}
+.chapters{background:rgba(23,16,34,.8);backdrop-filter:blur(10px);border:1px solid rgba(167,139,250,.15);border-radius:18px;padding:14px;align-self:start}
+.chapters h3{font-size:14px;color:var(--faint);margin-bottom:10px}
+.ch{display:flex;gap:10px;padding:11px;border-radius:12px;cursor:pointer;align-items:center;transition:background .2s}
+.ch:hover{background:var(--raised)}.ch.active{background:rgba(167,139,250,.14)}
+.ch .num{width:32px;height:32px;border-radius:10px;background:rgba(167,139,250,.15);color:var(--light);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ch.active .num{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;font-weight:700}
+.ch .t{font-size:13.5px}.ch .d{font-size:11px;color:var(--faint)}
+.player{background:rgba(23,16,34,.85);backdrop-filter:blur(10px);border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden}
+.stage{background:linear-gradient(160deg,#1c1428,#0d0816);padding:26px 24px;min-height:100px}
+.scene-tag{font-size:12px;color:var(--main);margin-bottom:8px}
+.sub-title{font-size:18px;line-height:1.9;animation:fd .5s ease}
+.note{font-size:13px;color:var(--dim);margin-top:8px}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.codebox,.terminal{font-family:var(--mono);direction:ltr;text-align:left;padding:14px 18px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.codebox{background:#130c1f;border-top:1px solid rgba(167,139,250,.15);min-height:160px;color:#e9e0f7}
+.terminal{background:#0a0613;border-top:1px solid rgba(167,139,250,.15);min-height:100px;color:#cfc2e8}
+.terminal .ok{color:var(--ok)}
+.cur{display:inline-block;width:8px;height:15px;background:var(--main);vertical-align:middle;animation:bk 1s steps(1) infinite}
+@keyframes bk{50%{opacity:0}}
+.bar{height:6px;background:var(--raised);cursor:pointer}.bar .fill{height:100%;background:linear-gradient(90deg,#a78bfa,#7c3aed);width:0%}
+.controls{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+button.c{background:var(--raised);border:1px solid rgba(167,139,250,.2);color:var(--text);border-radius:10px;padding:8px 15px;cursor:pointer;font-family:inherit;font-size:13px;transition:all .2s}
+button.c:hover{background:rgba(167,139,250,.2)}
+button.c.play{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;font-weight:700;min-width:86px}
+.time{font-size:12px;color:var(--dim);margin-inline-start:auto}
+.lesson{margin-top:18px;background:rgba(23,16,34,.85);backdrop-filter:blur(10px);border:1px solid rgba(167,139,250,.15);border-radius:18px;padding:18px}
+.lesson h2{font-size:17px;margin-bottom:4px}.lesson .lh{color:var(--faint);font-size:12.5px;margin-bottom:14px}
+.cmd-card{background:var(--raised);border:1px solid rgba(167,139,250,.12);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.cmd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cmd-name{font-family:var(--mono);direction:ltr;color:var(--main);font-size:15px;background:#130c1f;padding:3px 10px;border-radius:7px}
+.cmd-en{font-size:12px;color:var(--light);direction:ltr}
+.cmd-exp{font-size:14px;line-height:2}
+.cmd-ex{font-size:13px;color:var(--dim);margin-top:8px;line-height:1.9}
+.hint{font-size:12px;color:var(--faint);text-align:center;margin-top:14px}
+.live{display:inline-block;font-size:11px;color:var(--ok);border:1px solid rgba(74,222,128,.4);border-radius:99px;padding:2px 10px;margin-inline-start:8px}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="wrap">
+<header>
+<span class="tag">🧠 دورهٔ صفر تا صد هوش مصنوعی - ۹۶ صحنه<span class="live">ترمینال زنده است</span></span>
+<h1>هوش مصنوعی را از <span>صفر</span> یاد بگیر</h1>
+<p class="sub">۶ فصل، ۱۶ صحنه در هر فصل: از «AI چیست؟» تا شبکه‌های عصبی، LLM، پرامپت‌نویسی و پروژهٔ کامل. مدل‌ها واقعاً در مرورگر آموزش می‌بینند و زیر ویدیو درس متنی با تلفظ و مثال داری.</p>
+<button class="start" id="startBtn">شروع دوره</button>
+</header>
+<div class="studio" id="studio">
+<aside class="chapters"><h3>فصل‌ها</h3><div id="chList"></div></aside>
+<main>
+<div class="player">
+<div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+<div class="stage"><div class="scene-tag" id="sceneTag"></div><div class="sub-title" id="sub"></div><div class="note" id="note"></div></div>
+<div class="codebox" id="code"></div>
+<div class="terminal" id="term"></div>
+<div class="controls">
+<button class="c play" id="playBtn">پخش</button><button class="c" id="backBtn">-۵s</button><button class="c" id="fwdBtn">+۵s</button><button class="c" id="speedBtn">سرعت ۱×</button><button class="c" id="restartBtn">از اول</button><span class="time" id="time"></span>
+</div>
+</div>
+<div class="lesson" id="lesson"><h2>📚 درس متنی این فصل</h2><p class="lh">هر مفهومی که در ویدیو دیدی، اینجا با املای صحیح، تلفظ انگلیسی، توضیح کامل و مثال آمده</p><div id="lessonList"></div></div>
+</main>
+</div>
+<p class="hint">پخش/توقف با Space، پرش ۵ ثانیه با کلیدهای چپ و راست</p>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const FA=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fmt=s=>FA(Math.floor(s/60))+':'+FA(String(Math.floor(s%60)).padStart(2,'0'));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const chapters=[
+{id:1,title:'هوش مصنوعی چیست؟',tag:'مطلق صفر',dur:145,scenes:[
+{at:0,sub:'هوش مصنوعی یعنی ساختن ماشین‌هایی که کارهای هوشمندانه انجام می‌دهند: فهمیدن متن، دیدن تصویر، تصمیم‌گیری.',code:'# ساده‌ترین تعریف\nAI = ماشینی که یاد می‌گیرد و تصمیم می‌گیرد',note:'قرار نیست ترسناک باشد؛ فقط نرم‌افزار است.'},
+{at:9,sub:'فرق برنامه معمولی با AI: در برنامه معمولی انسان قوانین را می‌نویسد، در AI ماشین قوانین را از داده یاد می‌گیرد.',code:'برنامه معمولی:  if(ایمیل حاوی "قرعه") -> اسپم\nAI:            از ۱۰هزار ایمیل، خودش الگو یاد می‌گیرد',note:'این تفاوت، کل فلسفهٔ AI است.'},
+{at:18,sub:'تاریخچه کوتاه: واژهٔ Artificial Intelligence در سال ۱۹۵۶ در کنفرانس دارتموث ساخته شد.',code:'1956: کنفرانس دارتموث - تولد واژه AI\n1997: DeepBlue شکست قهرمان شطرنج\n2012: انقلاب یادگیری عمیق\n2022: ChatGPT و انقلاب مدل‌های زبانی',note:'AI نو نیست؛ فقط ده سال اخیر انفجاری شده.'},
+{at:27,sub:'AI ضعیف (Narrow) یک کار را خوب انجام می‌دهد؛ AI قوی (AGI) هنوز ساخته نشده و همه‌کاره است.',code:'Narrow AI:  تشخیص چهره، ترجمه، پیشنهاد فیلم\nAGI:        هوش عمومی مثل انسان (هنوز وجود ندارد)',note:'همهٔ AIهای امروز Narrow هستند.'},
+{at:36,sub:'یادگیری ماشین زیرمجموعهٔ AI است: ماشین از داده الگو یاد می‌گیرد.',cmd:'Machine Learning',en:'ماشین لِرنینگ - تلفظ: مَشیان لِرنینگ',exp:'یعنی به‌جای نوشتن قوانین، داده و جواب‌های درست را به ماشین می‌دهیم تا خودش قوانین را کشف کند.',ex:'مثال: با هزاران فاکتور خرید، پیش‌بینی کنی مشتری بعدی چه بخرد.'},
+{at:45,sub:'داده سوخت AI است؛ بدون داده هیچ مدلی ساخته نمی‌شود.',cmd:'Data',en:'دیتا - تلفظ: دِیتا',exp:'داده یعنی اطلاعات خام: عدد، متن، عکس، صدا. کیفیت و کمیت داده مستقیماً کیفیت مدل را می‌سازد.',ex:'مثال: ۱۰هزار عکس برچسب‌خورده برای تشخیص گربه.'},
+{at:54,sub:'الگوریتم دستور پخت است: روشی که داده را به مدل تبدیل می‌کند.',cmd:'Algorithm',en:'الگوریتم - تلفظ: اَلگوریذَم',exp:'الگوریتم مجموعه مراحل ریاضی برای یادگیری از داده است. الگوریتم‌های مختلف برای کارهای مختلف.',ex:'مثال: الگوریتم رگرسیون برای پیش‌بینی عدد، الگوریتم خوشه‌بندی برای دسته‌بندی.'},
+{at:63,sub:'مدل خروجی نهایی آموزش است: فایلی که الگوها را در خود ذخیره کرده.',cmd:'Model',en:'مدل - تلفظ: مُدِل',exp:'مدل مثل مغز آماده‌شده است؛ ورودی می‌گیرد و پیش‌بینی می‌دهد. میلیون‌ها عدد تنظیم‌شده در آن است.',ex:'مثال: مدل پیش‌بینی آب‌وهوا که داده ۲۰ سال را دیده.'},
+{at:72,sub:'آموزش یعنی نشان‌دادن داده به الگوریتم تا مدل ساخته شود.',cmd:'Training',en:'ترینینگ - تلفظ: تِرِینینگ',exp:'در آموزش، مدل بارها از داده می‌بیند، اشتباه می‌کند و اصلاح می‌شود تا خطایش کم شود.',ex:'مثال: آموزش روی ۸۰٪ داده‌ها، نگه‌داشتن ۲۰٪ برای آزمون.'},
+{at:81,sub:'استنتاج یعنی استفاده از مدل آماده برای دادهٔ جدید.',cmd:'Inference',en:'اِنفِرِنس - تلفظ: اِن فِرِنس',exp:'بعد از آموزش، مدل دیگر یاد نمی‌گیرد؛ فقط پیش‌بینی می‌کند. به این لحظه Inference می‌گویند.',ex:'مثال: دادن عکس جدید به مدل گربه و گرفتن جواب «گربه است».'},
+{at:90,sub:'AI همه‌جای زندگی توست: پیشنهاد فیلم، فیلتر اسپم، مترجم، دوربین تشخیص پلاک.',code:'پیشنهاد یوتیوب  -> سیستم توصیه‌گر\nفیلتر ایمیل      -> طبقه‌بندی متن\nتشخیص قاب عکس    -> بینایی ماشین',note:'از همین امروز چشم تو به آن‌ها باز می‌شود.'},
+{at:99,sub:'AI در مشاغل: تشخیص بیماری از عکس، پیش‌بینی تقاضای فروش، تشخیص تقلب بانکی.',code:'پزشکی:   تحلیل رادیولوژی\nکشاورزی: تشخیص آفت از تصویر برگ\nبانک:    شناسایی تراکنش مشکوک',note:'AI جای شغل را نمی‌گیرد؛ جای کارهای تکراری را.'},
+{at:108,sub:'محدودیت‌ها: AI داده زیاد می‌خواهد، خطا می‌کند و معمولاً نمی‌تواند دلیل جوابش را توضیح دهد.',code:'مشکل ۱: داده کافی نیست\nمشکل ۲: خطای پنهان\nمشکل ۳: جعبه سیاه - نمی‌دانیم چرا این‌طور جواب داد',note:'دانستن محدودیت‌ها = استفادهٔ حرفه‌ای.'},
+{at:117,sub:'هالوسینیشن: مدل گاهی با اعتماد کامل دروغ می‌گوید چون «حدس منطقی» می‌زند نه حقیقت.',code:'سؤال: کتاب "X" اثر نویسنده "Y" چیست؟\nمدل:  با اطمینان کتابی غیرواقعی نام می‌برد!',note:'در فصل ۴ عمیق‌تر بررسی می‌کنیم.'},
+{at:126,sub:'نقشه راه دوره: فصل ۲ یادگیری ماشین، ۳ شبکه عصبی، ۴ مدل زبانی، ۵ پرامپت و ابزار، ۶ پروژه کامل.',code:'فصل ۲: یادگیری ماشین + مدل زنده\nفصل ۳: شبکه عصبی + مدل زنده\nفصل ۴: LLM و ترنسفورمر\nفصل ۵: پرامپت و ابزارها\nفصل ۶: پروژه نهایی',note:'هر فصل پایهٔ فصل بعد است.'},
+{at:135,sub:'تمرین فصل: سه نمونه AI در اطراف خودت پیدا کن و حدس بزن از چه داده‌ای یاد گرفته.',code:'# تمرین\n۱. یک پیشنهاد خودکار در اپ\n۲. یک فیلتر خودکار\n۳. یک ابزار تشخیص',note:'پایان فصل ۱ - برویم سراغ یادگیری ماشین.'}]},
+{id:2,title:'یادگیری ماشین',tag:'ML',dur:145,scenes:[
+{at:0,sub:'یادگیری با نظارت: به ماشین داده با جواب درست می‌دهیم تا خودش رابطه را کشف کند.',code:'ورودی        برچسب\nمساحت=۱۰۰    قیمت=۲میلیارد\nمساحت=۱۲۰    قیمت=۲.۳میلیارد',note:'مثل معلمی که جواب درست را کنار تمرین می‌نویسد.'},
+{at:9,sub:'یادگیری بدون نظارت: بدون جواب درست، ماشین خودش گروه‌بندی می‌کند.',code:'داده مشتری‌ها -> الگوریتم خوشه‌بندی\nنتیجه: گروه A اهل تخفیف، گروه B اهل کیفیت',note:'به این کار Clustering می‌گویند.'},
+{at:18,sub:'یادگیری تقویتی: ماشین با آزمون‌وخطا و پاداش یاد می‌گیرد؛ مثل آموزش بازی به ربات.',code:'اقدام درست  -> +۱ پاداش\nاقدام غلط   -> -۱ جریمه\nهدف: بیشترین پاداش',note:'همین روش ربات‌های قهرمان Go را ساخت.'},
+{at:27,sub:'اولین مدل واقعی: رگرسیون خطی که همین‌جا در مرورگر آموزش می‌بیند و loss واقعی چاپ می‌شود.',run:'linreg',code:'model = LinearRegression()\nmodel.fit(X_train, y_train)\n# ترمینال: loss هر epoch زنده است',note:'این واقعا دارد آموزش می‌بیند، نه متن آماده!'},
+{at:36,sub:'تفسیر نتیجه: loss کم شد یعنی مدل یاد گرفت؛ خط نهایی y=2x+1 است چون داده همین بود.',code:'داده: y = 2x + 1\nمدل آموخت: y = 2.00x + 1.00',note:'مدل رابطه را خودش کشف کرد، ما نگفتیم!'},
+{at:45,sub:'طبقه‌بندی: جواب یکی از چند دسته است؛ مثل اسپم یا غیراسپم.',code:'ورودی: متن ایمیل\nخروجی: [اسپم] یا [سالم]',note:'رگرسیون عدد می‌دهد، طبقه‌بندی دسته می‌دهد.'},
+{at:54,sub:'ویژگی (Feature) هر ستون ورودی است که مدل از آن یاد می‌گیرد.',cmd:'Feature',en:'فِیچِر - تلفظ: فیچِر',exp:'ویژگی‌ها ستون‌های داده‌اند: مساحت خانه، تعداد اتاق، سال ساخت. انتخاب ویژگی خوب نصف هنر ML است.',ex:'مثال: برای پیش‌بینی قیمت خانه، ویژگی «رنگ در» را حذف کن؛ بی‌ربط است.'},
+{at:63,sub:'برچسب (Label) جواب درستی است که در داده آموزش کنار هر نمونه نوشته‌ایم.',cmd:'Label',en:'لِیبِل - تلفظ: لیبل',exp:'برچسب همان ستون جواب است. در یادگیری بدون نظارت برچسب نداریم و همین فرق اصلی دو روش است.',ex:'مثال: عکس گربه با برچسب «گربه» - عکس سگ با برچسب «سگ».'},
+{at:72,sub:'داده را به دو بخش می‌شکنیم: آموزش و آزمون؛ تا بفهمیم مدل روی داده تازه هم خوب است.',code:'۸۰٪ داده -> آموزش (Train)\n۲۰٪ داده -> آزمون (Test)\nهرگز آزمون را در آموزش نریز!',note:'ریختن آزمون در آموزش = تقلب ناخودآگاه.'},
+{at:81,sub:'بیش‌برازش (Overfitting): مدل داده آموزش را حفظ کرده ولی روی داده جدید افتضاح است.',code:'Train accuracy: 99%\nTest accuracy:  61%  <- هشدار!',note:'مثل دانش‌آموزی که فقط نمونه سؤال را حفظ کرده.'},
+{at:90,sub:'کم‌برازش (Underfitting): مدل خیلی ساده است و حتی داده آموزش را هم یاد نمی‌گیرد.',code:'Train accuracy: 55%\nTest accuracy:  54%',note:'راه‌حل: مدل پیچیده‌تر یا ویژگی بهتر.'},
+{at:99,sub:'دقت (Accuracy) ساده‌ترین سنجه است: چند درصد جواب‌ها درست بود؟',cmd:'Accuracy',en:'اَکیورِسی - تلفظ: اَکیورِسی',exp:'دقت = تعداد پاسخ‌های درست تقسیم بر کل. برای داده نامتوازن سنجه‌های بهتری مثل F1 هم داریم.',ex:'مثال: ۹۰ جواب درست از ۱۰۰ آزمون یعنی دقت ۹۰٪.'},
+{at:108,sub:'خطا (Loss) عددی است که می‌گوید مدل چقدر اشتباه می‌کند؛ هدف آموزش کم‌کردن آن است.',cmd:'Loss',en:'لاس - تلفظ: لاس',exp:'تابع خطا فاصله پیش‌بینی از جواب درست را می‌سنجد. آموزش یعنی یافتن اعدادی که Loss را کمینه کند.',ex:'مثال: پیش‌بینی ۹۵ برای جواب ۱۰۰ یعنی Loss=5.'},
+{at:117,sub:'گرادیان دیسنت مثل پایین‌رفتن از کوه در مه است: هر قدم به سمت شیب کمتر.',code:'قدم ۱: loss=9.2\nقدم ۲: loss=5.1\nقدم ۳: loss=2.8\n... تا رسیدن به دره (کمترین loss)',note:'این قلب آموزش همهٔ مدل‌های AI است.'},
+{at:126,sub:'دیتاست‌های معروف برای تمرین: MNIST (دست‌نوشته) و Iris (گل) و Titanic (پیش‌بینی بقا).',code:'MNIST:  ۷۰هزار رقم دست‌نویس\nIris:   ۱۵۰ گل در ۳ گونه\nTitanic: چه کسی زنده ماند؟',note:'همه رایگان و در دسترس‌اند.'},
+{at:135,sub:'تمرین فصل: جدولی از ۱۰ خانه بساز با مساحت و قیمت، و حدس بزن مدل چه رابطه‌ای می‌آموزد.',code:'# تمرین\n۱. داده بساز\n۲. حدس بزن رابطه چیست\n۳. ببین مدل همان را پیدا می‌کند؟',note:'پایان فصل ۲ - برویم سراغ شبکه عصبی.'}]},
+{id:3,title:'شبکه‌های عصبی',tag:'Deep Learning',dur:145,scenes:[
+{at:0,sub:'نورون مصنوعی از نورون مغز الهام گرفته: ورودی‌ها را می‌گیرد، وزن می‌دهد و تصمیم می‌گیرد.',code:'خروجی = f(w1*x1 + w2*x2 + b)',note:'همین فرمول ساده، پایه همه‌چیز است.'},
+{at:9,sub:'پرسپترون: اولین شبکه عصبی تاریخ، که همین‌جا روی دروازه AND واقعاً آموزش می‌بیند.',run:'perceptron',code:'perceptron = Perceptron()\nperceptron.fit(AND_gate)\n# وزن‌ها زنده تنظیم می‌شوند',note:'ببین چطور وزن‌ها به جواب درست می‌رسند.'},
+{at:18,sub:'وزن (Weight) اهمیت هر ورودی را نشان می‌دهد؛ عددی که آموزش تنظیمش می‌کند.',cmd:'Weight',en:'وِیت - تلفظ: وِیت',exp:'وزن بزرگ یعنی این ورودی مهم است؛ وزن صفر یعنی بی‌اثر. کل آموزش یعنی یافتن وزن‌های بهینه.',ex:'مثال: در تشخیص قبولی، وزن «نمره» خیلی بیشتر از «قد» است.'},
+{at:27,sub:'بایاس (Bias) عدد تنظیم‌کننده‌ای است که به جمع وزن‌دار اضافه می‌کند و به نورون اجازه می‌دهد حتی با ورودی صفر هم خروجی داشته باشد.',cmd:'Bias',en:'بایَس - تلفظ: بایَس',exp:'بایاس عدد جبرانی‌کننده‌ای است که کنار وزن‌ها تنظیم می‌شود و آستانهٔ فعال‌شدن نورون را جابه‌جا می‌کند. بدون بایاس، نورون فقط حول صفر تصمیم می‌گیرد.',ex:'مثال: اگر جمع ورودی‌ها ۰.۸ باشد ولی آستانهٔ ۱ لازم باشد، بایاس ۰.۲ این فاصله را پر می‌کند.'},
+{at:36,sub:'تابع فعال‌ساز تصمیم می‌گیرد نورون «روشن» شود یا نه؛ بدون آن شبکه فقط یک خط صاف است.',cmd:'Activation Function',en:'اَکتیوِیشن فانکشن - تلفظ: اَکتیوِیشن فانکشن',exp:'تابع فعال‌ساز خروجی نورون را غیرخطی می‌کند تا شبکه بدهد روابط پیچیده را یاد بگیرد. بدون آن، هرچند لایه بگذاریم معادل یک لایه است.',ex:'مثال: ReLU ورودی منفی را صفر و مثفی را خودش نگه می‌دارد.'},
+{at:45,sub:'ReLU ساده‌ترین و پرکاربردترین فعال‌ساز است: منفی‌ها صفر، بقیه خودشان.',code:'ReLU(x) = max(0, x)\nReLU(-2) = 0\nReLU(3)  = 3',note:'سریع، ساده و در اکثر شبکه‌های امروز استفاده می‌شود.'},
+{at:54,sub:'سیگموید خروجی را بین صفر و یک می‌برد؛ برای جواب‌های احتمالی مثل «۷۰٪ اسپم».',code:'sigmoid(x) = 1 / (1 + e^(-x))\nsigmoid(0)   = 0.5\nsigmoid(10)  = 0.99995',note:'در لایهٔ آخر طبقه‌بندی دودویی همیشه سیگموید داریم.'},
+{at:63,sub:'لایه‌ها نورون‌ها را کنار هم می‌گذارند؛ شبکهٔ چندلایه (MLP) می‌تواند هر تابعی را تقریب بزند.',code:'ورودی(4) -> مخفی(8) -> مخفی(8) -> خروجی(3)',note:'قضیهٔ تقریب همگانی: MLP کافی، هر تابع پیوسته‌ای را یاد می‌گیرد.'},
+{at:72,sub:'پاس رو به جلو: داده از ورودی تا خروجی می‌رود و پیش‌بینی ساخته می‌شود.',code:'x -> [لایه۱] -> [لایه۲] -> [لایه۳] -> پیش‌بینی\nهر پیکان = ضرب وزن + جمع + فعال‌ساز',note:'همین محاسبه، میلیاردها بار در هر ثانیه در GPUها تکرار می‌شود.'},
+{at:81,sub:'پس‌انتشار (Backpropagation): خطا از آخر به اول برمی‌گردد و به هر وزن می‌گوید چقدر مقصر بود.',cmd:'Backpropagation',en:'بک‌پروپاگِیشن - تلفظ: بَک‌پروپَگِیشن',exp:'الگوریتمی که با قاعدهٔ زنجیره‌ای مشتق، سهم هر وزن در خطای نهایی را حساب می‌کند تا بدانیم وزن را کم یا زیاد کنیم.',ex:'مثال: اگر پیش‌بینی ۹۵ و جواب ۱۰۰ باشد، بک‌پروپ می‌گوید وزن فلان ۰.۳ زیاد شود.'},
+{at:90,sub:'پس‌انتشار + گرادیان دیسنت = چرخهٔ کامل آموزش: پیش‌بینی، خطا، اصلاح، تکرار.',code:'repeat {\n  پیش‌بینی (forward)\n  خطا را بگیر\n  با بک‌پروپ مقصرها را پیدا کن\n  وزن‌ها را کمی اصلاح کن\n}',note:'این حلقه، تمام هوش مصنوعی مدرن را می‌سازد.'},
+{at:99,sub:'عمق شبکه: هرچه لایه بیشتر، مفاهیم انتزاعی‌تر؛ لایه اول لبه‌ها، لایه آخر مفهوم.',code:'لایه ۱: لبه و خط\nلایه ۲: چشم و گوش\nلایه ۳: صورت کامل\nلایه ۴: «این علی است»',note:'به همین دلیل اسمش Deep Learning است.'},
+{at:108,sub:'CNN شبکه‌ای مخصوص تصویر است: فیلترهای کوچک که روی عکس می‌لغزند و الگو می‌گیرند.',cmd:'CNN',en:'سی‌اِن‌اِن - تلفظ: کانوُلوشنال نِورال نِتوُرک',exp:'شبکهٔ عصبی کانوُلوشنال با فیلترهای مشترک، تعداد پارامتر را کم و تشخیص الگوی محلی را ممکن می‌کند.',ex:'مثال: فیلتر ۳×۳ که لبه‌های عمودی را در هر نقطهٔ عکس پیدا می‌کند.'},
+{at:117,sub:'RNN برای دنباله‌ها بود ولی حافظه‌اش کم‌عمق بود؛ این محدودیت به تولد ترنسفورمر انجامید.',code:'RNN: جمله را کلمه‌به‌کلمه می‌خواند، حافظه کم می‌ماند\nTransformer: همه کلمات را با هم می‌بیند (فصل ۴!)',note:'پل ورود ما به دنیای LLMها.'},
+{at:126,sub:'ابزارهای واقعی دنیا: TensorFlow و PyTorch همین مفاهیم را با دو خط کد می‌دهند.',code:'import torch\nmodel = torch.nn.Sequential(\n  torch.nn.Linear(4, 8), torch.nn.ReLU(),\n  torch.nn.Linear(8, 3))',note:'همان چیزی که ما دستی ساختیم، آن‌ها آماده دارند.'},
+{at:135,sub:'تمرین فصل: حدس بزن در تشخیص هرمی، کدام لایه لبه می‌گیرد و کدام «هرمی» را می‌فهمد.',code:'# تمرین\n۱. سه لایه تصور کن\n۲. برای هر لایه یک مفهوم بنویس\n۳. بک‌پروپ را با کلمات خودت توضیح بده',note:'پایان فصل ۳ - برویم سراغ مدل‌های زبانی.'}]},
+{id:4,title:'مدل‌های زبانی و LLM',tag:'قلب AI مدرن',dur:145,scenes:[
+{at:0,sub:'پردازش زبان طبیعی (NLP) یعنی فهماندن متن انسانی به ماشین: ترجمه، خلاصه، پرسش‌وپاسخ.',cmd:'NLP',en:'اِن‌اِل‌پی - تلفظ: نچُرال لَنگویج پروسِسینگ',exp:'NLP شاخه‌ای از AI است که با متن کار می‌کند. همهٔ چت‌بات‌ها، مترجم‌ها و مدل‌های نوشتاری از آن‌اند.',ex:'مثال: تشخیص اینکه «عالی بود، ممنون» نظر مثبت است یا منفی.'},
+{at:9,sub:'توکن واحد کوچک متن است؛ مدل نه حرف می‌بیند نه کلمه، بلکه توکن می‌بیند.',cmd:'Token',en:'توکن - تلفظ: توکِن',exp:'توکن تکه‌ای از متن است که می‌تواند یک کلمه، بخشی از کلمه یا نشانهٔ باشد. مدل فقط با توکن کار می‌کند.',ex:'مثال: «unbelievable» ممکن است به «un + believ + able» شکسته شود.'},
+{at:18,sub:'توکن‌سازی در عمل: هر توکن یک شناسهٔ عددی می‌گیرد تا برای مدل قابل محاسبه باشد.',code:'"سلام دنیا" -> ["سلم", " دنی", "ا"]\n-> [1203, 8871, 44]',note:'زبان فارسی معمولاً توکن بیشتری نسبت به انگلیسی مصرف می‌کند.'},
+{at:27,sub:'امبدینگ هر توکن را به برداری از اعداد می‌برد که معنا را نگه می‌دارد.',cmd:'Embedding',en:'اِمبِدینگ - تلفظ: اِمبِدینگ',exp:'امبدینگ نگاشت توکن به برداری چندبعدی است که شباهت معنایی را در فاصله نشان می‌دهد؛ کلمات نزدیک، بردار نزدیک.',ex:'مثال: بردار «پادشاه» منهای «مرد» به‌علاوه «زن» تقریباً می‌شود «ملکه».'},
+{at:36,sub:'در فضای امبدینگ، «گربه» و «بشگ» نزدیک‌اند ولی «گربه» و «اتومبیل» دور.',code:'گربه (0.9, 0.8)\nبشگ (0.9, 0.7)   <- نزدیک گربه\nاتومبیل (0.1, 0.2) <- دور',note:'مدل معنا را از دل همین هندسه بیرون می‌کشد.'},
+{at:45,sub:'ترنسفورمر معماری‌ای که در مقالهٔ ۲۰۱۷ با شعار Attention Is All You Need متولد شد.',cmd:'Transformer',en:'ترنسفورمر - تلفظ: ترنس‌فورمر',exp:'معماری‌ای که به‌جای خواندن ترتیبی، همهٔ توکن‌ها را همزمان با مکانیزم توجه پردازش می‌کند؛ پایهٔ تمام LLMهای امروز.',ex:'مثال: GPT، Gemini و Claude همگی ترنسفورمرند.'},
+{at:54,sub:'توجه (Attention) به مدل می‌گوید هنگام فهم هر کلمه، به کدام کلمات دیگر نگاه کند.',cmd:'Attention',en:'اَتنشن - تلفظ: اَتِنشن',exp:'مکانیزمی که برای هر توکن، وزن اهمیت بقیهٔ توکن‌ها را می‌سنجد؛ مثلاً در «او توپ را انداخت چون سوراخ داشت»، «او» به «توپ» وصل می‌شود.',ex:'مثال: در جمله «علی به برادرش تلفن کرد چون او نگران بود»، توجه مشخص می‌کند «او» یعنی برادر.'},
+{at:63,sub:'GPT یعنی Generative Pre-trained Transformer: ترنسفورمرِ از پیش آموزش‌دیده برای تولید متن.',code:'GPT = Generative + Pre-trained + Transformer\nوظیفه: پیش‌بینی توکن بعدی',note:'همین کار ساده، در مقیاس بزرگ، هوش می‌سازد.'},
+{at:72,sub:'پیش‌آموزش: مدل روی تریلیون‌ها توکن متن اینترنت فقط «توکن بعدی را حدس زده» است.',code:'ورودی:  "آسمان امروز ___"\nهدف:    "ابی"\nتکرار:  تریلیون‌ها بار',note:'هیچ برچسب انسانی لازم نبود؛ خود متن، معلم خودش است.'},
+{at:81,sub:'دما میزان تصادفی بودن خروجی است؛ دمای صفر یعنی همیشه محتمل‌ترین توکن.',cmd:'Temperature',en:'تِمپِرِچِر - تلفظ: تِمپَرَچِر',exp:'پارامتری که توزیع احتمال توکن بعدی را تیز یا پهن می‌کند؛ دمای کم برای دقیقی، دمای بالا برای خلاقیت.',ex:'مثال: برای کدنویسی دما ۰.۲، برای شعر دما ۱.۰.'},
+{at:90,sub:'پنجرهٔ زمینه حافظهٔ کاری مدل است: حداکثر توکنی که همزمان می‌بیند.',cmd:'Context Window',en:'کانتِکست وینو - تلفظ: کانتِکست وین‌دو',exp:'تعداد توکنی که مدل در یک گفت‌وگو می‌تواند نگه دارد؛ متن، سؤال و تاریخچهٔ گفتگو همه در همین بودجه می‌شمارند.',ex:'مثال: اگر پنجره ۸هزار توکن باشد، نمی‌توانی یک کتاب ۲۰هزار توکنی یکجا بدهی.'},
+{at:99,sub:'هالوسینیشن از اینجا می‌آید: مدل همیشه «توکن محتمل» را می‌دهد، حتی اگر نداند.',code:'سؤال: "منبع فلان ادعا چیست؟"\nمدل:  منبعی محتمل‌نما می‌سازد - با اعتماد کامل!',note:'راه‌حل: منبع بخواه، جواب‌ها را راستی‌آزمایی کن.'},
+{at:108,sub:'فاین‌تیونینگ: ادامهٔ آموزش مدل آماده روی دادهٔ کوچک و تخصصی خودت.',cmd:'Fine-tuning',en:'فاین‌تیونینگ - تلفظ: فاین‌تیونینگ',exp:'فرایندی که مدل پایه را با دادهٔ خاص دامنهٔ تو تنظیم می‌کند تا لحن، قالب یا تخصص دلخواه بگیرد.',ex:'مثال: فاین‌تیون مدل روی ۵هزار پاسخ پشتیبانی شرکت تا به لحن برند جواب بدهد.'},
+{at:117,sub:'RLHF یعنی آموزش با بازخورد انسانی؛ راز مؤدب و مفید شدن چت‌بات‌ها.',cmd:'RLHF',en:'آر‌ال‌اچ‌اِف - تلفظ: رینفورس‌منت لِرنینگ فرام هیومن فیدبَک',exp:'پس از پیش‌آموزش، انسان‌ها جواب‌ها را رتبه می‌دهند و مدل یاد می‌گیرد جواب‌های مفید و بی‌آزار بدهد.',ex:'مثال: دو جواب برای یک سؤال، انسان بهتر را انتخاب می‌کند و مدل همان سلیقه را یاد می‌گیرد.'},
+{at:126,sub:'مدل‌های چندوجهی متن، تصویر و صدا را با هم می‌فهمند؛ مثل توصیف عکس برای مدل.',cmd:'Multimodal',en:'مالتی‌مودال - تلفظ: مالتی‌مودَل',exp:'مدلی که بیش از یک نوع ورودی/خروجی دارد: هم متن بفهمد هم تصویر و صدا تولید یا تحلیل کند.',ex:'مثال: عکس فاکتور می‌دهی، مدل مبلغ و تاریخ را به متن تبدیل می‌کند.'},
+{at:135,sub:'تمرین فصل: یک پرامپت بنویس و حدس بزن مدل چه توکنی را محتمل‌تر ببیند.',code:'# تمرین\n"امضای معروف نوبل..." -> توکن بعدی؟\n"۲+۲=" -> توکن بعدی؟',note:'پایان فصل ۴ - برویم سراغ پرامپت‌نویسی و ابزارها.'}]},
+{id:5,title:'پرامپت‌نویسی و ابزارها',tag:'استفاده حرفه‌ای',dur:145,scenes:[
+{at:0,sub:'پرامپت دستور متنی تو به مدل است؛ کیفیت ورودی، کیفیت خروجی را می‌سازد.',cmd:'Prompt',en:'پرامپت - تلفظ: پرامپت',exp:'متنی که به مدل می‌دهی شامل دستور، زمینه و قالب دلخواه. پرامپت‌نویسی یعنی مهارت طراحی همین ورودی.',ex:'مثال: «سه عنوان کوتاه برای وبلاگ دربارهٔ قهوه بنویس، لحن صمیمی».'},
+{at:9,sub:'آناتومی پرامپت خوب: نقش + وظیفه + زمینه + قالب خروجی.',code:'نقش:   معلم ریاضی هستی\nوظیفه: این سؤال را ساده توضیح بده\nزمینه: برای دانش‌آموز پایه هفتم\nقالب:  ۳ بولت کوتاه',note:'هرچه دقیق‌تر، خروجی مفیدتر.'},
+{at:18,sub:'زیرو-شات: مدل را بدون هیچ مثالی رها می‌کنی و فقط دستور می‌دهی.',cmd:'Zero-shot',en:'زیرو شات - تلفظ: زیرو شات',exp:'پرامپتی بدون مثال؛ مدل از دانش پیش‌آموزش‌شده‌اش استفاده می‌کند. برای کارهای ساده و رایج کافی است.',ex:'مثال: «مزیت ماشین‌برقی را در یک جمله بگو» - بدون مثال.'},
+{at:27,sub:'فیو-شات: دو سه مثال می‌دهی تا مدل قالب و سبک را کپی کند.',cmd:'Few-shot',en:'فیو شات - تلفظ: فیو شات',exp:'پرامپتی که چند نمونه ورودی/خروجی دارد تا مدل الگوی دقیق تو را یاد بگیرد؛ برای قالب‌های خاص عالی است.',ex:'مثال: دو نمونه «نظر مشتری -> دسته‌بندی» بده و بعد نظر جدید را بده.'},
+{at:36,sub:'پرامپت نقشی: به مدل یک هویت حرفه‌ای بده تا لحن و عمق درست بگیرد.',code:'"تو یک ویراستار باتجربه‌ای.\nاین متن را ویرایش کن و تغییرات را توضیح بده."',note:'نقش، انتخاب واژه‌ها و سطح توضیح را تغییر می‌دهد.'},
+{at:45,sub:'زنجیرهٔ فکر: از مدل بخواه مرحله‌به‌مرحله فکر کند؛ دقت در مسائل منطقی بالا می‌رود.',cmd:'Chain of Thought',en:'چِین اَو ثات - تلفظ: چین آو ثات',exp:'تکنیکی که مدل را وادار به نوشتن مراحل استدلال قبل از جواب نهایی می‌کند؛ خطاها کم و شفافیت زیاد می‌شود.',ex:'مثال: «قدم‌به‌قدم حل کن» یا دادن یک نمونهٔ حل‌شدهٔ مرحله‌ای.'},
+{at:54,sub:'پرامپت سیستم: قوانین ثابت گفتگو که پشت صحنه با هر پیام ارسال می‌شود.',cmd:'System Prompt',en:'سیستم پرامپت - تلفظ: سیستِم پرامپت',exp:'متن پایه‌ای که رفتار کل گفتگو را قاب می‌گیرد: هویت، محدودیت‌ها و قالب پاسخ. کاربر معمولاً آن را نمی‌بیند.',ex:'مثال: «همیشه فارسی و مختصر جواب بده، از کد نمونه غافل نشو».'},
+{at:63,sub:'کنترل خلاقیت در عمل: همان دمای فصل ۴ را در پرامپت و تنظیمات به کار ببر.',code:'دقیق؟  دما 0.2 + "فقط جواب نهایی"\nخلاق؟  دما 1.0 + "پنج ایده غیرمعمول"',note:'ابزار و پرامپت با هم کار می‌کنند.'},
+{at:72,sub:'اصول تکرار: اول نسخهٔ ساده بده، خروجی را ببین، پرامپت را اصلاح کن؛ حرفه‌ای‌ها هم همین‌طور.',code:'نسخه ۱: خلاصه کن          -> طولانی بود\nنسخه ۲: در ۳ بولت خلاصه کن -> عالی',note:'پرامپت‌نویسی گفتگوست، نه شعبده‌بازی.'},
+{at:81,sub:'پرامپت تصویر: سوژه + سبک + نور + زاویه + جزئیات، به انگلیسی دقیق‌تر جواب می‌دهد.',code:'"a red fox in a snowy forest,\ngolden hour light, close-up,\nphotorealistic, shallow depth of field"',note:'هر جزئیات بیشتر = کنترل بیشتر.'},
+{at:90,sub:'چشم‌انداز ابزارها: چت‌بات عمومی، دستیار کد، تولید تصویر، تبدیل متن به گفتار.',code:'چت‌بات:    GPT، Claude، Gemini\nکد:        Copilot، Cursor\nتصویر:     DALL-E، Midjourney\nصدا:       TTSهای مدرن',note:'ابزار درست، نصف راه‌حل است.'},
+{at:99,sub:'دستیارهای کدنویسی: پیشنهاد خط‌به‌خط می‌دهند؛ تو بازبین و مسئول نهایی هستی.',code:'// تو بنویس: تابع فاکتوریل\n// دستیار ادامه را پیشنهاد می‌دهد\n// تست بزن، بعد قبول کن!',note:'کد پیشنهادی را بدون فهم قبول نکن.'},
+{at:108,sub:'سوگیری (Bias): مدل از دادهٔ انسانی یاد گرفته و ممکن است پیش‌داوری همان داده را بازتولید کند.',cmd:'Bias',en:'بایَس - تلفظ: بایَس',exp:'تمایل ناعادلانهٔ مدل به گروه یا نتیجهٔ خاص، به‌خاطر عدم توازن دادهٔ آموزش. سنجش و تنوع‌دادن داده راه‌حل است.',ex:'مثال: مدل استخدام که رزومه‌های گذشته را دیده، ممکن است الگوهای ناعادلانهٔ گذشته را تکرار کند.'},
+{at:117,sub:'حریم خصوصی: دادهٔ شخصی را در پرامپت عمومی نریز؛ قوانین سازمان را جدی بگیر.',code:'نریز: کد ملی، سلامت، قرارداد محرمانه\nبده:  ایده‌ها، متن عمومی، سؤال فنی',note:'قاعدهٔ ساده: اگر جلوی همکار جلوباز تردیدی، نریز.'},
+{at:126,sub:'AI و شغل‌ها: وظایف تغییر می‌کنند نه شغل‌ها؛ کسی که AI را بلد است جای کسی می‌رود که نمی‌داند.',code:'قبل: نوشتن ۱۰۰ خط کد در روز\nبعد: هدایت ۵ دستیار AI در روز\nمهارت جدید: قضاوت + پرامپت',note:'این دوره دقیقاً همان مهارت است.'},
+{at:135,sub:'تمرین فصل: یک پرامپت ۴بخشی (نقش/وظیفه/زمینه/قالب) برای کار واقعی خودت بنویس.',code:'# تمرین\n۱. کار واقعی انتخاب کن\n۲. پرامپت ۴بخشی بنویس\n۳. دو بار اصلاحش کن',note:'پایان فصل ۵ - برویم سراغ پروژهٔ نهایی.'}]},
+{id:6,title:'پروژهٔ نهایی: دستیار هوشمند',tag:'پروژه کامل',dur:145,scenes:[
+{at:0,sub:'پروژه: یک «دستیار تحلیل پیام» کامل می‌سازیم که پیام کاربر را دسته‌بندی و پاسخ می‌دهد.',code:'پروژه: Message Assistant\nورودی: پیام متنی کاربر\nخروجی: دسته + پاسخ پیشنهادی',note:'از صفر تا اجرا، مثل یک پروژهٔ واقعی شغلی.'},
+{at:9,sub:'گام ۱ - تعریف مسئله: چه دسته‌هایی داریم؟ مبهم تعریف نکنیم.',code:'دسته‌ها:\n۱. سؤال محصول\n۲. شکایت\n۳. سفارش تکراری\n۴. غیرمرتبط',note:'تعریف دقیق مسئله = نصف پروژه.'},
+{at:18,sub:'گام ۲ - داده و قواعد پایه: چون هنوز مدل زبانی وصل نکرده‌ایم، با قواعد و کلمات کلیدی شروع می‌کنیم.',code:'if (msg.includes("خراب"))\n  category = "شکایت";\nelse if (msg.includes("چطور"))\n  category = "سؤال محصول";',note:'بعداً همین بخش را با مدل زبانی جایگزین می‌کنیم.'},
+{at:27,sub:'گام ۳ - پاسخ‌ساز: برای هر دسته یک قالب پاسخ آماده می‌سازیم.',code:'const replies = {\n  "سؤال محصول": "جزئیات را بگو تا دقیق جواب بدهم.",\n  "شکایت": "عذرخواهی می‌کنم؛ بررسی می‌کنیم.",\n  "سفارش تکراری": "سفارش مشابهی داری؛ تأیید کنی؟",\n  "غیرمرتبط": "این پیام به پشتیبانی مربوط نیست."\n};',note:'الهام از تکنیک فیو-شات فصل ۵.'},
+{at:36,sub:'گام ۴ - اتصال به مدل زبانی: پرامپت سیستمی می‌نویسیم که مدل فقط برچسب دسته را برگرداند.',code:'system: "تو دسته‌بند پیام هستی.\nفقط یکی از این چهار برچسب را برگردان:\nسؤال محصول | شکایت | سفارش تکراری | غیرمرتبط"',note:'دما را صفر می‌گذاریم تا جواب ثابت باشد.'},
+{at:45,sub:'گام ۵ - ساختار پروژه: سه فایل ساده، مثل هر پروژهٔ واقعی شغلی.',code:'assistant/\n  index.html      رابط کاربری\n  app.js          منطق دسته‌بندی و پاسخ\n  prompts.js      پرامپت‌های سیستم',note:'ساده شروع کن؛ گسترش بعداً می‌آید.'},
+{at:54,sub:'گام ۶ - رابط کاربری: یک جعبهٔ متن، یک دکمه و یک ناحیهٔ نتیجه.',code:'<textarea id="msg"></textarea>\n<button onclick="analyze()">تحلیل</button>\n<div id="result"></div>',note:'همین HTML ساده کافی است.'},
+{at:63,sub:'گام ۷ - منطق اصلی: پیام را بگیر، دسته را پیدا کن، پاسخ را نشان بده.',code:'function analyze() {\n  const text = document.getElementById("msg").value;\n  const cat = classify(text);\n  document.getElementById("result")\n    .textContent = cat + " -> " + replies[cat];\n}',note:'همین جریان، قلب هر چت‌بات است.'},
+{at:72,sub:'گام ۸ - تست و ارزیابی: ده پیام نمونه بنویس و ببین چند تا درست دسته شد.',code:'پیام‌های تست: ۱۰\nدرست: ۸  ->  دقت ۸۰٪\nاشتباه‌ها را به قواعد اضافه کن',note:'همان سنجهٔ دقت فصل ۲، حالا روی پروژهٔ خودت.'},
+{at:81,sub:'گام ۹ - بهبود با مدل زبانی: قواعد دستی را با فراخوانی مدل جایگزین کن.',code:'async function classify(text) {\n  const r = await llm(systemPrompt, text,\n                      {temperature: 0});\n  return r.trim();\n}',note:'مدل، موارد مبهم را خیلی بهتر می‌گیرد.'},
+{at:90,sub:'گام ۱۰ - مدیریت خطا: مدل ممکن است برچسب ناجور بدهد؛ همیشه اعتبارسنجی کن.',code:'const cat = await classify(text);\nif (!replies[cat]) cat = "غیرمرتبط";',note:'هرگز به خروجی مدل اعتماد کورکورانه نکن.'},
+{at:99,sub:'گام ۱۱ - بهبود مستمر: لاگ نگه دار و پرامپت را با نمونه‌های واقعی اصلاح کن.',code:'هر پیام اشتباه -> در فایل لاگ\nهر هفته  -> پرامپت را به‌روز کن\nهر ماه   -> فیو-شات‌های جدید اضافه کن',note:'پرامپت، کد زنده است نه متن ثابت.'},
+{at:108,sub:'گام ۱۲ - استقرار: فایل‌ها را روی هاست بگذار و کلید API را امن نگه دار.',code:'index.html + app.js -> هاست\nکلید API -> متغیر محیطی سرور\nهرگز کلید را در کد کلاینت نگذار!',note:'امنیت، بخش جدایی‌ناپذیر پروژه است.'},
+{at:117,sub:'گام ۱۳ - مسیرهای بعدی: تحلیل احساس، چندزبانه و خلاصه‌سازی خودکار مکالمه.',code:'نسخه ۲: تشخیص احساس (فصل ۲)\nنسخه ۳: خلاصهٔ گفتگو (فصل ۴)\nنسخه ۴: پاسخ خودکار کامل',note:'هر فصل این دوره، یک ویژگی به همین پروژه اضافه می‌کند.'},
+{at:126,sub:'جمع‌بندی دوره: از «AI چیست؟» تا پروژهٔ کامل؛ نقشهٔ ذهنی تو حالا کامل است.',code:'فصل ۱: مفاهیم پایه\nفصل ۲: یادگیری ماشین\nفصل ۳: شبکه عصبی\nفصل ۴: LLM و ترنسفورمر\nفصل ۵: پرامپت و ابزار\nفصل ۶: پروژه کامل',note:'دانش را به کار تبدیل کردی.'},
+{at:135,sub:'قدم بعدی تو: همین پروژه را بساز، با دیگران به اشتراک بگذار و به یادگیری ادامه بده.',code:'# تمرین پایانی\n۱. پروژه را اجرا کن\n۲. یک ویژگی خودت اضافه کن\n۳. نتیجه را به اشتراک بگذار',note:'تمام شد - حالا تو متخصصِ شروع‌کننده‌ای!'}]}
+
+];
+
+/* ---------- موتورهای واقعی AI (همین‌جا آموزش می‌بینند) ---------- */
+function trainLinreg(){
+  let w=0,b=0;const lr=.05;let log='داده واقعی: y = 2x + 1\n\n';
+  for(let e=0;e<=30;e++){
+    let loss=0;
+    for(let x=0;x<5;x++){const y=2*x+1,p=w*x+b,d=2*(p-y);w-=lr*d*x/5;b-=lr*d/5;loss+=(p-y)*(p-y)/5;}
+    if(e%5===0)log+='epoch '+FA(e)+'   loss = '+loss.toFixed(3)+'\n';
+  }
+  log+='<span class="ok">مدل آموخت: y = '+w.toFixed(2)+'x + '+b.toFixed(2)+'  (درست!)</span>';
+  return log;
+}
+function trainPerceptron(){
+  const X=[[0,0],[0,1],[1,0],[1,1]],Y=[0,0,0,1];
+  let w1=.3,w2=-.2,b=.1,lr=.5;let log='دروازهٔ منطقی AND\n\n';
+  for(let e=0;e<12;e++){
+    let err=0;
+    for(let i=0;i<4;i++){
+      const s=w1*X[i][0]+w2*X[i][1]+b,p=s>0?1:0,d=Y[i]-p;
+      if(d!==0){w1+=lr*d*X[i][0];w2+=lr*d*X[i][1];b+=lr*d;err++;}
+    }
+    if(e%3===0)log+='epoch '+FA(e)+'  وزن‌ها: w1='+w1.toFixed(2)+' w2='+w2.toFixed(2)+' b='+b.toFixed(2)+'\n';
+  }
+  log+='<span class="ok">همهٔ ۴ حالت AND را درست جواب می‌دهد</span>';
+  return log;
+}
+
+/* ---------- پخش‌کننده ---------- */
+let ci=0,time=0,playing=false,speed=1,timer=null;
+const st=$('studio'),sceneTag=$('sceneTag'),sub=$('sub'),note=$('note'),code=$('code'),term=$('term'),fill=$('fill'),timeEl=$('time'),playBtn=$('playBtn'),speedBtn=$('speedBtn'),lessonList=$('lessonList');
+
+function chapterStarts(){let s=[],a=0;for(const c of chapters){s.push(a);a+=c.dur;}return s;}
+const starts=chapterStarts(),total=chapters.reduce((a,c)=>a+c.dur,0);
+
+function buildChapters(){
+  $('chList').innerHTML=chapters.map((c,i)=>
+    '<div class="ch'+(i===ci?' active':'')+'" onclick="jump('+i+')">'+
+    '<span class="num">'+FA(c.id)+'</span><span><div class="t">'+c.title+'</div><div class="d">'+c.tag+' - '+FA(c.dur)+' ثانیه</div></span></div>').join('');
+}
+function buildLesson(){
+  const cards=chapters[ci].scenes.filter(s=>s.cmd).map(s=>
+    '<div class="cmd-card"><div class="cmd-head"><span class="cmd-name">'+s.cmd+'</span><span class="cmd-en">'+s.en+'</span></div>'+
+    '<div class="cmd-exp">'+s.exp+'</div><div class="cmd-ex">'+s.ex+'</div></div>').join('');
+  lessonList.innerHTML=cards||'<p style="color:var(--dim)">این فصل کارت دستور ندارد.</p>';
+}
+function curScene(){
+  const c=chapters[ci],lt=time-starts[ci];let s=c.scenes[0];
+  for(const sc of c.scenes)if(lt>=sc.at)s=sc;
+  return s;
+}
+let lastKey='';
+function render(){
+  const c=chapters[ci],lt=time-starts[ci],s=curScene();
+  if(s.code!==lastKey){
+    lastKey=s.code;
+    sceneTag.textContent=c.title+' - صحنهٔ '+FA(c.scenes.indexOf(s)+1)+' از '+FA(c.scenes.length);
+    sub.textContent=s.sub;note.textContent=s.note||'';
+    code.innerHTML=esc(s.code)+'<span class="cur"></span>';
+    term.innerHTML=s.run?'<span class="ok">اجرای زندهٔ مدل واقعی...</span>':(s.out?esc(s.out):'');
+    if(s.run)term.innerHTML=engines[s.run]();
+  }
+  fill.style.width=(time/total*100)+'%';
+  timeEl.textContent=fmt(lt)+' / '+fmt(c.dur);
+}
+function tick(){
+  time+=.25*speed;
+  if(time>=starts[ci]+chapters[ci].dur){
+    if(ci<chapters.length-1){ci++;buildChapters();buildLesson();lastKey='';}
+    else{time=starts[ci]+chapters[ci].dur;pause();}
+  }
+  render();
+}
+function play(){if(playing)return;playing=true;playBtn.textContent='توقف';timer=setInterval(tick,250);}
+function pause(){playing=false;playBtn.textContent='پخش';clearInterval(timer);}
+function jump(i){ci=i;time=starts[i];lastKey='';buildChapters();buildLesson();render();}
+function seek(d){time=Math.max(0,Math.min(total-.1,time+d));if(time<starts[ci]||time>=starts[ci]+chapters[ci].dur){for(let i=chapters.length-1;i>=0;i--)if(time>=starts[i]){ci=i;break;}buildChapters();buildLesson();}lastKey='';render();}
+
+$('startBtn').onclick=()=>{st.classList.add('on');$('startBtn').style.display='none';buildChapters();buildLesson();render();window.scrollTo({top:0,behavior:'smooth'});};
+playBtn.onclick=()=>playing?pause():play();
+$('backBtn').onclick=()=>seek(-5);
+$('fwdBtn').onclick=()=>seek(5);
+$('restartBtn').onclick=()=>{time=0;ci=0;lastKey='';buildChapters();buildLesson();render();};
+speedBtn.onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;speedBtn.textContent='سرعت '+FA(speed)+'×';};
+$('bar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();time=((e.clientX-r.left)/r.width)*total;lastKey='';render();};
+document.addEventListener('keydown',e=>{
+  if(!st.classList.contains('on'))return;
+  if(e.code==='Space'){e.preventDefault();playing?pause():play();}
+  if(e.code==='ArrowRight')seek(-5);
+  if(e.code==='ArrowLeft')seek(5);
+});
+</script>
+</body>
+</html>
