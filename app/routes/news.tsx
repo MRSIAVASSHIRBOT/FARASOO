@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/news";
+import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { listPublishedArticles } from "../lib/editorial-repository";
 import {
@@ -15,9 +16,12 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   return { articles, publicOrigin: new URL(request.url).origin };
 }
 
-export const meta: Route.MetaFunction = () => [
-  { title: "خبر و مقاله | فراسو" },
-  { name: "description", content: "خبرها، تحلیل‌ها و یادداشت‌های فناوری با منبع و زمینهٔ روشن." },
+const pageTitle = "خبر و مقاله | فراسو";
+const pageDescription = "خبرها، تحلیل‌ها و یادداشت‌های فناوری با منبع و زمینهٔ روشن.";
+export const meta: Route.MetaFunction = ({ location }) => [
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 export default function News({ loaderData }: Route.ComponentProps) {

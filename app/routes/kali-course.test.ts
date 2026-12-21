@@ -7,6 +7,11 @@ describe("Kali Linux defensive course integration", () => {
   it("preserves the full Persian course structure and standalone page identity", async () => {
     const course = await read("../../public/kali-linux.html");
     expect(course).toContain('<html lang="fa" dir="rtl">');
+    expect(course).toContain('<link rel="canonical" href="https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux" />');
+    expect(course).toContain('<meta property="og:url" content="https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux" />');
+    expect(course).toContain('<meta name="twitter:card" content="summary" />');
+    expect(course).toContain('<script type="application/ld+json">');
+    expect(course).toContain('"@type": "Course"');
     expect(course).toContain("<title>کالی لینوکس و امنیت دفاعی | فراسو</title>");
     expect((course.match(/title:"فصل/g) ?? []).length).toBe(8);
     expect((course.match(/id:"\d+-\d+"/g) ?? []).length).toBe(43);
@@ -44,12 +49,19 @@ describe("Kali Linux defensive course integration", () => {
   });
 
   it("links the course from both the home page and the academy", async () => {
-    const [home, academy] = await Promise.all([
+    const [home, academy, sitemap] = await Promise.all([
       read("./home.tsx"),
       read("./academy.tsx"),
+      read("../../public/sitemap.xml"),
     ]);
-    expect(home).toContain('href="/kali-linux.html"');
-    expect(academy).toContain('href="/kali-linux.html"');
+    expect(home).toContain('href="/kali-linux"');
+    expect(academy).toContain('href="/kali-linux"');
+    expect(home).not.toContain('href="/kali-linux.html"');
+    expect(academy).not.toContain('href="/kali-linux.html"');
+    expect(sitemap).toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux</loc>");
+    expect(sitemap).not.toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux.html</loc>");
+    expect(sitemap).not.toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/search</loc>");
+    expect(sitemap).not.toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/workspace</loc>");
     expect(home).toContain("۸ فصل · ۴۳ درس");
     expect(academy).toContain("۸ فصل · ۴۳ درس");
   });

@@ -1,9 +1,13 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/about";
+import { createSocialMetadata } from "../lib/seo";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "دربارهٔ فراسو | MR_SIAVASH_AI" },
-  { name: "description", content: "فلسفه و مسیر پلتفرم فراسو." },
+const pageTitle = "دربارهٔ فراسو | MR_SIAVASH_AI";
+const pageDescription = "فلسفه و مسیر پلتفرم فراسو.";
+export const meta: Route.MetaFunction = ({ location }) => [
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
 
 const principles = [

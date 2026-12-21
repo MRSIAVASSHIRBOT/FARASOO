@@ -33,17 +33,58 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     const worker = await readFile(new URL("sw.js", subAppRoot), "utf8");
     const manifest = JSON.parse(await readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"));
 
-    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v111"');
+    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v112"');
     expect(worker).toContain('"./fraso-integration.css"');
     expect(worker).toContain('"./fraso-integration.js"');
+    expect(worker).toContain('"./news/"');
+    expect(worker).toContain('"./news/index.html"');
+    expect(worker).toContain('"./news/gpt-live-1-2-full-duplex-video.html"');
     expect(manifest.start_url).toBe("./");
     expect(manifest.scope).toBe("./");
   });
 
-  it("uses a full document navigation to enter the independent sub-application", async () => {
+  it("uses a full document navigation and marks the active sub-application link", async () => {
     const shell = await readFile(new URL("../components/site-shell.tsx", import.meta.url), "utf8");
-    expect(shell).toContain('external: true');
-    expect(shell).toContain('<a key={item.to} href={item.to} className="nav-link">');
+    const navigationStart = shell.indexOf("{navItems.map");
+    const navigationEnd = shell.indexOf("</nav>", navigationStart);
+    const navigation = shell.slice(navigationStart, navigationEnd);
+
+    expect(shell).toContain("external: true");
+    expect(navigation).toContain("? <a");
+    expect(navigation).toContain("href={item.to}");
+    expect(navigation).toContain('aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}');
+    expect(navigation).toContain('className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}');
+  });
+
+  it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
+    const privatePages = await Promise.all([
+      readFile(new URL("admin-support.html", subAppRoot), "utf8"),
+      readFile(new URL("academy-content-studio.html", subAppRoot), "utf8"),
+      readFile(new URL("academy-runner.html", subAppRoot), "utf8"),
+      readFile(new URL("legacy-app.html", subAppRoot), "utf8"),
+      readFile(new URL("ai-workspace.html", subAppRoot), "utf8"),
+    ]);
+
+    for (const page of privatePages) {
+      expect(page).toContain('<meta name="robots" content="noindex,nofollow">');
+    }
+  });
+
+  it("provides canonical and social metadata for public course and news pages", async () => {
+    const [kali, news, article] = await Promise.all([
+      readFile(new URL("kali-linux.html", subAppRoot), "utf8"),
+      readFile(new URL("news/index.html", subAppRoot), "utf8"),
+      readFile(new URL("news/gpt-live-1-2-full-duplex-video.html", subAppRoot), "utf8"),
+    ]);
+
+    for (const page of [kali, news, article]) {
+      expect(page).toContain('property="og:image"');
+      expect(page).toContain('name="twitter:card"');
+      expect(page).toContain('name="description"');
+    }
+    expect(kali).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/kali-linux" />`);
+    expect(news).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/">`);
+    expect(article).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/gpt-live-1-2-full-duplex-video.html">`);
   });
 
   it("publishes a unified sitemap for the host site and imported pages", async () => {
@@ -54,6 +95,6 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     expect(robots).toContain(`${productionOrigin}/sitemap.xml`);
     expect(sitemap).toContain(`${productionOrigin}/`);
     expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/`);
-    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/kali-linux.html`);
+    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/kali-linux`);
   });
 });

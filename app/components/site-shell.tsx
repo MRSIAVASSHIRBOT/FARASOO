@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
 type ThemeName = "lagoon" | "grove" | "clay" | "iris";
@@ -16,7 +16,7 @@ const atmospheres: { id: AtmosphereName; label: string; note: string }[] = [
 ];
 const navItems = [
   { to: "/", label: "خانه", end: true },
-  { to: "/resume", label: "رزومه", end: false },
+  { to: "/resume", label: "رزومه", end: false, prefetch: "render" },
   { to: "/academy", label: "آکادمی", end: false },
   { to: "/news", label: "خبر و مقاله", end: false },
   { to: "/workspace", label: "فضای کار", end: false },
@@ -32,6 +32,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [atmosphere, setAtmosphere] = useState<AtmosphereName>("studio");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const themePickerRef = useRef<HTMLDivElement>(null);
+  const themeTriggerRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
   // Read saved preferences before allowing the defaults to be written back.
@@ -68,17 +70,34 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setThemeOpen(false);
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+
+    document.querySelector<HTMLElement>("#primary-navigation [aria-current='page']")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
   }, [location.pathname]);
 
   useEffect(() => {
-    const closeMenusOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+    if (!themeOpen) return;
+
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (event.target instanceof Node && !themePickerRef.current?.contains(event.target)) {
         setThemeOpen(false);
       }
     };
-    window.addEventListener("keydown", closeMenusOnEscape);
-    return () => window.removeEventListener("keydown", closeMenusOnEscape);
-  }, []);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setThemeOpen(false);
+        themeTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [themeOpen]);
 
   return <div className="site-frame">
     <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
@@ -89,21 +108,26 @@ export function SiteShell({ children }: { children: ReactNode }) {
       
       <nav id="primary-navigation" className="primary-nav" aria-label="ناوبری اصلی">
         {navItems.map((item) => item.external
-          ? <a key={item.to} href={item.to} className="nav-link">{item.label}</a>
-          : <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
+          ? <a
+              key={item.to}
+              href={item.to}
+              className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}
+              aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}
+            >{item.label}</a>
+          : <NavLink key={item.to} to={item.to} end={item.end} prefetch={item.to === "/resume" ? "render" : "intent"} className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}>{item.label}</NavLink>)}
       </nav>
       <div className="header-actions">
         <button className="icon-button mode-toggle" type="button" onClick={() => setMode((value) => value === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "حالت روشن" : "حالت تاریک"} title={mode === "dark" ? "حالت روشن" : "حالت تاریک"}>{mode === "dark" ? <SunIcon /> : <MoonIcon />}</button>
-        <div className="theme-picker">
-          <button className="theme-trigger" type="button" aria-label="انتخاب رنگ و سبک نمایش" aria-expanded={themeOpen} aria-controls="theme-options" onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
-          {themeOpen && <div className="theme-menu" id="theme-options" role="group" aria-label="انتخاب رنگ و سبک"><div className="theme-menu-label">رنگ امضای فراسو</div>{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} aria-pressed={theme === item.id} onClick={() => { setTheme(item.id); }}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}<div className="theme-menu-divider" /><div className="theme-menu-label">حال‌وهوای طراحی</div><div className="atmosphere-options">{atmospheres.map((item) => <button className={`atmosphere-option ${atmosphere === item.id ? "is-selected" : ""}`} type="button" key={item.id} aria-pressed={atmosphere === item.id} onClick={() => setAtmosphere(item.id)}><strong>{item.label}</strong><small>{item.note}</small></button>)}</div></div>}
+        <div className="theme-picker" ref={themePickerRef}>
+          <button className="theme-trigger" type="button" ref={themeTriggerRef} aria-label="انتخاب رنگ و سبک نمایش" aria-expanded={themeOpen} aria-controls="theme-options" onClick={() => setThemeOpen((value) => !value)}><span className="theme-dot" /> پوسته <ChevronIcon /></button>
+          {themeOpen && <div className="theme-menu" id="theme-options" role="group" aria-label="انتخاب رنگ و سبک"><div className="theme-menu-label">رنگ امضای فراسو</div>{themes.map((item) => <button className={`theme-option ${theme === item.id ? "is-selected" : ""}`} type="button" key={item.id} aria-pressed={theme === item.id} onClick={() => setTheme(item.id)}><span className={`theme-swatch swatch-${item.id}`} /><span><strong>{item.label}</strong><small>{item.note}</small></span>{theme === item.id && <span className="theme-check">✓</span>}</button>)}<div className="theme-menu-divider" /><div className="theme-menu-label">حال‌وهوای طراحی</div><div className="atmosphere-options">{atmospheres.map((item) => <button className={`atmosphere-option ${atmosphere === item.id ? "is-selected" : ""}`} type="button" key={item.id} aria-pressed={atmosphere === item.id} onClick={() => setAtmosphere(item.id)}><strong>{item.label}</strong><small>{item.note}</small></button>)}</div></div>}
         </div>
         <Link to="/workspace" className="header-cta">بازکردن دفتر کار <ArrowIcon /></Link>
       </div>
     </header>
     <main id="main-content" tabIndex={-1} className="site-main">{children}</main>
     <footer className="site-footer">
-      <div className="footer-top"><div><span className="eyebrow">A PLACE TO THINK & BUILD</span><h2>از یادگیری تا ساختن؛ <em>یک قدم جلوتر.</em></h2></div><Link to="/" className="footer-mark" aria-label="بازگشت به خانه">ف</Link></div>
+      <div className="footer-top"><div><span className="eyebrow">A PLACE TO THINK & BUILD</span><h2>از یادگیری تا ساختن؛ <em>یک قدم جلوتر.</em></h2></div><Link to="/" className="footer-mark" aria-label="بازگشت به خانه"><svg className="footer-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" /><path d="M24 3v8m0 26v8M3 24h8m26 0h8M9.2 9.2l5.7 5.7m18.2 18.2 5.7 5.7m0-29.4-5.7 5.7M14.9 33.1l-5.7 5.7" /></svg></Link></div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} فراسو · MR_SIAVASH_AI</span><span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span><div className="footer-legal-links"><Link to="/telegram">ربات تلگرام</Link><Link to="/privacy">حریم خصوصی</Link><Link to="/terms">شرایط استفاده</Link><Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link></div></div>
     </footer>
   </div>;

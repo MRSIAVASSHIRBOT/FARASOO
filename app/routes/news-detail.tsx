@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/news-detail";
+import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedArticleBySlug } from "../lib/editorial-repository";
 import { buildTelegramArticleChatUrl } from "../lib/content";
@@ -23,10 +24,15 @@ export async function loader({ params, context, request }: Route.LoaderArgs) {
   return { article, publicOrigin: new URL(request.url).origin };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => [
-  { title: loaderData?.article ? `${loaderData.article.title} | فراسو` : "خبر و مقاله | فراسو" },
-  { name: "description", content: loaderData?.article?.excerpt ?? "مطالب و یادداشت‌های فراسو." },
-];
+export const meta: Route.MetaFunction = ({ loaderData, location }) => {
+  const title = loaderData?.article ? `${loaderData.article.title} | فراسو` : "خبر و مقاله | فراسو";
+  const description = loaderData?.article?.excerpt ?? "مطالب و یادداشت‌های فراسو.";
+  return [
+    { title },
+    { name: "description", content: description },
+    ...createSocialMetadata(title, description, location.pathname, "article"),
+  ];
+};
 
 export default function NewsDetail({ loaderData }: Route.ComponentProps) {
   const { article } = loaderData;

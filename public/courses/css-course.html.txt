@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'></text></svg>"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CSS از صفر - دورهٔ کامل دستور به دستور</title>
+<style>
+:root{--night:#0a0510;--surface:#17101f;--raised:#221630;--main:#ec4899;--light:#f9a8d4;--dim:#b39ab0;--faint:#7d6a8a;--text:#f7eef6;--ok:#4ade80;--mono:ui-monospace,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--night);color:var(--text);font-family:'Vazirmatn',system-ui,sans-serif;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.o1{width:420px;height:420px;background:rgba(236,72,153,.14);top:-120px;right:-100px;animation:float 14s ease-in-out infinite}
+.o2{width:360px;height:360px;background:rgba(168,85,247,.12);bottom:-120px;left:-80px;animation:float 18s ease-in-out infinite reverse}
+@keyframes float{50%{transform:translateY(40px) translateX(-20px)}}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px;position:relative;z-index:1}
+header{text-align:center;padding:48px 0 28px}
+.tag{display:inline-block;font-size:13px;color:var(--light);border:1px solid rgba(236,72,153,.35);border-radius:99px;padding:6px 18px;background:rgba(236,72,153,.08)}
+h1{font-size:clamp(30px,5.5vw,50px);margin:18px 0 10px;font-weight:800}
+h1 span{background:linear-gradient(90deg,#ec4899,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);max-width:680px;margin:0 auto;line-height:2}
+.start{margin-top:28px;background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff;font-weight:700;border:none;border-radius:14px;padding:15px 44px;font-size:17px;cursor:pointer;font-family:inherit;box-shadow:0 8px 30px rgba(236,72,153,.3);transition:transform .2s}
+.start:hover{transform:translateY(-3px)}
+.studio{display:none;grid-template-columns:280px 1fr;gap:18px;margin-top:24px}.studio.on{display:grid}
+@media(max-width:900px){.studio{grid-template-columns:1fr}}
+.chapters{background:rgba(23,16,31,.8);backdrop-filter:blur(10px);border:1px solid rgba(236,72,153,.15);border-radius:18px;padding:14px;align-self:start}
+.chapters h3{font-size:14px;color:var(--faint);margin-bottom:10px}
+.ch{display:flex;gap:10px;padding:11px;border-radius:12px;cursor:pointer;align-items:center;transition:background .2s}
+.ch:hover{background:var(--raised)}.ch.active{background:rgba(236,72,153,.14)}
+.ch .num{width:32px;height:32px;border-radius:10px;background:rgba(236,72,153,.15);color:var(--light);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ch.active .num{background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff;font-weight:700}
+.ch .t{font-size:13.5px}.ch .d{font-size:11px;color:var(--faint)}
+.player{background:rgba(23,16,31,.85);backdrop-filter:blur(10px);border:1px solid rgba(236,72,153,.15);border-radius:18px;overflow:hidden}
+.stage{background:linear-gradient(160deg,#1d1226,#0d0713);padding:26px 24px;min-height:100px}
+.scene-tag{font-size:12px;color:var(--main);margin-bottom:8px}
+.sub-title{font-size:18px;line-height:1.9;animation:fadein .5s ease}
+.note{font-size:13px;color:var(--dim);margin-top:8px}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.codebox,.terminal{font-family:var(--mono);direction:ltr;text-align:left;padding:14px 18px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.codebox{background:#120a1a;border-top:1px solid rgba(236,72,153,.15);min-height:170px;color:#f0e0ee}
+.terminal{background:#0a050f;border-top:1px solid rgba(236,72,153,.15);min-height:80px;color:#d9c4d8}
+.cur{display:inline-block;width:8px;height:15px;background:var(--main);vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bar{height:6px;background:var(--raised);cursor:pointer}.bar .fill{height:100%;background:linear-gradient(90deg,#ec4899,#a855f7);width:0%}
+.controls{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+button.c{background:var(--raised);border:1px solid rgba(236,72,153,.2);color:var(--text);border-radius:10px;padding:8px 15px;cursor:pointer;font-family:inherit;font-size:13px;transition:all .2s}
+button.c:hover{background:rgba(236,72,153,.2)}
+button.c.play{background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff;font-weight:700;min-width:86px}
+.time{font-size:12px;color:var(--dim);margin-inline-start:auto}
+.lesson{margin-top:18px;background:rgba(23,16,31,.85);backdrop-filter:blur(10px);border:1px solid rgba(236,72,153,.15);border-radius:18px;padding:18px}
+.lesson h2{font-size:17px;margin-bottom:4px}.lesson .lh{color:var(--faint);font-size:12.5px;margin-bottom:14px}
+.cmd-card{background:var(--raised);border:1px solid rgba(236,72,153,.12);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.cmd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cmd-name{font-family:var(--mono);direction:ltr;color:var(--main);font-size:15px;background:#120a1a;padding:3px 10px;border-radius:7px}
+.cmd-en{font-size:12px;color:var(--light);direction:ltr}
+.cmd-exp{font-size:14px;line-height:2}
+.cmd-ex{font-size:13px;color:var(--dim);margin-top:8px;line-height:1.9}
+.cmd-ex code{font-family:var(--mono);direction:ltr;display:inline-block;background:#120a1a;color:var(--light);padding:1px 7px;border-radius:6px;font-size:12px}
+.hint{font-size:12px;color:var(--faint);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="wrap">
+<header>
+<span class="tag"> دورهٔ آموزش صفر تا صد CSS - دستور به دستور</span>
+<h1>CSS را از <span>صفر</span> یاد بگیر</h1>
+<p class="sub">۶ فصل: قاعدهٔ CSS، سلکتورها، رنگ و متن، box model و فضاسازی، فلکس‌باکس و در نهایت پروژهٔ واقعی. زیر ویدیو، درس متنی کامل برای هر دستور.</p>
+<button class="start" id="startBtn">شروع دوره</button>
+</header>
+<div class="studio" id="studio">
+<aside class="chapters"><h3>فصل‌ها</h3><div id="chList"></div></aside>
+<main>
+<div class="player">
+<div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+<div class="stage"><div class="scene-tag" id="sceneTag"></div><div class="sub-title" id="sub"></div><div class="note" id="note"></div></div>
+<div class="codebox" id="code"></div>
+<div class="terminal" id="term"></div>
+<div class="controls">
+<button class="c play" id="playBtn">پخش</button><button class="c" id="backBtn">-۵s</button><button class="c" id="fwdBtn">+۵s</button><button class="c" id="speedBtn">سرعت ۱×</button><button class="c" id="restartBtn">از اول</button><span class="time" id="time"></span>
+</div>
+</div>
+<div class="lesson" id="lesson"><h2>📚 درس متنی این فصل</h2><p class="lh">هر دستوری که در ویدیو دیدی، اینجا با توضیح کامل و مثال آمده</p><div id="lessonList"></div></div>
+</main>
+</div>
+<p class="hint">پخش/توقف با Space، پرش ۵ ثانیه با کلیدهای چپ و راست</p>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const FA=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fmt=s=>FA(Math.floor(s/60))+':'+FA(String(Math.floor(s%60)).padStart(2,'0'));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const chapters=[
+{id:1,title:'CSS چیست و شروع کار',tag:'مطلق صفر',dur:100,scenes:[
+{at:0,sub:'CSS زبانی است که ظاهر صفحه را می‌سازد؛ HTML اسکلت است، CSS رنگ و پوست.',code:'h1 {\n  color: gold;\n}',note:'CSS مخفف Cascading Style Sheets است.'},
+{at:12,sub:'قاعدهٔ CSS سه بخش دارد: سلکتور، آکولاد، و جفت خاصیت:مقدار.',cmd:'selector { }',en:'selector - تلفظ: سِلِکتور',exp:'سلکتور تعیین می‌کند کدام عنصر HTML هدف است. داخل آکولاد، خاصیت‌ها با علامت دونقطه و مقدار نوشته می‌شوند و هر خط با ; تمام می‌شود.',ex:'مثال: <code>h1 { color: gold; }</code> یعنی همهٔ h1ها طلایی شوند.'},
+{at:24,sub:'خاصیت color رنگ متن را تعیین می‌کند.',cmd:'color',en:'color - تلفظ: کالِر',exp:'خاصیت color رنگ متن عناصر را تعیین می‌کند. می‌تواند نام رنگ، کد hex یا rgb باشد.',ex:'مثال: <code>color: red;</code> یا <code>color: #ff0000;</code> یا <code>color: rgb(255,0,0);</code> هر سه قرمز می‌دهند.'},
+{at:36,sub:'خاصیت font-size اندازهٔ متن را تعیین می‌کند.',cmd:'font-size',en:'font-size - تلفظ: فانت-سایز',exp:'اندازهٔ فونت را مشخص می‌کند. واحد px یعنی پیکسل. مقادیر رایج: متن بدنه 16px، تیترها 24 تا 48px.',ex:'مثال: <code>font-size: 32px;</code> متن را ۳۲ پیکسلی می‌کند.'},
+{at:48,sub:'حالا اولین قاعدهٔ کامل را اجرا می‌کنیم.',code:'h1 {\n  color: gold;\n  font-size: 32px;\n}',note:'یادت باشد: هر خط خاصیت با ; تمام شود.'},
+{at:60,sub:'برای وصل کردن CSS به HTML، سه راه داریم؛ بهترین راه فایل جداگانه است.',code:'/* روش ۱: داخل head صفحات */\n<link rel="stylesheet" href="style.css">\n\n/* روش ۲: درون‌خطی */\n<h1 style="color: gold">salam</h1>\n\n/* روش ۳: داخل تگ style */\n<style> h1 { color: gold; } </style>',note:'همیشه روش ۱ را انتخاب کن.'},
+{at:76,sub:'کامنت در CSS با /* */ نوشته می‌شود و اجرا نمی‌شود.',code:'/* این یک کامنت است */\np {\n  color: white; /* کامنت کنار کد */\n}',note:'برای توضیح‌دادن کدت از کامنت استفاده کن.'},
+{at:88,sub:'جمع فصل ۱: قاعده، سلکتور، خاصیت، مقدار، سمی‌کالن. حالا سراغ سلکتورها می‌رویم.',code:'/* اسکلت کلی CSS */\nselector {\n  property: value;\n}'}]},
+{id:2,title:'سلکتورها',tag:'انتخاب عناصر',dur:100,scenes:[
+{at:0,sub:'سلکتور تگی یعنی همهٔ عناصر با آن تگ انتخاب می‌شوند.',cmd:'Tag selector',en:'tag selector - تلفظ: تگ-سِلِکتور',exp:'نام تگ را بنویس تا همهٔ عناصر آن تگ انتخاب شوند؛ مثل p برای همهٔ پاراگراف‌ها.',ex:'مثال: <code>p { color: blue; }</code> همهٔ پاراگراف‌های صفحه آبی می‌شوند.'},
+{at:12,sub:'سلکتور کلاس با نقطه شروع می‌شود و روی چند عنصر با همان کلاس اثر می‌گذارد.',cmd:'.class',en:'class selector - تلفظ: کلاس-سِلِکتور',exp:'کلاس را می‌توان به چند عنصر داد. در HTML با class="..." و در CSS با نقطه هدف می‌کنیم.',ex:'مثال: <code>.card { color: blue; }</code> همهٔ عناصرِ دارای کلاس card را آبی می‌کند.'},
+{at:24,sub:'سلکتور آیدی با # نوشته می‌شود و فقط یک عنصر را هدف می‌گیرد.',cmd:'#id',en:'id selector - تلفظ: آیدی-سِلِکتور',exp:'آیدی باید در صفحه یکتا باشد. در HTML با id="..." و در CSS با # هدف می‌کنیم.',ex:'مثال: <code>#header { color: blue; }</code> فقط عنصرِ با آیدی header را آبی می‌کند.'},
+{at:36,sub:'سلکتور ستاره یعنی همهٔ عناصر صفحه.',cmd:'* { }',en:'universal selector - تلفظ: یونیورسال-سِلِکتور',exp:'ستاره همهٔ عناصر صفحه را انتخاب می‌کند؛ بیشتر برای ریست‌کردن تنظیمات پیش‌فرض مرورگر به کار می‌رود.',ex:'مثال: <code>* { margin: 0; }</code> حاشیهٔ پیش‌فرض همهٔ عناصر را صفر می‌کند.'},
+{at:48,sub:'سلکتور مرکب یعنی عنصر داخل عنصر؛ با فاصله.',cmd:'A B',en:'descendant selector - تلفظ: دیسندنت-سِلِکتور',exp:'با فاصله بین دو سلکتور می‌گوییم عنصر B که داخل A است را انتخاب کن.',ex:'مثال: <code>.card p { color: gray; }</code> فقط پاراگراف‌های داخل کلاس card را خاکستری می‌کند.'},
+{at:60,sub:'hover یعنی وقتی موس روی عنصر می‌رود.',cmd:':hover',en:'pseudo-class hover - تلفظ: هاوِر',exp:'pseudo-classها حالت‌های خاص را انتخاب می‌کنند. :hover یعنی وقتی موس روی عنصر است.',ex:'مثال: <code>button:hover { color: gold; }</code> دکمه در لحظهٔ hover طلایی می‌شود.'},
+{at:76,sub:'همهٔ این سلکتورها را کنار هم اجرا می‌کنیم.',code:'* { margin: 0; }\nh1 { color: navy; }\n.card { color: blue; }\n#header { color: red; }\n.card p { color: gray; }\nbutton:hover { color: gold; }',note:'بعداً در فصل ۶ همین‌ها را در پروژه واقعی می‌بینیم.'},
+{at:88,sub:'توجه: اولویت CSS دارد. آیدی از کلاس قوی‌تر است، کلاس از تگ.',code:'/* تگ اولویت ۱ */\np { color: gray; }\n/* کلاس اولویت ۲ - قوی‌تر */\n.text { color: blue; }\n/* آیدی اولویت ۳ - قوی‌ترین */\n#main { color: red; }',note:'به این ترتیب specificity می‌گویند.'}]},
+{id:3,title:'رنگ‌ها و متن',tag:'استایل‌دهی',dur:100,scenes:[
+{at:0,sub:'رنگ در CSS با نام، hex یا rgb نوشته می‌شود.',cmd:'color',en:'color - تلفظ: کالِر',exp:'سه فرمت رایج: نام انگلیسی، کد شش‌رقمی hex، یا تابع rgb(قرمز، سبز، آبی).',ex:'مثال: <code>color: #3498db;</code> رنگ آبی زیبای توییتری می‌دهد.'},
+{at:12,sub:'پس‌زمینه با background-color رنگ می‌شود.',cmd:'background-color',en:'background-color - تلفظ: بک‌گراند-کالِر',exp:'رنگ پشتِ عنصر را تعیین می‌کند. روی کل صفحه هم می‌توان با body { background-color: ... } اعمال کرد.',ex:'مثال: <code>body { background-color: #1a1a2e; }</code> پس‌زمینهٔ کل صفحه را تیره می‌کند.'},
+{at:24,sub:'text-align جهت متن را تعیین می‌کند.',cmd:'text-align',en:'text-align - تلفظ: تکست-اَلاین',exp:'متن را چپ (left)، راست (right)، وسط (center) یا وسط‌چین از دو طرف (justify) می‌کند.',ex:'مثال: <code>h1 { text-align: center; }</code> تیتر را وسط‌چین می‌کند.'},
+{at:36,sub:'font-weight سنگینی حروف را تعیین می‌کند.',cmd:'font-weight',en:'font-weight - تلفظ: فانت-وِیت',exp:'مقادیر: 400 یعنی نرمال، 700 یعنی بولد (حرف‌ضخیم). می‌توانی با مقدار 100 تا 900 ظریف‌کاری کنی.',ex:'مثال: <code>h1 { font-weight: 700; }</code> متن را بولد می‌کند.'},
+{at:48,sub:'line-height فاصلهٔ بین خطوط است.',cmd:'line-height',en:'line-height - تلفظ: لاین-هِایت',exp:'ارتفاع هر خط متن را تعیین می‌کند. مقدار 1.6 تا 2 برای متن فارسی خوانایی عالی می‌دهد.',ex:'مثال: <code>p { line-height: 2; }</code> فاصلهٔ خطوط متن را دوبرابر می‌کند.'},
+{at:60,sub:'text-decoration خط روی متن اضافه یا حذف می‌کند.',cmd:'text-decoration',en:'text-decoration - تلفظ: تکست-دِکورِیشن',exp:'مقادیر: underline (خط زیر)، none (بدون خط)، line-through (خط وسط).',ex:'مثال: <code>a { text-decoration: none; }</code> خط زیر لینک را حذف می‌کند.'},
+{at:76,sub:'همهٔ این‌ها را با هم اجرا می‌کنیم.',code:'body {\n  background-color: #1a1a2e;\n  color: #eaeaea;\n}\nh1 {\n  color: #3498db;\n  text-align: center;\n  font-weight: 700;\n}\np {\n  line-height: 2;\n}\na { text-decoration: none; }',note:'این ترکیب پایهٔ همهٔ سایت‌های تیره است.'},
+{at:88,sub:'جمع فصل ۳: رنگ، پس‌زمینه، ترازبندی، وزن فونت، فاصلهٔ خطوط. حالا سراغ فاصله‌ها می‌رویم.',code:'/* فرمول رنگ‌های تیره */\nbody { background-color: #1a1a2e; }\n.text { color: #eaeaea; }'}]},
+{id:4,title:'Box Model و فاصله‌ها',tag:'چیدمان',dur:100,scenes:[
+{at:0,sub:'هر عنصر در CSS یک جعبه است: محتوا، padding، border، margin.',cmd:'box model',en:'box model - تلفظ: باکس-مودِل',exp:'عنصر مثل یک جعبه است: محتوا داخل، padding فاصلهٔ داخل‌جعبه، border خط دور، margin فاصلهٔ از بیرون. این مهم‌ترین مفهوم CSS است.',ex:'مثال: <code>div { padding: 20px; border: 1px solid; margin: 10px; }</code>'},
+{at:12,sub:'padding فاصلهٔ داخل جعبه را می‌سازد.',cmd:'padding',en:'padding - تلفظ: پدینگ',exp:'فاصلهٔ بین محتوا و لبهٔ جعبه. می‌تواند یک مقدار برای هر چهار طرف، یا چهار مقدار برای بالا/راست/پایین/چپ بگیرد.',ex:'مثال: <code>.card { padding: 20px; }</code> محتوای داخل کارت را ۲۰ پیکسل از لبه‌ها فاصله می‌دهد.'},
+{at:24,sub:'margin فاصلهٔ جعبه از عناصر دیگر است.',cmd:'margin',en:'margin - تلفظ: مارجین',exp:'فاصلهٔ بیرونی جعبه. مقدار auto برای وسط‌چین‌کردن افقی عناصر عرض‌دار به کار می‌رود.',ex:'مثال: <code>.card { margin: 0 auto; }</code> کارت را افقی وسط صفحه می‌گذارد.'},
+{at:36,sub:'border خط دور جعبه است.',cmd:'border',en:'border - تلفظ: بوردر',exp:'خط دور عنصر با سه جزء: ضخامت، نوع (مثل solid)، رنگ. border-radius گوشه‌ها را گرد می‌کند.',ex:'مثال: <code>.card { border: 1px solid #ccc; border-radius: 12px; }</code>'},
+{at:48,sub:'width و height اندازهٔ جعبه را تعیین می‌کنند.',cmd:'width / height',en:'width - تلفظ: ویدث، height - تلفظ: هِایت',exp:'عرض و ارتفاع عنصر. درصد (%) یعنی نسبت به والد. max-width سقف عرض را تعیین می‌کند.',ex:'مثال: <code>.card { width: 100%; max-width: 400px; }</code> در موبایل تمام‌عرض، در دسکتاپ حداکثر ۴۰۰ پیکسل.'},
+{at:64,sub:'box-sizing: border-box حساب‌کردن را ساده می‌کند.',cmd:'box-sizing',en:'box-sizing - تلفظ: باکس-سایزینگ',exp:'مقدار border-box یعنی padding و border داخل محاسبهٔ width باشند؛ بدون این، اندازهٔ واقعی عناصر از چیزی که نوشتی بزرگ‌تر می‌شود.',ex:'مثال: <code>* { box-sizing: border-box; }</code> را همیشه در اول فایل CSS بنویس.'},
+{at:80,sub:'یک کارت کامل با box model می‌سازیم.',code:'* { box-sizing: border-box; }\n.card {\n  width: 100%;\n  max-width: 400px;\n  margin: 20px auto;\n  padding: 20px;\n  border: 1px solid #ccc;\n  border-radius: 12px;\n}',note:'این کارت را در پروژهٔ فصل ۶ زیاد می‌بینیم.'},
+{at:90,sub:'جمع فصل ۴: جعبه، padding، margin، border، عرض و ارتفاع. حالا سراغ چیدمان حرفه‌ای می‌رویم.',code:'/* فرمول کارت وسط‌چین */\n.card { width: 400px; margin: 0 auto; }'}]},
+{id:5,title:'Flexbox و چیدمان',tag:'چیدمان',dur:100,scenes:[
+{at:0,sub:'flexbox روش مدرن کنار هم گذاشتن عناصر است.',cmd:'display: flex',en:'flex - تلفظ: فِلِکس',exp:'با display: flex عنصر والد به حالت فلکس می‌رود و فرزندانش کنار هم می‌نشینند. قوی‌ترین ابزار چیدمان CSS است.',ex:'مثال: <code>.row { display: flex; }</code> بچه‌های .row کنار هم می‌شینند.'},
+{at:14,sub:'justify-content ترازبندی در محور اصلی است.',cmd:'justify-content',en:'justify-content - تلفظ: جاستیفای-کانتنت',exp:'فرزندان را در محور افقی (یا اصلی فلکس) می‌چیند: flex-start، center، space-between، space-around.',ex:'مثال: <code>.row { display: flex; justify-content: space-between; }</code> فرزندان را با فاصلهٔ مساوی از دو طرف می‌پخش می‌کند.'},
+{at:28,sub:'align-items ترازبندی در محور عمودی است.',cmd:'align-items',en:'align-items - تلفظ: اَلاین-آیتِمز',exp:'فرزندان را در محور دوم (عمودی) می‌چیند: stretch، center، flex-start، flex-end.',ex:'مثال: <code>.row { display: flex; align-items: center; }</code> فرزندان را عمودی وسط می‌کند.'},
+{at:42,sub:'flex-direction جهت محور اصلی را می‌چرخاند.',cmd:'flex-direction',en:'flex-direction - تلفظ: فِلِکس-دایرِکشن',exp:'row یعنی افقی، column یعنی عمودی. برای ریسپانسیو کردن، در موبایل به column تغییرش می‌دهیم.',ex:'مثال: <code>.row { flex-direction: column; }</code> فرزندان زیر هم می‌شینند.'},
+{at:56,sub:'gap فاصلهٔ بین فرزندان فلکس است.',cmd:'gap',en:'gap - تلفظ: گپ',exp:'فاصلهٔ بین فرزندان فلکس یا گرید. دیگر لازم نیست با margin فاصله بسازی.',ex:'مثال: <code>.row { display: flex; gap: 16px; }</code> فرزندان با فاصلهٔ ۱۶ پیکسل کنار هم می‌شینند.'},
+{at:70,sub:'media query یعنی استایل برای سایزهای مختلف صفحه.',cmd:'@media',en:'media query - تلفظ: می‌دیا-کوئری',exp:'با @media می‌گوییم وقتی صفحه کوچک‌تر از X شد، این استایل‌ها اعمال شوند. پایهٔ ریسپانسیو بودن است.',ex:'مثال: <code>@media (max-width: 600px) { .row { flex-direction: column; } }</code> در موبایل فرزندان زیر هم می‌شینند.'},
+{at:86,sub:'جمع فصل ۵: فلکس، ترازبندی، جهت، gap، media query. همه‌چیز برای پروژهٔ نهایی آماده است.',code:'/* ناوبار فلکسی */\n.nav {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}'}]},
+{id:6,title:'پروژه: صفحهٔ شخصی',tag:'پروژهٔ نهایی',dur:110,scenes:[
+{at:0,sub:'پروژهٔ نهایی: یک صفحهٔ شخصی کامل با هدر، کارت پروفایل، کارت‌های مهارت و فرم تماس.',code:'/* ساختار پروژه:\n- header: ناوبار\n- hero: معرفی\n- skills: کارت‌های مهارت\n- contact: فرم تماس */',note:'هر چیزی که در فصل‌های قبل یاد گرفتیم اینجا استفاده می‌شود.'},
+{at:12,sub:'اول ریست و متغیرهای پایه؛ مثل ساختن فونداسیون ساختمان.',code:'* {\n  margin: 0;\n  box-sizing: border-box;\n}\nbody {\n  font-family: Vazirmatn, sans-serif;\n  background-color: #1a1a2e;\n  color: #eaeaea;\n}',note:'ریستِ اول همهٔ حاشیه‌های پیش‌فرض مرورگر را صفر می‌کند.'},
+{at:26,sub:'ناوبار فلکسی: لوگو سمت راست، لینک‌ها سمت چپ.',code:'.nav {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 16px 32px;\n  background-color: #16213e;\n}',note:'همان فرمول فصل ۵، حالا در پروژه واقعی.'},
+{at:40,sub:'کارت پروفایل: ترکیب box model و رنگ و گردی.',code:'.profile {\n  max-width: 400px;\n  margin: 40px auto;\n  padding: 32px;\n  background-color: #16213e;\n  border-radius: 16px;\n  text-align: center;\n}',note:'دقت کن: margin: 40px auto برای وسط‌چین.'},
+{at:56,sub:'آواتار گرد با border-radius و تصویر.',code:'.avatar {\n  width: 100px;\n  height: 100px;\n  border-radius: 50%;\n  object-fit: cover;\n  border: 3px solid #3498db;\n}',note:'border-radius: 50% دایرهٔ کامل می‌سازد.'},
+{at:70,sub:'کارت‌های مهارت: گرید فلکسی با فاصلهٔ مساوی.',code:'.skills {\n  display: flex;\n  justify-content: center;\n  gap: 16px;\n  flex-wrap: wrap;\n}\n.skill {\n  padding: 12px 24px;\n  background-color: #0f3460;\n  border-radius: 99px;\n  color: #3498db;\n}',note:'flex-wrap: wrap یعنی در موبایل برو خط بعد.'},
+{at:84,sub:'فرم تماس: input ها با استایل تمیز.',code:'input, textarea {\n  width: 100%;\n  padding: 12px;\n  margin-bottom: 12px;\n  background-color: #0f3460;\n  border: 1px solid #3498db;\n  border-radius: 8px;\n  color: #eaeaea;\n}',note:'border-color آبی حس فناوری می‌دهد.'},
+{at:96,sub:'دکمه با hover: همان لحظه‌ای که یاد گرفتی، در اثر می‌گذارد.',code:'button {\n  padding: 12px 32px;\n  background-color: #3498db;\n  color: #fff;\n  border: none;\n  border-radius: 8px;\n  cursor: pointer;\n}\nbutton:hover {\n  background-color: #21618c;\n}',note:'cursor: pointer یعنی موس دستی شود.'},
+{at:106,sub:'ریسپانسیو: در موبایل همه‌چیز زیر هم می‌شیند.',code:'@media (max-width: 600px) {\n  .skills { flex-direction: column; align-items: center; }\n  .profile { margin: 20px 16px; }\n}',note:'پروژهٔ تو تمام شد! حالا HTML خودت را بساز و این CSS را وصل کن.'}]}
+];
+const LESSONS={
+1:[{n:'selector { }',en:'selector - تلفظ: سِلِکتور',x:'سلکتور تعیین می‌کند کدام عنصر HTML هدف است. داخل آکولاد، خاصیت‌ها با دونقطه و مقدار نوشته می‌شوند و هر خط با ; تمام می‌شود.',e:'مثال: <code>h1 { color: gold; }</code> یعنی همهٔ h1ها طلایی شوند.'},
+{n:'color',en:'color - تلفظ: کالِر',x:'رنگ متن را تعیین می‌کند. می‌تواند نام رنگ، کد hex یا rgb باشد.',e:'مثال: <code>color: #ff0000;</code> قرمز خالص است.'},
+{n:'font-size',en:'font-size - تلفظ: فانت-سایز',x:'اندازهٔ فونت را مشخص می‌کند. واحد px یعنی پیکسل.',e:'مثال: <code>font-size: 32px;</code> متن را ۳۲ پیکسلی می‌کند.'},
+{n:'<link>',en:'link - تلفظ: لینک',x:'در HTML با تگ link فایل CSS را به صفحه وصل می‌کنیم. rel="stylesheet" و href آدرس فایل.',e:'مثال: <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>'},
+{n:'/* */',en:'comment - تلفظ: کامنت',x:'کامنت بین /* و */ نوشته می‌شود و اجرا نمی‌شود؛ برای توضیح کد است.',e:'مثال: <code>/* این بخش برای هدر است */</code>'}],
+2:[{n:'Tag selector',en:'تگ - تلفظ: سِلِکتور',x:'نام تگ را بنویس تا همهٔ عناصر آن تگ انتخاب شوند.',e:'مثال: <code>p { color: blue; }</code> همهٔ پاراگراف‌ها آبی می‌شوند.'},
+{n:'.class',en:'class selector - تلفظ: کلاس-سِلِکتور',x:'کلاس را می‌توان به چند عنصر داد. در CSS با نقطه شروع می‌شود.',e:'مثال: <code>.card { color: blue; }</code>'},
+{n:'#id',en:'id selector - تلفظ: آیدی-سِلِکتور',x:'آیدی در صفحه یکتاست و در CSS با # شروع می‌شود.',e:'مثال: <code>#header { color: red; }</code>'},
+{n:'* { }',en:'universal - تلفظ: یونیورسال',x:'ستاره همهٔ عناصر را انتخاب می‌کند؛ برای ریست به کار می‌رود.',e:'مثال: <code>* { margin: 0; }</code>'},
+{n:'A B',en:'descendant - تلفظ: دیسندنت',x:'با فاصله یعنی عنصر B داخل A.',e:'مثال: <code>.card p { color: gray; }</code>'},
+{n:':hover',en:'pseudo-class - تلفظ: هاوِر',x:'حالت وقتی موس روی عنصر است.',e:'مثال: <code>button:hover { color: gold; }</code>'}],
+3:[{n:'background-color',en:'تلفظ: بک‌گراند-کالِر',x:'رنگ پشتِ عنصر را تعیین می‌کند.',e:'مثال: <code>body { background-color: #1a1a2e; }</code>'},
+{n:'text-align',en:'تلفظ: تکست-اَلاین',x:'متن را چپ/راست/وسط می‌کند. مقادیر: left، right، center، justify.',e:'مثال: <code>h1 { text-align: center; }</code>'},
+{n:'font-weight',en:'تلفظ: فانت-وِیت',x:'سنگینی حروف: 400 نرمال، 700 بولد.',e:'مثال: <code>h1 { font-weight: 700; }</code>'},
+{n:'line-height',en:'تلفظ: لاین-هِایت',x:'فاصلهٔ بین خطوط. 1.6 تا 2 برای فارسی عالی است.',e:'مثال: <code>p { line-height: 2; }</code>'},
+{n:'text-decoration',en:'تلفظ: تکست-دِکورِیشن',x:'خط روی متن: underline، none، line-through.',e:'مثال: <code>a { text-decoration: none; }</code>'}],
+4:[{n:'padding',en:'تلفظ: پدینگ',x:'فاصلهٔ داخل جعبه بین محتوا و لبه.',e:'مثال: <code>.card { padding: 20px; }</code>'},
+{n:'margin',en:'تلفظ: مارجین',x:'فاصلهٔ بیرونی جعبه. auto برای وسط‌چین افقی.',e:'مثال: <code>.card { margin: 0 auto; }</code>'},
+{n:'border',en:'تلفظ: بوردر',x:'خط دور عنصر: ضخامت، نوع، رنگ.',e:'مثال: <code>.card { border: 1px solid #ccc; }</code>'},
+{n:'border-radius',en:'تلفظ: بوردر-رِیدیس',x:'گردی گوشه‌ها. 50% دایرهٔ کامل می‌سازد.',e:'مثال: <code>.card { border-radius: 12px; }</code>'},
+{n:'box-sizing',en:'تلفظ: باکس-سایزینگ',x:'border-box یعنی padding و border داخل محاسبهٔ width باشند.',e:'مثال: <code>* { box-sizing: border-box; }</code>'},
+{n:'width / height',en:'تلفظ: ویدث / هِایت',x:'عرض و ارتفاع عنصر. max-width سقف عرض.',e:'مثال: <code>.card { width: 100%; max-width: 400px; }</code>'}],
+5:[{n:'display: flex',en:'تلفظ: فِلِکس',x:'والد را فلکس می‌کند و فرزندان کنار هم می‌شینند.',e:'مثال: <code>.row { display: flex; }</code>'},
+{n:'justify-content',en:'تلفظ: جاستیفای-کانتنت',x:'ترازبندی فرزندان در محور اصلی: center، space-between و ...',e:'مثال: <code>.row { justify-content: space-between; }</code>'},
+{n:'align-items',en:'تلفظ: اَلاین-آیتِمز',x:'ترازبندی در محور دوم: center، stretch و ...',e:'مثال: <code>.row { align-items: center; }</code>'},
+{n:'flex-direction',en:'تلفظ: فِلِکس-دایرِکشن',x:'row افقی، column عمودی.',e:'مثال: <code>.row { flex-direction: column; }</code>'},
+{n:'gap',en:'تلفظ: گپ',x:'فاصلهٔ بین فرزندان فلکس یا گرید.',e:'مثال: <code>.row { gap: 16px; }</code>'},
+{n:'@media',en:'تلفظ: می‌دیا-کوئری',x:'استایل برای سایزهای مختلف صفحه؛ پایهٔ ریسپانسیو.',e:'مثال: <code>@media (max-width: 600px) { .row { flex-direction: column; } }</code>'}],
+6:[{n:'flex-wrap: wrap',en:'تلفظ: فِلِکس-رَپ',x:'اگر فرزندان جا نشدند به خط بعد بروند.',e:'مثال: <code>.skills { flex-wrap: wrap; }</code>'},
+{n:'object-fit: cover',en:'تلفظ: آبجکت-فیت',x:'تصویر داخل قاب برش طبیعی می‌خورد.',e:'مثال: <code>.avatar { object-fit: cover; }</code>'},
+{n:'cursor: pointer',en:'تلفظ: کِرسِر-پوینتِر',x:'موس روی دکمه دستی می‌شود.',e:'مثال: <code>button { cursor: pointer; }</code>'},
+{n:'ترکیب نهایی',en:'- ',x:'همهٔ مفاهیم ۶ فصل در یک پروژه: ریست، کلاس، رنگ، box model، فلکس، media query.',e:'مثال: کل فایل style.css پروژه را خودت بنویس و روی هاست بگذار.'}]
+};
+let cur=0,playing=false,t=0,speed=1,timer=null;
+function ch(){return chapters[cur]}
+function sceneAt(){const s=ch().scenes;let best=s[0];for(const sc of s)if(sc.at<=t)best=sc;return best}
+function renderChapters(){$('chList').innerHTML='';chapters.forEach((c,i)=>{const d=document.createElement('div');d.className='ch'+(i===cur?' active':'');d.innerHTML='<div class="num">'+FA(i+1)+'</div><div><div class="t">'+c.title+'</div><div class="d">'+c.tag+' - '+FA(c.dur)+' ثانیه</div></div>';d.onclick=()=>{stop();cur=i;t=0;renderChapters();renderScene();renderLesson();play()};$('chList').appendChild(d)})}
+function renderLesson(){const L=LESSONS[cur]||[];$('lessonList').innerHTML=L.map(c=>'<div class="cmd-card"><div class="cmd-head"><span class="cmd-name">'+c.n+'</span><span class="cmd-en">'+c.en+'</span></div><div class="cmd-exp">'+c.x+'</div><div class="cmd-ex">'+c.e+'</div></div>').join('')}
+let typeTimer=null;
+function renderScene(){const sc=sceneAt();const idx=ch().scenes.indexOf(sc);$('sceneTag').textContent='فصل '+FA(cur+1)+' - '+ch().title+' - جلسه '+FA(idx+1)+' از '+FA(ch().scenes.length);$('sub').textContent=sc.sub;$('note').textContent=sc.note||'';$('term').innerHTML=sc.out?esc(sc.out):'<span style="color:#5b6885">$ ...</span>';clearInterval(typeTimer);const code=esc(sc.code||'');let i=0;const el=$('code');el.innerHTML='';typeTimer=setInterval(()=>{i+=2;if(i>=code.length){el.innerHTML=code;clearInterval(typeTimer);return}el.innerHTML=code.slice(0,i)+'<span class="cur"></span>'},30)}
+function tick(){if(!playing)return;t+=speed*0.2;if(t>=ch().dur){stop();return}$('fill').style.width=(t/ch().dur*100)+'%';$('time').textContent=fmt(t)+' / '+fmt(ch().dur);const sc=sceneAt();if($('sub').dataset.at!=sc.at){$('sub').dataset.at=sc.at;renderScene()}}
+function play(){playing=true;$('playBtn').textContent='توقف';clearInterval(timer);timer=setInterval(tick,200)}
+function stop(){playing=false;$('playBtn').textContent='پخش';clearInterval(timer)}
+$('startBtn').onclick=()=>{$('studio').classList.add('on');$('startBtn').scrollIntoView({behavior:'smooth'});play()};
+$('playBtn').onclick=()=>playing?stop():play();
+$('backBtn').onclick=()=>{t=Math.max(0,t-5);renderScene()};
+$('fwdBtn').onclick=()=>{t=Math.min(ch().dur-1,t+5);renderScene()};
+$('restartBtn').onclick=()=>{t=0;renderScene();play()};
+$('speedBtn').onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;$('speedBtn').textContent='سرعت '+FA(speed)+'×'};
+$('bar').onclick=e=>{const r=e.target.getBoundingClientRect();t=(e.clientX-r.left)/r.width*ch().dur;renderScene()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();playing?stop():play()}if(e.key==='ArrowRight'){t=Math.max(0,t-5);renderScene()}if(e.key==='ArrowLeft'){t=Math.min(ch().dur-1,t+5);renderScene()}});
+renderChapters();renderScene();renderLesson();
+</script>
+</body>
+</html>

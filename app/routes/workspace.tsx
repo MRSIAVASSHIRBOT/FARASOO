@@ -10,18 +10,25 @@ import {
   MAX_WORKSPACE_LIBRARY_FILE_LENGTH,
   parseWorkspaceLibraryBackup,
   parseWorkspaceLibraryState,
-  serializeWorkspaceLibraryState,
 } from "../lib/workspace-library";
+import {
+  canAutosaveWorkspaceLibrary,
+  createWorkspaceAutosaver,
+  LEGACY_WORKSPACE_STORAGE_KEY,
+  WORKSPACE_STORAGE_KEY,
+} from "../lib/workspace-autosave";
 import type { WorkspaceLibrary } from "../lib/workspace-library";
 import type { Route } from "./+types/workspace";
+import { createSocialMetadata } from "../lib/seo";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "فضای کار | فراسو" },
-  { name: "description", content: "دفتر چندسندی برای یادداشت‌ها، پیش‌نویس‌ها و شکل‌دادن به ایده‌ها." },
+const pageTitle = "فضای کار | فراسو";
+const pageDescription = "دفتر چندسندی برای یادداشت‌ها، پیش‌نویس‌ها و شکل‌دادن به ایده‌ها.";
+export const meta: Route.MetaFunction = ({ location }) => [
+  { title: pageTitle },
+  { name: "description", content: pageDescription },
+  { name: "robots", content: "noindex,follow" },
+  ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
-
-const STORAGE_KEY = "fraso-workspace-library";
-const LEGACY_STORAGE_KEY = "fraso-workspace-draft";
 
 const starters = [
   "ایده‌ام را به مسئله و راه‌حل تبدیل کن",
@@ -29,7 +36,7 @@ const starters = [
   "یک موضوع را با مثال‌های ساده توضیح بده",
 ];
 
-type SaveState = "loading" | "saved" | "unavailable";
+type SaveState = "loading" | "pending" | "saved" | "unavailable";
 
 function createDocumentId(): string {
   try {
@@ -53,6 +60,23 @@ export default function Workspace() {
   const [search, setSearch] = useState("");
   const [titleDraft, setTitleDraft] = useState("");
   const backupInputRef = useRef<HTMLInputElement>(null);
+  const autosaverRef = useRef<ReturnType<typeof createWorkspaceAutosaver> | null>(null);
+  const lastScheduledLibraryRef = useRef<WorkspaceLibrary | null>(null);
+  const hydratedRef = useRef(hydrated);
+  hydratedRef.current = hydrated;
+  const storageNeedsRecoveryRef = useRef(storageNeedsRecovery);
+  storageNeedsRecoveryRef.current = storageNeedsRecovery;
+
+  function saveLibrary(nextLibrary: WorkspaceLibrary) {
+    setLibrary(nextLibrary);
+    if (!canAutosaveWorkspaceLibrary(hydratedRef.current, nextLibrary, storageNeedsRecoveryRef.current)) {
+      return;
+    }
+    const autosaver = autosaverRef.current;
+    if (!autosaver) return;
+    autosaver.schedule(nextLibrary);
+    lastScheduledLibraryRef.current = nextLibrary;
+  }
 
   const activeDocument = library?.documents.find(
     (document) => document.id === library.activeDocumentId,
@@ -69,7 +93,7 @@ export default function Workspace() {
 
   useEffect(() => {
     try {
-      const serialized = window.localStorage.getItem(STORAGE_KEY);
+      const serialized = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
       if (serialized !== null) {
         try {
           setLibrary(parseWorkspaceLibraryState(serialized));
@@ -81,7 +105,7 @@ export default function Workspace() {
           setSaveState("unavailable");
         }
       } else {
-        const legacyDraft = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+        const legacyDraft = window.localStorage.getItem(LEGACY_WORKSPACE_STORAGE_KEY);
         const initialDocument = createWorkspaceDocument(
           createDocumentId(),
           new Date().toISOString(),
@@ -100,15 +124,37 @@ export default function Workspace() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || !library || storageNeedsRecovery) return;
+    let autosaver: ReturnType<typeof createWorkspaceAutosaver> | null = null;
     try {
-      window.localStorage.setItem(STORAGE_KEY, serializeWorkspaceLibraryState(library));
-      // Remove the previous single-note value only after the new state is saved.
-      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-      setSaveState("saved");
+      autosaver = createWorkspaceAutosaver(window.localStorage, setSaveState);
+      autosaverRef.current = autosaver;
     } catch {
       setSaveState("unavailable");
     }
+
+    const flush = () => autosaver?.flush();
+    const flushWhenHidden = () => {
+      if (document.visibilityState === "hidden") autosaver?.flush();
+    };
+
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flushWhenHidden);
+
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      autosaver?.dispose();
+      if (autosaverRef.current === autosaver) autosaverRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canAutosaveWorkspaceLibrary(hydrated, library, storageNeedsRecovery)) return;
+    if (lastScheduledLibraryRef.current === library) return;
+    const autosaver = autosaverRef.current;
+    if (!autosaver) return;
+    autosaver.schedule(library);
+    lastScheduledLibraryRef.current = library;
   }, [library, hydrated, storageNeedsRecovery]);
 
   useEffect(() => {
@@ -128,7 +174,7 @@ export default function Workspace() {
       setBackupMessage("محدودیت اندازهٔ دفتر رسید؛ بخشی از متن را کوتاه کن یا از آن نسخهٔ پشتیبان بگیر.");
       return;
     }
-    setLibrary({
+    saveLibrary({
       ...library,
       documents: library.documents.map((document) =>
         document.id === activeDocument.id
@@ -146,7 +192,7 @@ export default function Workspace() {
       return;
     }
     const document = createWorkspaceDocument(createDocumentId());
-    setLibrary({
+    saveLibrary({
       activeDocumentId: document.id,
       documents: [document, ...library.documents],
     });
@@ -160,7 +206,7 @@ export default function Workspace() {
       return;
     }
     const documents = library.documents.filter((document) => document.id !== activeDocument.id);
-    setLibrary({ activeDocumentId: documents[0].id, documents });
+    saveLibrary({ activeDocumentId: documents[0].id, documents });
     setBackupMessage("یادداشت حذف شد.");
   }
 
@@ -168,7 +214,7 @@ export default function Workspace() {
     if (!library || !activeDocument) return;
     const title = titleDraft.trim().slice(0, 120) || "یادداشت تازه";
     setTitleDraft(title);
-    setLibrary({
+    saveLibrary({
       ...library,
       documents: library.documents.map((document) =>
         document.id === activeDocument.id
@@ -216,7 +262,7 @@ export default function Workspace() {
         setBackupMessage("بازیابی لغو شد؛ دفتر فعلی تغییر نکرد.");
         return;
       }
-      setLibrary(importedLibrary);
+      saveLibrary(importedLibrary);
       setStorageNeedsRecovery(false);
       setSearch("");
       setBackupMessage("دفتر از فایل پشتیبان بازیابی شد.");
@@ -232,7 +278,7 @@ export default function Workspace() {
       return;
     }
     const fresh = createBlankLibrary();
-    setLibrary(fresh);
+    saveLibrary(fresh);
     setStorageNeedsRecovery(false);
     setBackupMessage("دفتر تازه ساخته شد. یادداشت قبلی قابل‌بازیابی نیست مگر از نسخهٔ پشتیبان.");
   }
@@ -252,9 +298,11 @@ export default function Workspace() {
     ? "نیازمند بازیابی"
     : saveState === "saved"
       ? "ذخیره شد"
-      : saveState === "unavailable"
-        ? "ذخیره‌سازی در دسترس نیست"
-        : "در حال بازیابی";
+      : saveState === "pending"
+        ? "در انتظار ذخیره"
+        : saveState === "unavailable"
+          ? "ذخیره‌سازی در دسترس نیست"
+          : "در حال بازیابی";
 
   return <div className="page-wrap workspace-wrap">
     <section className="page-hero workspace-hero">
@@ -270,7 +318,7 @@ export default function Workspace() {
             <span className="eyebrow">PERSONAL LIBRARY / LOCAL</span>
             <h2>دفتر ایده‌ها</h2>
           </div>
-          <span className={`save-indicator ${saveState === "saved" ? "is-saving" : ""}`} role="status" aria-live="polite"><i />{saveLabel}</span>
+          <span className={`save-indicator ${saveState === "saved" ? "is-saving" : saveState === "pending" ? "is-pending" : saveState === "unavailable" ? "is-unavailable" : ""}`} role="status" aria-live="polite"><i />{saveLabel}</span>
         </div>
 
         {storageNeedsRecovery && <div className="workspace-recovery" role="alert">
@@ -290,7 +338,10 @@ export default function Workspace() {
             type="button"
             key={document.id}
             className={`workspace-document-tab ${document.id === library?.activeDocumentId ? "is-active" : ""}`}
-            onClick={() => setLibrary((current) => current ? { ...current, activeDocumentId: document.id } : current)}
+            onClick={() => {
+              if (!library) return;
+              saveLibrary({ ...library, activeDocumentId: document.id });
+            }}
             aria-pressed={document.id === library?.activeDocumentId}
           >
             <strong>{document.title}</strong>
@@ -302,7 +353,29 @@ export default function Workspace() {
         {activeDocument ? <>
           <div className="workspace-document-heading">
             <label className="sr-only" htmlFor="workspace-document-title">عنوان یادداشت فعال</label>
-            <input id="workspace-document-title" value={titleDraft} maxLength={120} onChange={(event) => setTitleDraft(event.target.value)} onBlur={commitDocumentTitle} onKeyDown={handleTitleKeyDown} aria-label="عنوان یادداشت فعال" />
+            <input
+              id="workspace-document-title"
+              value={titleDraft}
+              maxLength={120}
+              onChange={(event) => {
+                const title = event.target.value;
+                setTitleDraft(title);
+                // Persist non-empty title edits as they happen so pagehide/unmount
+                // can flush the latest title even if the field never blurs.
+                if (!library || !activeDocument || !title.trim()) return;
+                saveLibrary({
+                  ...library,
+                  documents: library.documents.map((document) =>
+                    document.id === activeDocument.id
+                      ? { ...document, title, updatedAt: new Date().toISOString() }
+                      : document,
+                  ),
+                });
+              }}
+              onBlur={commitDocumentTitle}
+              onKeyDown={handleTitleKeyDown}
+              aria-label="عنوان یادداشت فعال"
+            />
             <span className="workspace-document-count">{library?.documents.length ?? 0} / {MAX_WORKSPACE_DOCUMENTS}</span>
             <button type="button" className="copy-link-button workspace-delete-button" onClick={handleDeleteDocument} disabled={(library?.documents.length ?? 0) <= 1 || storageNeedsRecovery}>حذف یادداشت</button>
           </div>

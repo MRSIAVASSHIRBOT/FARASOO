@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-assessment";
+import { createSocialMetadata } from "../lib/seo";
 import { courseAssessments, scoreAssessment } from "../lib/assessments";
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -11,10 +12,15 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { assessment: courseAssessments[courseId] };
 }
 
-export const meta: Route.MetaFunction = ({ loaderData }) => [
-  { title: loaderData?.assessment.title + " | فراسو" },
-  { name: "description", content: "ارزیابی مفهومی و بازخورد آموزشی آکادمی فراسو." },
-];
+export const meta: Route.MetaFunction = ({ loaderData, location }) => {
+  const title = (loaderData?.assessment.title ?? "ارزیابی مفهومی") + " | فراسو";
+  const description = "ارزیابی مفهومی و بازخورد آموزشی آکادمی فراسو.";
+  return [
+    { title },
+    { name: "description", content: description },
+    ...createSocialMetadata(title, description, location.pathname),
+  ];
+};
 
 export default function AcademyAssessment({ loaderData }: Route.ComponentProps) {
   const { assessment } = loaderData;
@@ -34,7 +40,7 @@ export default function AcademyAssessment({ loaderData }: Route.ComponentProps) 
         <span className="eyebrow">FRASO ACADEMY / KNOWLEDGE CHECK</span>
         <h1>{assessment.title}</h1>
         <p className="page-lead">{assessment.introduction}</p>
-        <div className="assessment-progress"><span>{Object.keys(answers).length} از {assessment.questions.length} پرسش پاسخ داده شده</span><span>حد نصاب پیشنهادی: ۷۰٪</span></div>
+        <div className="assessment-progress" role="status" aria-live="polite" aria-atomic="true"><span>{Object.keys(answers).length.toLocaleString("fa-IR")} از {assessment.questions.length.toLocaleString("fa-IR")} پرسش پاسخ داده شده</span><span>حد نصاب پیشنهادی: ۷۰٪</span></div>
       </header>
 
       <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); if (Object.keys(answers).length === assessment.questions.length) setSubmitted(true); }}>
