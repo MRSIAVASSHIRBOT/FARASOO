@@ -73,6 +73,13 @@ describe("academy detail route bundle boundaries", () => {
     expect(markup).toContain("python-class-player");
   });
 
+  it("renders the isolated AI course frame on the AI track", async () => {
+    const markup = await renderAcademyDetail("ai");
+    expect(markup).toContain("academy-embedded-course-frame");
+    expect(markup).toContain("courses/ai-course-pto.html.gz");
+    expect(markup).toContain("sandbox=\"allow-scripts\"");
+  });
+
   it("does not render the Python class on unrelated learning tracks", async () => {
     const markup = await renderAcademyDetail("ai");
 

@@ -2,3 +2,9 @@
 # Their URLs change whenever the file content changes, so long-lived browser caching is safe.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/courses/*.html.gz
+  Content-Type: text/html; charset=utf-8
+  Content-Encoding: gzip
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
