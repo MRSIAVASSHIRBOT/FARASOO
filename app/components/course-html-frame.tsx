@@ -57,7 +57,7 @@ export function CourseHtmlFrame({ contentUrl, title, className }: CourseHtmlFram
   }, [contentUrl]);
 
   return (
-    <div className="academy-course-frame-wrap" aria-busy={!documentHtml && !error}>
+    <div className="academy-course-frame-wrap" data-course-url={contentUrl} aria-busy={!documentHtml && !error}>
       {!documentHtml && !error && <p className="academy-course-frame-status" role="status">در حال بارگذاری و آماده‌سازی محتوای دوره…</p>}
       {error && <p className="academy-course-frame-error" role="alert">{error}</p>}
       <iframe
