@@ -36,7 +36,7 @@
 
 ## مواردی که هنوز تأیید نشده‌اند
 
-- اجرای GitHub Actions Verify روی commit نهایی `ad1f90ad5c5320832cd5a47fa5629053f1bfe6f9` موفق شد: run `50976232878`؛ مراحل install dependencies و build/typecheck/test با موفقیت پایان یافت.
+- اجرای GitHub Actions Verify روی commit `ad1f90ad5c5320832cd5a47fa5629053f1bfe6f9` موفق شد: run `50976232878`؛ مراحل install dependencies و build/typecheck/test با موفقیت پایان یافت. پس از اصلاح sitemap و canonical، اجرای تازه روی commit `e47fcda604b1baffe0b70396b751fa21f6c9b2c2` آغاز شده و هنوز در حال اجراست: run `50977638295`.
 - بررسی مرورگر واقعی برای نمایش و دریافت OG image در Telegram، X و سایر crawlerها؛ پشتیبانی SVG بین crawlerها یکسان نیست. در صورت ناسازگاری باید PNG/JPEG raster ارائه شود.
 - اعتبارسنجی پاسخ HTTP همهٔ URLهای sitemap و canonicalهای زنده هنوز نیازمند آزمون میدانی است. در بازبینی ایستا، مسیر فایل مستقل کالی لینوکس با پسوند `.html` مشخص شد و sitemap/canonical/og:url همان فایل با مسیر فیزیکی هم‌تراز شدند.
 - آزمون انسانی صفحه‌خوان، صفحه‌کلید و دستگاه فیزیکی.
@@ -48,4 +48,4 @@
 
 ## محدودیت‌های انتشار
 
-این شاخه فقط پیشنهاد تغییرات است. هیچ deploy، تغییر secret، migration دیتابیس یا تغییر تنظیمات Production در این مرحله مجاز نیست. ادعای «اصلاح شد» تنها پس از CI و بررسی رفتاری مناسب معتبر است.
+این شاخه پیشنهاد تغییرات است و PR به‌صورت Draft باقی مانده است. Cloudflare به‌طور خودکار یک Preview برای commit `ad1f90ad5c5320832cd5a47fa5629053f1bfe6f9` ساخته است؛ این Preview انتشار Production نیست و پس از commitهای بعدی هنوز نسخهٔ تازهٔ آن تأیید نشده است. هیچ انتشار Production، تغییر secret یا migration دیتابیس انجام نشده است. ادعای «اصلاح شد» تنها پس از CI نهایی و بررسی رفتاری مناسب معتبر است.
