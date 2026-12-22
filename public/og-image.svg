@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">فراسو</title>
+  <desc id="desc">فراسو؛ یادگیری، اندیشیدن و مهندسی</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071b20"/>
+      <stop offset="1" stop-color="#123b42"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#72ead8"/>
+      <stop offset="1" stop-color="#21a99e"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#8bd8cf" stroke-opacity=".08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="930" cy="310" r="210" fill="none" stroke="#65d9cc" stroke-opacity=".12" stroke-width="2"/>
+  <circle cx="930" cy="310" r="160" fill="none" stroke="#65d9cc" stroke-opacity=".24" stroke-width="2"/>
+  <circle cx="930" cy="310" r="110" fill="none" stroke="#65d9cc" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M930 155 1085 310 930 465 775 310Z" fill="none" stroke="url(#accent)" stroke-width="5"/>
+  <circle cx="930" cy="310" r="18" fill="#72ead8"/>
+  <path d="M88 112H180" stroke="#72ead8" stroke-width="5" stroke-linecap="round"/>
+  <text x="88" y="290" fill="#f2fbf9" font-family="Tahoma, Arial, sans-serif" font-size="104" font-weight="700">فراسو</text>
+  <text x="92" y="370" fill="#a9d8d2" font-family="Tahoma, Arial, sans-serif" font-size="34">یادگیری، اندیشیدن و مهندسی</text>
+  <text x="92" y="470" fill="#72ead8" font-family="Arial, sans-serif" font-size="22" letter-spacing="5">LEARN  /  THINK  /  BUILD</text>
+  <text x="92" y="548" fill="#d4e7e4" fill-opacity=".7" font-family="Tahoma, Arial, sans-serif" font-size="20">آموزش فارسی در برنامه‌نویسی، هوش مصنوعی و مهندسی سیستم‌ها</text>
+</svg>
