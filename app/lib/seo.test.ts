@@ -15,9 +15,13 @@ describe("createSocialMetadata", () => {
       { property: "og:url", content: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/academy/ai" },
       { property: "og:title", content: "آکادمی | فراسو" },
       { property: "og:description", content: "مسیرهای یادگیری پروژه‌محور." },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/og-image.svg" },
+      { property: "og:image:alt", content: "فراسو؛ یادگیری، اندیشیدن و مهندسی" },
+      { property: "og:image:type", content: "image/svg+xml" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "آکادمی | فراسو" },
       { name: "twitter:description", content: "مسیرهای یادگیری پروژه‌محور." },
+      { name: "twitter:image", content: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/og-image.svg" },
     ]);
   });
 
@@ -28,6 +32,10 @@ describe("createSocialMetadata", () => {
       tagName: "link",
       rel: "canonical",
       href: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/news/example",
+    });
+    expect(metadata).toContainEqual({
+      property: "og:image",
+      content: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/og-image.svg",
     });
   });
 });
