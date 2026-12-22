@@ -22,7 +22,7 @@ import type { Route } from "./+types/workspace";
 import { createSocialMetadata } from "../lib/seo";
 
 const pageTitle = "فضای کار | فراسو";
-const pageDescription = "دفتر چندسندی برای یادداشت‌ها، پیش‌نویس‌ها و شکل‌دادن به ایده‌ها.";
+const pageDescription = "دفتر یادداشت محلی فراسو برای نوشتن، جست‌وجو و پشتیبان‌گیری در همین مرورگر؛ بدون حساب ابری یا اتصال فعال هوش مصنوعی.";
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
