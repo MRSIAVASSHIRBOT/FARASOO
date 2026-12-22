@@ -15,7 +15,7 @@ export const meta: Route.MetaFunction = ({ location }) => {
   const title = "فراسو | آموزش برنامه‌نویسی، هوش مصنوعی و مهندسی نرم‌افزار";
   const description = "مسیرهای آموزشی فارسی در برنامه‌نویسی، هوش مصنوعی، Linux و شبکه؛ همراه با سرفصل‌ها، تمرین‌ها و پروژه‌های مرحله‌ای.";
   return [
-    { title: "فراسو | آموزش برنامه‌نویسی و هوش مصنوعی" },
+    { title },
     { name: "description", content: description },
     ...createSocialMetadata(title, description, location.pathname),
   ];
