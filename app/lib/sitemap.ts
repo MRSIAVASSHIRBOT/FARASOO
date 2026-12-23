@@ -1,0 +1,33 @@
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+export function createSitemapXml(origin: string, paths: readonly string[]): string {
+  const base = new URL(origin);
+  if (base.protocol !== "https:" || base.pathname !== "/" || base.search || base.hash) {
+    throw new TypeError("Sitemap origin must be a clean HTTPS origin");
+  }
+
+  const uniquePaths = [...new Set(paths)];
+  const locations = uniquePaths.map((path) => {
+    if (!path.startsWith("/") || path.startsWith("//") || path.includes("?") || path.includes("#")) {
+      throw new TypeError("Sitemap paths must be root-relative paths without query or fragment");
+    }
+    const url = new URL(path, base);
+    if (url.origin !== base.origin) throw new TypeError("Sitemap URL must stay on the configured origin");
+    return `  <url><loc>${escapeXml(url.toString())}</loc></url>`;
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...locations,
+    "</urlset>",
+    "",
+  ].join("\n");
+}

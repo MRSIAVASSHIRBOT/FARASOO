@@ -9,21 +9,25 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import { SiteShell } from "./components/site-shell";
+import { createWebsiteStructuredData, SITE_CONFIG } from "./lib/site-config";
 import "@fontsource-variable/vazirmatn";
 import "./app.css";
 
-const SITE_ORIGIN = "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev";
 
 export const meta: Route.MetaFunction = ({ location }) => {
   // Keep canonical URLs route-aware and independent of query-string variants.
-  const canonicalUrl = new URL(location.pathname, SITE_ORIGIN).toString();
+  const canonicalUrl = new URL(location.pathname, SITE_CONFIG.origin).toString();
 
   return [
     { title: "فراسو | یادگیری، ساختن، اندیشیدن" },
-    { name: "description", content: "فضایی برای مسیر یادگیری، ساخت پروژه‌های نرم‌افزاری، آکادمی و یادداشت‌های فناوری." },
+    { name: "description", content: SITE_CONFIG.description },
     { name: "theme-color", content: "#102b31" },
-    { property: "og:site_name", content: "فراسو" },
-    { property: "og:locale", content: "fa_IR" },
+    { property: "og:site_name", content: SITE_CONFIG.name },
+    { property: "og:locale", content: SITE_CONFIG.locale },
+    { property: "og:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },
+    { property: "og:description", content: SITE_CONFIG.description },
+    { name: "twitter:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },
+    { name: "twitter:description", content: SITE_CONFIG.description },
     { property: "og:type", content: "website" },
     { property: "og:url", content: canonicalUrl },
     { name: "twitter:card", content: "summary" },
@@ -46,6 +50,12 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(createWebsiteStructuredData()).replace(/</g, "\\u003c"),
+          }}
+        />
         {children}
         <ScrollRestoration />
         <Scripts />

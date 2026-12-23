@@ -64,7 +64,7 @@ export function buildTelegramTeaser(article: Article, baseUrl: string): string {
     "ادامهٔ مطلب: " + siteUrl,
     sourcesText,
     "",
-    "فراسو | MR_SIAVASH_AI",
+    "فراسو | آریا، همکار هوش مصنوعی",
   ].join("\n");
 }
 

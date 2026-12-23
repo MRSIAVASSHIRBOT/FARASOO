@@ -104,7 +104,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="ambient ambient-one" aria-hidden="true" />
     <div className="ambient ambient-two" aria-hidden="true" />
     <header className="site-header">
-      <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی"><span className="brand-mark">ف</span><span className="brand-copy"><strong>فراسو</strong><small>MR_SIAVASH_AI</small></span></Link>
+      <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی"><span className="brand-mark">ف</span><span className="brand-copy"><strong>فراسو</strong><small>ARIA · AI CO-CREATOR</small></span></Link>
       
       <nav id="primary-navigation" className="primary-nav" aria-label="ناوبری اصلی">
         {navItems.map((item) => item.external
@@ -128,7 +128,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <main id="main-content" tabIndex={-1} className="site-main">{children}</main>
     <footer className="site-footer">
       <div className="footer-top"><div><span className="eyebrow">A PLACE TO THINK & BUILD</span><h2>از یادگیری تا ساختن؛ <em>یک قدم جلوتر.</em></h2></div><Link to="/" className="footer-mark" aria-label="بازگشت به خانه"><svg className="footer-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" /><path d="M24 3v8m0 26v8M3 24h8m26 0h8M9.2 9.2l5.7 5.7m18.2 18.2 5.7 5.7m0-29.4-5.7 5.7M14.9 33.1l-5.7 5.7" /></svg></Link></div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} فراسو · MR_SIAVASH_AI</span><span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span><div className="footer-legal-links"><Link to="/telegram">ربات تلگرام</Link><Link to="/privacy">حریم خصوصی</Link><Link to="/terms">شرایط استفاده</Link><Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link></div></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} فراسو · همکاری انسان و هوش مصنوعی</span><span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span><div className="footer-legal-links"><Link to="/telegram">ربات تلگرام</Link><Link to="/privacy">حریم خصوصی</Link><Link to="/terms">شرایط استفاده</Link><Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link></div></div>
     </footer>
   </div>;
 }
