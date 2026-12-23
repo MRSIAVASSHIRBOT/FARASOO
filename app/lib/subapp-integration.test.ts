@@ -171,6 +171,23 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(jsonPage).toContain("localStorage");
   });
 
+  it("preserves legacy learning checklists and includes them in compatible backups", async () => {
+    const [learnPage, backupLibrary, backupPanel, checklistIds] = await Promise.all([
+      readFile(new URL("../routes/learn.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./learning-backup.ts", import.meta.url), "utf8"),
+      readFile(new URL("../components/learning-backup-panel.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-learning-progress.ts", import.meta.url), "utf8"),
+    ]);
+    expect(learnPage).toContain('"mrsiavash-progress-" + track');
+    expect(backupLibrary).toContain('LEARNING_BACKUP_VERSION = 2');
+    expect(backupLibrary).toContain('LEGACY_LEARNING_BACKUP_VERSION = 1');
+    expect(backupLibrary).toContain('LEGACY_CHECKLIST_KEY_PREFIX = "mrsiavash-progress-"');
+    expect(backupLibrary).toContain("parseBackupLegacyChecklist");
+    expect(backupLibrary).toContain("Merged legacy checklist progress");
+    expect(backupPanel).toContain("legacyChecklistTracks");
+    expect(checklistIds).toContain('"security-ai"');
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
