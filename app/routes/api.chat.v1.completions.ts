@@ -22,7 +22,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   if (!hasTrustedSameOrigin(request)) {
     return chatErrorResponse(
-      new ChatGatewayError("invalid_request", "مبدأ درخواست معتبر نیست.", {
+      new ChatGatewayError("origin_not_allowed", "مبدأ درخواست معتبر نیست.", {
         status: 403,
         retryable: false,
       }),
