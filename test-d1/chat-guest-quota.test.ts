@@ -78,7 +78,7 @@ afterEach(async () => {
 
   await db
     .prepare("DELETE FROM chat_provider_quota_windows WHERE window_date = ?")
-    .bind(baseNow.toISOString().slice(0, 10))
+    .bind(new Date(baseNow).toISOString().slice(0, 10))
     .run();
 });
 
@@ -383,7 +383,7 @@ describe("D1 daily Guest quota reservations", () => {
 
     const window = await db
       .prepare("SELECT provider_id FROM chat_provider_quota_windows WHERE window_date = ?")
-      .bind(baseNow.toISOString().slice(0, 10))
+      .bind(new Date(baseNow).toISOString().slice(0, 10))
       .first<{ provider_id: string }>();
     expect(window).toBeNull();
   });
@@ -450,7 +450,7 @@ describe("D1 daily Guest quota reservations", () => {
          FROM chat_provider_quota_windows
          WHERE window_date = ? AND provider_id = ?`,
       )
-      .bind(baseNow.toISOString().slice(0, 10), "test-provider")
+      .bind(new Date(baseNow).toISOString().slice(0, 10), "test-provider")
       .first<QuotaWindowRow>();
 
     expect(window).toMatchObject({
