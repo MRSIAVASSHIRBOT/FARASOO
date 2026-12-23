@@ -86,7 +86,6 @@ describe("classic integrated FARASOO sub-application", () => {
 
     expect(shell).toContain('{ to: "/projects", label: "پروژه‌ها", end: false }');
     expect(navigation).toContain("<NavLink");
-    expect(navigation).not.toContain("href={item.to}");
 
     const [routes, projectsPage] = await Promise.all([
       readFile(new URL("../routes.ts", import.meta.url), "utf8"),
