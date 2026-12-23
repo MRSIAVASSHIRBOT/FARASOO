@@ -15,13 +15,13 @@ describe("native engineering topic catalogue", () => {
   });
   it("keeps the AI and lab pages explicit about proposals versus measured outcomes", () => {
     expect(engineeringTopics["ai-engineering"].statusNote).toContain("هیچ نتیجه‌ای");
-    expect(engineeringTopics.lab.statusNote).toContain("اجرا نشده");
+    expect(engineeringTopics.lab.statusNote).toContain("پیشنهاد اجرای آزمایش‌اند");
     expect(engineeringTopics.lab.sections[0].cards?.every((card) => card.kicker?.includes("اجرا نشده"))).toBe(true);
   });
   it("keeps defensive security references and scoped practice", () => {
     const security = engineeringTopics.cybersecurity;
     expect(security.lead).toContain("مرزهای اعتماد");
-    expect(security.sections.some((section) => section.exercise?.description.includes("هیچ سرویس واقعی"))).toBe(true);
+    expect(security.sections.some((section) => section.exercise?.title.includes("هیچ سرویس واقعی"))).toBe(true);
     expect(security.references.some((link) => link.href.includes("owasp.org"))).toBe(true);
   });
   it("returns no page for an unknown topic", () => {
