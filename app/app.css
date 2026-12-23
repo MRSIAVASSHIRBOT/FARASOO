@@ -1669,3 +1669,22 @@ body.site-menu-open { overflow: hidden; }
  .topic-step-card,.topic-info-card{min-height:0}
  .topic-code{font-size:10px;padding:15px}
 }
+
+
+/* Native identity and site directory pages. */
+.identity-focus-card,.identity-work-card{height:auto;min-height:220px;justify-content:space-between}
+.identity-focus-card h3,.identity-work-card h3{line-height:1.9}
+.identity-focus-card p,.identity-work-card p{font-size:12px;line-height:2.2}
+.identity-privacy-note{margin-top:24px}
+.site-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.site-directory-group{margin:0}
+.site-directory-group h2{margin:12px 0;font-size:clamp(18px,2.2vw,24px)}
+.site-directory-group>p{font-size:11px;line-height:2.1}
+.site-directory-links{display:grid;gap:8px;margin-top:18px}
+.site-directory-link{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;color:var(--text);text-decoration:none;transition:var(--tr)}
+.site-directory-link:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+.site-directory-link span:first-child{display:grid;gap:4px}
+.site-directory-link strong{font-size:12px}
+.site-directory-link small{font-size:10px;color:var(--muted);line-height:1.8}
+.site-directory-link>span:last-child{color:var(--accent);font-size:16px}
+@media(max-width:760px){.site-directory-grid{grid-template-columns:1fr}.identity-focus-card,.identity-work-card{min-height:0}}
