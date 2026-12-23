@@ -521,6 +521,12 @@ export function restoreLearningBackup(
   const writes = new Map<string, string>();
 
   const currentLessons = new Map(current.lessonProgress.map((record) => [record.courseSlug, record]));
+  const mergedLessonCourses = new Set(currentLessons.keys());
+  for (const imported of backup.lessonProgress) mergedLessonCourses.add(imported.courseSlug);
+  if (mergedLessonCourses.size > MAX_COURSE_RECORDS) {
+    throw new RangeError("Merged lesson progress exceeds the supported course limit.");
+  }
+
   for (const imported of backup.lessonProgress) {
     const existing = currentLessons.get(imported.courseSlug);
     const completedLessonIds = [...new Set([
@@ -546,9 +552,17 @@ export function restoreLearningBackup(
     const selected = existing && compareDates(existing.updatedAt, imported.updatedAt) >= 0
       ? existing
       : imported;
+    currentPractice.set(selected.exerciseId, selected);
     if (selected === imported) {
       writes.set(PRACTICE_KEY_PREFIX + encodeURIComponent(selected.exerciseId), serializePracticeRecord(selected));
     }
+  }
+  const mergedDraftLength = [...currentPractice.values()].reduce(
+    (total, record) => total + record.draft.length,
+    0,
+  );
+  if (currentPractice.size > MAX_PRACTICE_RECORDS || mergedDraftLength > MAX_TOTAL_DRAFT_LENGTH) {
+    throw new RangeError("Merged practice progress exceeds the supported backup limits.");
   }
 
   const currentAssessments = new Map(current.assessmentResults.map((record) => [record.courseSlug, record]));
@@ -557,9 +571,13 @@ export function restoreLearningBackup(
     const selected = existing && compareDates(existing.completedAt, imported.completedAt) >= 0
       ? existing
       : imported;
+    currentAssessments.set(selected.courseSlug, selected);
     if (selected === imported) {
       writes.set(ASSESSMENT_KEY_PREFIX + encodeURIComponent(selected.courseSlug), serializeAssessmentRecord(selected));
     }
+  }
+  if (currentAssessments.size > MAX_ASSESSMENT_RECORDS) {
+    throw new RangeError("Merged assessment progress exceeds the supported course limit.");
   }
 
   let restoreLastLessonVisit = false;

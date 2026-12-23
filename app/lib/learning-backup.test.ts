@@ -213,7 +213,7 @@ describe("learning backup", () => {
       "fraso-learning:v1:software": "{",
     });
     const source = createStorage({
-      "fraso-practice:v1:py-01": practiceRecord("imported"),
+      "fraso-practice:v1:py-01": practiceRecord("imported", []),
     });
     expect(() => restoreLearningBackup(storage, createLearningBackup(source))).toThrow(/invalid JSON/);
     expect(storage.getItem("fraso-practice:v1:py-01")).toBeNull();
@@ -233,14 +233,30 @@ describe("learning backup", () => {
     };
     const source = createStorage({
       "fraso-learning:v1:software": lessonRecord(["lesson-1"]),
-      "fraso-practice:v1:py-01": practiceRecord("one"),
-      "fraso-practice:v1:py-02": practiceRecord("two"),
+      "fraso-practice:v1:py-01": practiceRecord("one", []),
+      "fraso-practice:v1:py-02": practiceRecord("two", []),
     });
 
     expect(() => restoreLearningBackup(storage, createLearningBackup(source))).toThrow(
       LearningBackupRestoreError,
     );
     expect(values.size).toBe(0);
+  });
+
+
+  it("rejects a merged profile above the aggregate practice-data limit before writing", () => {
+    const currentEntries: Record<string, string> = {};
+    const backupEntries: Record<string, string> = {};
+    for (let index = 0; index < 10; index += 1) {
+      currentEntries[`fraso-practice:v1:local-${index}`] = practiceRecord("c".repeat(90_000), []);
+      backupEntries[`fraso-practice:v1:remote-${index}`] = practiceRecord("b".repeat(90_000), []);
+    }
+    const storage = createStorage(currentEntries);
+    const source = createStorage(backupEntries);
+
+    expect(() => restoreLearningBackup(storage, createLearningBackup(source))).toThrow(/Merged practice progress/);
+    expect(storage.getItem("fraso-practice:v1:remote-0")).toBeNull();
+    expect(storage.length).toBe(10);
   });
 
   it("exposes the backup file byte limit for the UI file picker", () => {
