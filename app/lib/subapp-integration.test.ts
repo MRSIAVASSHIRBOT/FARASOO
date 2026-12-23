@@ -167,6 +167,7 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(routes).toContain('route("subtitle-studio", "routes/subtitle-studio.tsx")');
     expect(shell).toContain('to: "/tools", label: "ابزارها"');
     expect(shell).toContain('to: "/json-workbench", label: "کارگاه JSON"');
+    expect(shell).toContain('to: "/subtitle-studio", label: "استودیوی زیرنویس"');
     expect(learnPage).toContain('mrsiavash-progress-" + track');
     expect(learnPage).toContain('id: "security-ai"');
     expect(toolsPage).toContain("filterTools(query,category)");
