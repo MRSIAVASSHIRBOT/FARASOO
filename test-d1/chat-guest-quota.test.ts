@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ChatD1Database } from "../app/lib/chat/d1-types";
 import { D1ChatQuotaManager } from "../app/lib/chat/d1-quota";
+import type { D1ChatQuotaOptions } from "../app/lib/chat/d1-quota";
 import {
   createGuestSession,
   pruneExpiredGuestSessions,
@@ -42,9 +43,12 @@ function quotaManager(
     maxInputCharactersPerUtcDay: number;
     maxOutputTokensPerUtcDay: number;
   },
-  options: { now?: () => number; reservationTtlSeconds?: number } = {},
+  options: D1ChatQuotaOptions = {},
 ) {
-  return new D1ChatQuotaManager(db, sessionLimits, options);
+  return new D1ChatQuotaManager(db, sessionLimits, {
+    ...options,
+    providerLimits: options.providerLimits ?? { "test-provider": sessionLimits },
+  });
 }
 
 async function successfulReservation(
@@ -71,6 +75,11 @@ afterEach(async () => {
       .bind(digest)
       .run();
   }
+
+  await db
+    .prepare("DELETE FROM chat_provider_quota_windows WHERE window_date = ? AND provider_id = ?")
+    .bind(baseNow.toISOString().slice(0, 10), "test-provider")
+    .run();
 });
 
 describe("Guest chat sessions on D1", () => {
@@ -348,6 +357,76 @@ describe("D1 daily Guest quota reservations", () => {
     ).rejects.toThrow(/chat_quota_output_overrun/);
 
     await reservation.release();
+  });
+
+  it("enforces one shared daily Provider budget across different Guest sessions", async () => {
+    const firstSession = await newSession();
+    const secondSession = await newSession();
+    const manager = quotaManager(
+      {
+        maxRequestsPerUtcDay: 5,
+        maxInputCharactersPerUtcDay: 1_000,
+        maxOutputTokensPerUtcDay: 100,
+      },
+      {
+        now: () => baseNow,
+        providerLimits: {
+          "test-provider": {
+            maxRequestsPerUtcDay: 1,
+            maxInputCharactersPerUtcDay: 100,
+            maxOutputTokensPerUtcDay: 20,
+          },
+        },
+      },
+    );
+
+    const first = await successfulReservation(manager, firstSession.sessionDigest, 12, 10);
+    const blockedWhileReserved = await manager.reserve({
+      guestSessionDigest: secondSession.sessionDigest,
+      modelId: "test-model",
+      providerId: "test-provider",
+      inputCharacters: 12,
+      maxOutputTokens: 10,
+    });
+    expect(blockedWhileReserved).toMatchObject({ allowed: false });
+
+    await first.release();
+    const afterRelease = await successfulReservation(manager, secondSession.sessionDigest, 12, 10);
+    await afterRelease.commit({
+      inputTokens: 4,
+      outputTokens: 6,
+      totalTokens: 10,
+      source: "provider_reported",
+    });
+
+    const blockedAfterCommit = await manager.reserve({
+      guestSessionDigest: firstSession.sessionDigest,
+      modelId: "test-model",
+      providerId: "test-provider",
+      inputCharacters: 1,
+      maxOutputTokens: 1,
+    });
+    expect(blockedAfterCommit).toMatchObject({ allowed: false });
+
+    const window = await db
+      .prepare(
+        `SELECT used_requests, reserved_requests,
+                used_input_characters, reserved_input_characters,
+                used_output_tokens, reserved_output_tokens
+         FROM chat_provider_quota_windows
+         WHERE window_date = ? AND provider_id = ?`,
+      )
+      .bind(baseNow.toISOString().slice(0, 10), "test-provider")
+      .first<QuotaWindowRow>();
+
+    expect(window).toMatchObject({
+      used_requests: 1,
+      reserved_requests: 0,
+      used_input_characters: 12,
+      reserved_input_characters: 0,
+      used_output_tokens: 6,
+      reserved_output_tokens: 0,
+    });
   });
 
   it("charges the reserved output ceiling when provider token usage is unavailable", async () => {
