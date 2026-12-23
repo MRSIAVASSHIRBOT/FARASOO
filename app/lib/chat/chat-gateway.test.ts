@@ -85,13 +85,15 @@ function createGateway(options?: {
   quotaAllowed?: boolean;
   quota?: ChatQuotaManager;
 }) {
-  const quota = options?.quota
-    ? { manager: options.quota }
-    : createQuota(options?.quotaAllowed ?? true);
+  // Keep the test helper's observable shape stable even when an individual
+  // test injects a custom quota manager. The gateway uses the injected manager;
+  // assertions can still access the default spy handles in a type-safe way.
+  const quota = createQuota(options?.quotaAllowed ?? true);
+  const quotaManager = options?.quota ?? quota.manager;
   const gateway = new ChatGateway({
     models: new ChatModelRegistry(options?.models ?? [model]),
     providers: new ChatProviderRegistry(options?.providers ?? [createProvider().adapter]),
-    quota: quota.manager,
+    quota: quotaManager,
     requestIdFactory: () => "request-test-id",
   });
   return { gateway, quota };
