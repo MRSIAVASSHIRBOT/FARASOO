@@ -161,6 +161,19 @@ describe("Chat API request validation", () => {
   });
 });
 
+describe("ChatModelRegistry", () => {
+  it("exposes only enabled Guest models and does not advertise unimplemented streaming", () => {
+    const registry = new ChatModelRegistry([
+      { ...model, capabilities: { ...model.capabilities, streaming: true } },
+      { ...model, id: "account-only", access: "account" },
+      { ...model, id: "disabled-model", enabled: false },
+    ]);
+
+    expect(registry.listGuestModels()).toHaveLength(1);
+    expect(registry.listGuestModels()[0]?.capabilities.streaming).toBe(false);
+  });
+});
+
 describe("ChatGateway", () => {
   it("fails closed when no Guest model is configured", async () => {
     const provider = createProvider();
