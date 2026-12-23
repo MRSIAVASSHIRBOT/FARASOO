@@ -67,7 +67,7 @@ describe("SiteShell accessibility contracts", () => {
 describe("Fraso responsive and color-accessibility safeguards", () => {
   it("keeps the header and its popovers above the main content stacking context", () => {
     expect(css).toMatch(/\.site-header\s*\{[^}]*z-index:\s*30/s);
-    expect(css).toMatch(/\.site-main\s*\{[^}]*z-index:\s*1/s);
+    expect(css).toMatch(/\.site-main,\s*\.site-footer\s*\{[^}]*z-index:\s*1/s);
     expect(css).toMatch(/\.theme-picker\s*\{[^}]*position:\s*relative/s);
   });
 
