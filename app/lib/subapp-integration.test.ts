@@ -210,6 +210,21 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(content.split("export const curatedArticles").length - 1).toBe(1);
   });
 
+  it("serves the 12-lesson Python foundation course and preserves its legacy local progress key", async () => {
+    const [routes, academy, learnPage, coursePage, courseData] = await Promise.all([
+      readFile(new URL("../routes.ts", import.meta.url), "utf8"),
+      readFile(new URL("../routes/academy.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/learn.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/python-course.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./python-foundation-course.ts", import.meta.url), "utf8"),
+    ]);
+    expect(routes).toContain('route("academy/python", "routes/python-course.tsx")');
+    expect(academy).toContain('slug: "python"');
+    expect(learnPage).toContain('href: "/academy/python"');
+    expect(coursePage).toContain("PYTHON_FOUNDATION_PROGRESS_KEY");
+    expect(courseData).toContain('PYTHON_FOUNDATION_PROGRESS_KEY = "mr-siavash-ai.python-course.v1"');
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
