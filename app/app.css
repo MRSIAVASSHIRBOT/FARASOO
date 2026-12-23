@@ -182,6 +182,14 @@ html[data-mode="light"]{--bg:#f2f4ef;--bg2:#e9eee8;--panel:#fff;--panel2:#e8efeb
 .academy-learning-signal strong{font-size:21px;color:var(--text);font-variant-numeric:tabular-nums}
 .academy-learning-signal small{color:var(--muted);font-size:10px;line-height:1.7}
 .assessment-save-status{margin:10px 0;color:var(--muted);font-size:11px}
+.learning-backup-panel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:30px;align-items:center;margin:45px 0;padding:27px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.learning-backup-copy h2{margin:9px 0 10px;font-size:clamp(21px,3vw,30px);line-height:1.7}
+.learning-backup-copy p{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:2.1}
+.learning-backup-copy small{display:block;color:var(--faint);font-size:9px;line-height:2}
+.learning-backup-actions{display:grid;gap:10px;align-content:center}
+.learning-backup-actions .button{width:100%;justify-content:center}
+.learning-backup-message{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:2}
+@media(max-width:700px){.learning-backup-panel{grid-template-columns:1fr;gap:18px;padding:20px;margin:30px 0}.learning-backup-copy h2{font-size:23px}}
 @media(max-width:600px){.lesson-progress-control{align-items:stretch;flex-direction:column;padding:17px}.lesson-progress-control .button{width:100%}.academy-progress-panel{padding:14px}.academy-learning-signals{grid-template-columns:1fr}}
 
 
