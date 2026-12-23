@@ -1,12 +1,12 @@
 # FARASOO Chat API Contract v1
 
-- **Status:** Draft contract; public endpoints and real Provider integrations are not implemented or deployed. Isolated source modules exist for validation, registries, Guest sessions, and D1 quota reservations. Migration `0017` is source-only and has not been applied; none of these modules is wired to Worker routes.
+- **Status:** Draft contract; route handlers are registered on the feature branch but fail closed by default. Guest-session and model-catalogue routes have separate opt-in runtime gates; completion remains unavailable until an approved Provider and quota policy are wired. Migration `0017` is source-only and has not been applied. No route is enabled in the current Worker configuration.
 - **Version:** `1.0`
 - **Date:** 2026-12-23
 - **Product scope:** Text-only multi-model chat.
 - **Related decision:** [ADR-0002 — Multi-model chat gateway boundary](../architecture/decisions/0002-multi-model-chat-gateway.md).
 
-This document defines the first public API boundary for FARASOO Chat. It is a design contract. Isolated source modules now implement parts of the validation, Guest-session, and D1 quota foundation, but no public route, active Worker integration, real Provider, or deployed Local Bridge is currently active.
+This document defines the first public API boundary for FARASOO Chat. Isolated source modules now implement validation, Guest-session, D1 quota, and HTTP-boundary foundations. Versioned resource-route handlers are registered in `app/routes.ts`, but remain fail-closed by default: no current Worker configuration sets their opt-in flags, no Provider is approved/configured, and no Local Bridge is deployed.
 
 ## 1. Contract principles
 
@@ -34,15 +34,17 @@ Every response must include:
 - `X-Content-Type-Options: nosniff`
 - `X-Request-ID: <server-generated UUID>`
 
-No wildcard CORS. The browser client uses same-origin requests. Enforce the exact configured Origin on state-changing requests and apply the cookie/CSRF controls defined by the implementation's security review.
+No wildcard CORS. The browser client uses same-origin requests. The current HTTP helper requires an exact `Origin` match to the request URL origin on state-changing routes and rejects contradictory `Sec-Fetch-Site` metadata. Missing Origin is rejected. This is a conservative same-origin gate, not a substitute for the complete Preview security review.
 
 ## 3. Endpoints
 
 | Method | Path | Purpose | v1 status |
 |---|---|---|---|
-| `POST` | `/guest-session` | Create or refresh a short-lived anonymous abuse-control session | Required for cloud generation |
-| `GET` | `/models` | List models currently exposed to Guest chat | Required |
-| `POST` | `/completions` | Generate a response as JSON or SSE | Required |
+| `POST` | `/guest-session` | Create or refresh a short-lived anonymous abuse-control session | Registered; disabled unless `CHAT_GUEST_SESSIONS_ENABLED=true` |
+| `GET` | `/models` | List models currently exposed to Guest chat | Registered; disabled unless `CHAT_API_ENABLED=true`; current catalogue is empty |
+| `POST` | `/completions` | Generate a response as JSON or SSE | Registered; deliberately returns `503 gateway_not_configured` until Provider and quota wiring is approved |
+
+All three handlers are registered as React Router resource routes. The two runtime flags are not declared or enabled in the current `cloudflare.config.ts`; absent explicit environment configuration, Guest-session creation and model listing return a sanitized `503 gateway_not_configured`. The completion route remains unavailable even if `CHAT_API_ENABLED` is set because no approved model, Provider adapter, or quota policy is wired. Do not set these flags or apply the migration as part of an ordinary source-only change.
 
 There is deliberately no conversation CRUD endpoint in v1. Conversation titles, messages, drafts, and saved history remain in the current browser profile. Account-backed cloud history is a later opt-in feature after ADR-0001's authentication launch gates pass.
 
