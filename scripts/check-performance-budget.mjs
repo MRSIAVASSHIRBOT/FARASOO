@@ -52,7 +52,7 @@ if (!assetRoot) {
 const kib = (bytes) => `${(bytes / 1024).toFixed(2)} KiB`;
 const gzipSize = async (path) => gzipSync(await readFile(path)).byteLength;
 const cssFiles = assets.filter((path) => path.endsWith(".css"));
-const fontFiles = assets.filter((path) => /vazirmatn.*\\.woff2$/i.test(path));
+const fontFiles = assets.filter((path) => path.toLowerCase().includes("vazirmatn") && path.toLowerCase().endsWith(".woff2"));
 const runtimeFiles = assets.filter((path) => {
   const name = path.split(/[\\/]/).at(-1) ?? "";
   return (name.includes("entry.client") || name.includes("jsx-runtime")) && name.endsWith(".js");
