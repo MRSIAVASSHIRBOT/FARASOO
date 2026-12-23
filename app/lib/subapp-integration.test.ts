@@ -133,6 +133,24 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(sharedPage).toContain("topic.references.map");
   });
 
+  it("serves the public identity and site directory in the native shell", async () => {
+    const [routes, shell, identityPage, directoryPage, directoryData] = await Promise.all([
+      readFile(new URL("../routes.ts", import.meta.url), "utf8"),
+      readFile(new URL("../components/site-shell.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/identity.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/site-map.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./site-directory.ts", import.meta.url), "utf8"),
+    ]);
+    expect(routes).toContain('route("identity", "routes/identity.tsx")');
+    expect(routes).toContain('route("site-map", "routes/site-map.tsx")');
+    expect(shell).toContain('to: "/identity", label: "پروفایل دیجیتال"');
+    expect(shell).toContain('to: "/site-map", label: "نقشهٔ سایت"');
+    expect(identityPage).toContain("projectShowcase.map");
+    expect(directoryPage).toContain("siteDirectorySections.map");
+    expect(directoryData).toContain('href: "/ai-engineering"');
+    expect(directoryData).not.toContain("/mr-siavash-ai/");
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
@@ -177,10 +195,14 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(sitemap).toContain(`<loc>${productionOrigin}/software-engineering</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/cybersecurity</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/lab</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/identity</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/site-map</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/knowledge.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/research.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/identity.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/site-map.html</loc>`);
     for (const oldPath of ["ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html"]) {
       expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/${oldPath}</loc>`);
     }
