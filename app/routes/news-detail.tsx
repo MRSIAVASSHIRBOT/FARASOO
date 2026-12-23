@@ -3,23 +3,23 @@ import type { Route } from "./+types/news-detail";
 import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedArticleBySlug } from "../lib/editorial-repository";
-import { buildTelegramArticleChatUrl, curatedArticles } from "../lib/content";
-import { getArticleBySlug } from "../lib/content";
+import { buildTelegramArticleChatUrl, getArticleBySlug } from "../lib/content";
 
 export async function loader({ params, context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const slug = params.slug ?? "";
-  const fallbackArticle = env.DB ? undefined : getArticleBySlug(slug);
-  const article = env.DB
+  const fallbackArticle = getArticleBySlug(slug);
+  const publishedArticle = env.DB
     ? await getPublishedArticleBySlug(env.DB, slug)
-    : fallbackArticle
-      ? {
-          ...fallbackArticle,
-          id: "fallback-" + fallbackArticle.slug,
-          canonicalUrl: null,
-          revision: 1,
-        }
-      : undefined;
+    : undefined;
+  const article = publishedArticle ?? (fallbackArticle
+    ? {
+        ...fallbackArticle,
+        id: "fallback-" + fallbackArticle.slug,
+        canonicalUrl: null,
+        revision: 1,
+      }
+    : undefined);
   if (!article) throw new Response("مطلب پیدا نشد", { status: 404 });
   return { article, publicOrigin: new URL(request.url).origin };
 }
