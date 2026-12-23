@@ -172,11 +172,18 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(sitemap).toContain(`<loc>${productionOrigin}/projects</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/knowledge</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/research</loc>`);
-    expect(sitemap).toContain(`<loc>${productionOrigin}/contact</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/ai-engineering</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/software-engineering</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/cybersecurity</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/lab</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/contact</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/ai-engineering</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/software-engineering</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/cybersecurity</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/lab</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/knowledge.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/research.html</loc>`);
-    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);\n    for (const oldPath of ["ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html"]) {\n      expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/${oldPath}</loc>`);\n    }
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);
+    for (const oldPath of ["ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html"]) {
+      expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/${oldPath}</loc>`);
+    }
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);
