@@ -9,8 +9,8 @@
 - هیچ prompt یا داده‌ای به مدل AI ارسال نمی‌شود.
 - هیچ پیام یا خبری به تلگرام ارسال نمی‌شود.
 - جست‌وجوی عمومی فقط مقاله‌ها، دوره‌ها و درس‌هایی را برمی‌گرداند که شرایط انتشار را دارند. وضعیت draft و درس با متن خالی از query عمومی حذف می‌شوند.
-- D1 فقط در Preview به Worker متصل است و برای خواندن محتوای عمومی منتشرشدهٔ آکادمی و تحریریه استفاده می‌شود. هیچ دادهٔ خصوصی کاربر یا اطلاعات احراز هویت در آن ذخیره نشده است.
-- Production هنوز D1 binding ندارد. دیتابیس‌های HUB، EL و سایر پروژه‌ها به فراسو متصل نیستند.
+- Worker تولیدی با binding به نام `DB` به پایگاه جداگانهٔ `fraso-production-db` متصل است و محتوای عمومی منتشرشدهٔ آکادمی و تحریریه را می‌خواند. این پایگاه برای حساب کاربری، احراز هویت یا یادداشت‌های خصوصی Workspace استفاده نمی‌شود.
+- دیتابیس Production از دیتابیس Preview جداست. دیتابیس‌های HUB، EL و سایر پروژه‌ها به فراسو متصل نیستند.
 - R2 هنوز provision یا bind نشده است.
 
 ## قواعد توسعه
@@ -22,6 +22,12 @@
 5. فایل‌های بارگذاری‌شده محدودیت حجم، نوع MIME، نام امن و سیاست حذف داشته باشند.
 6. داده‌های شخصی غیرضروری جمع‌آوری نشوند.
 7. برای production، rate limit، CSRF، session rotation، audit log، error monitoring و backup/export مستقل بررسی شوند.
+
+## Cloudflare request logging and public search
+
+As checked on 2026-12-23, the live Production Worker has Workers Logs enabled, invocation logging enabled, 100% head sampling, and log persistence enabled. The `redact_query_string` setting is currently `false`. Public search submits the search phrase as the GET query parameter `q`; because that parameter name is not covered by Cloudflare's heuristic sensitive-key redaction, the phrase may be present in stored invocation request URLs. Do not enter personal or confidential information in public search.
+
+Cloudflare documents that invocation logs include the request URL and parsed query parameters after configured redaction, and that `redact_query_string` removes query values from request URLs. Changing the Production logging configuration is a separate privacy-sensitive operational change and must be reviewed before deployment: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
 
 ## Browser response security headers
 
@@ -45,9 +51,9 @@ The Worker-level helper is covered by unit tests for HTTPS, local HTTP, preview-
 
 ## D1 environment policy
 
-The Worker receives a local-only D1 binding in development and test modes. The Preview environment has a dedicated EU D1 database for public academy and editorial content. Production receives a D1 binding only when an existing database UUID is explicitly supplied through `FRASO_D1_DATABASE_ID`; the current Production setting is unbound.
+The Worker receives a local-only D1 binding in development and test modes. The Preview environment has a dedicated D1 database for public academy and editorial content. The live Production Worker is bound through `DB` to the separate `fraso-production-db` database; do not substitute the Preview database.
 
-Thirteen project migrations have been applied to the dedicated Preview database. They create the editorial and academy schema and seed public course outlines, approved lesson bodies and an initial editorial guide. No user account, private workspace document, API credential or session secret has been added.
+As of 2026-12-23, the Production migration tracker contains 16 applied migrations. The published curriculum contains 17 AI lessons, 14 Software lessons and 18 Systems lessons (49 total). Read-only content checks confirmed all 17 AI and all 18 Systems lessons include the supplemental example and official-source sections, and all 14 Software lessons include the added references. These checks do not imply that Preview has the same migration state. No user account, private workspace document, API credential or session secret has been added to the Production content database.
 
 For local development, start `cf dev`, then list the local D1 database to obtain its UUID and apply migrations using the local-only flag:
 
@@ -56,7 +62,7 @@ cf d1 list --local --name fraso-editorial-db
 cf d1 migrations apply <LOCAL_DATABASE_UUID> --local --dir ./migrations
 ```
 
-Never omit `--local` for this development step. The production database ID must only be configured after the database has been deliberately created and reviewed.
+Never omit `--local` for this development step. For deployment, `FRASO_D1_DATABASE_ID` must identify only the reviewed database for the intended environment; never point Preview or local commands at Production.
 
 ## Workspace ownership boundary
 
