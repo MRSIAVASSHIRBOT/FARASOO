@@ -85,7 +85,6 @@ describe("learning backup", () => {
       "mrsiavash-progress-python": JSON.stringify(["setup", "data"]),
       "mrsiavash-progress-web": JSON.stringify(["html"]),
       "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 5, done: [0, 1, 4] }),
-      "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 5, done: [0, 1, 4] }),
       "unrelated-setting": "dark",
     });
 
