@@ -1636,3 +1636,36 @@ body.site-menu-open { overflow: hidden; }
  .research-step{min-height:150px}
  .knowledge-filters{gap:7px}
 }
+
+
+/* Shared native engineering reference pages. */
+.topic-section{margin-bottom:86px}
+.topic-lead{max-width:900px;margin:0 0 26px;color:var(--muted);font-size:13px;line-height:2.2}
+.topic-step-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.topic-step-card{min-height:180px;justify-content:space-between}
+.topic-info-card{height:auto;min-height:205px;justify-content:space-between;gap:14px}
+.topic-info-card h3{line-height:1.9}
+.topic-info-card p{font-size:12px;line-height:2.2}
+.topic-table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);overscroll-behavior-inline:contain}
+.topic-table{width:100%;min-width:720px;border-collapse:collapse;text-align:right;font-size:11px;line-height:2.1}
+.topic-table th,.topic-table td{padding:15px 16px;vertical-align:top;border-bottom:1px solid var(--line)}
+.topic-table th{color:var(--accent);font-weight:800;background:var(--accent-soft)}
+.topic-table td{color:var(--muted)}
+.topic-table tbody tr:last-child td{border-bottom:0}
+.topic-bullets{margin:0;padding:24px 24px 24px 18px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);color:var(--muted);font-size:12px;line-height:2.4}
+.topic-bullets li{margin:5px 0;padding-inline-start:5px}
+.topic-code{overflow:auto;direction:ltr;text-align:left;padding:22px;border:1px solid var(--line2);border-radius:var(--r-lg);background:var(--bg2);color:var(--text);font:12px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace}
+.topic-exercise{margin:24px 0 0}
+.topic-exercise h3{margin:12px 0;font-size:clamp(18px,2.4vw,25px)}
+.topic-exercise ol{padding-inline-start:24px;color:var(--muted);font-size:12px;line-height:2.3}
+.topic-exercise-outcome{padding-top:14px;border-top:1px solid var(--line);color:var(--text)}
+.topic-note{margin-top:16px;line-height:2.2}
+.topic-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.topic-reference-grid .path-card{min-height:150px}
+.topic-navigation-links{margin-top:32px;flex-wrap:wrap}
+@media(max-width:900px){.topic-step-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .topic-step-grid,.topic-reference-grid{grid-template-columns:1fr}
+ .topic-step-card,.topic-info-card{min-height:0}
+ .topic-code{font-size:10px;padding:15px}
+}
