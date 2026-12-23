@@ -38,17 +38,40 @@ const standaloneCourses = {
   },
 } as const;
 
+function getLearningProgressCatalog(courseSlug: string) {
+  const courseId = courseSlug === "software" || courseSlug === "ai" || courseSlug === "systems"
+    ? courseSlug
+    : null;
+  return {
+    practiceExerciseSources: courseId
+      ? getExercisesForCourse(courseId).map((exercise) => ({
+          id: exercise.id,
+          rubricCount: exercise.rubric.length,
+        }))
+      : [],
+    assessmentQuestionCount: courseId ? courseAssessments[courseId].questions.length : 0,
+  };
+}
+
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const slug = params.courseId ?? "";
 
   if (Object.hasOwn(standaloneCourses, slug)) {
-    return { path: standaloneCourses[slug as keyof typeof standaloneCourses], contentSource: "standalone" as const };
+    return {
+      path: standaloneCourses[slug as keyof typeof standaloneCourses],
+      contentSource: "standalone" as const,
+      ...getLearningProgressCatalog(slug),
+    };
   }
 
   if (env.DB) {
     const path = await getPublishedCourseBySlug(env.DB, slug);
-    if (path) return { path, contentSource: "database" as const };
+    if (path) return {
+      path,
+      contentSource: "database" as const,
+      ...getLearningProgressCatalog(slug),
+    };
     if (slug !== "ai") throw new Response("مسیر آموزشی پیدا نشد", { status: 404 });
   }
 
@@ -79,6 +102,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
         })),
       })),
     },
+    ...getLearningProgressCatalog(slug),
   };
 }
 
@@ -98,20 +122,11 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
     module.lessons.filter((lesson) => lesson.available).map((lesson) => lesson.id),
   );
   const availableLessonKey = availableLessonIds.join("|");
-  const courseId = path.slug === "software" || path.slug === "ai" || path.slug === "systems"
-    ? path.slug
-    : null;
-  const practiceExercises = courseId ? getExercisesForCourse(courseId) : [];
-  const practiceExerciseSources = practiceExercises.map((exercise) => ({
-    id: exercise.id,
-    rubricCount: exercise.rubric.length,
-  }));
+  const practiceExerciseSources = loaderData.practiceExerciseSources ?? [];
   const practiceExerciseKey = practiceExerciseSources
     .map((exercise) => exercise.id + ":" + exercise.rubricCount)
     .join("|");
-  const assessmentQuestionCount = courseId
-    ? courseAssessments[courseId].questions.length
-    : 0;
+  const assessmentQuestionCount = loaderData.assessmentQuestionCount ?? 0;
   const [learningSnapshot, setLearningSnapshot] = useState<CourseLearningSnapshot | null>(null);
 
   useEffect(() => {
@@ -136,7 +151,7 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
 
   return <div className="page-wrap academy-detail-page">
     <nav className="article-breadcrumb"><Link to="/academy">آکادمی</Link><span>/</span><span>{path.title}</span></nav>
-    <header className="page-hero academy-detail-hero"><span className="eyebrow">FRASO ACADEMY / LEARNING PATH</span><div className="academy-detail-kicker"><span>{path.level}</span><span>{path.lessons} درس در سرفصل</span></div><h1>{path.title}</h1><div className="academy-detail-actions">{contentSource !== "standalone" && <Link className="button button-outline" to={`/academy/${path.slug}/assessment`}>ارزیابی مفهومی مسیر ↗</Link>}{path.slug === "software" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/studytrack" target="_blank" rel="noopener noreferrer">پروژهٔ پایانی StudyTrack ↗</a>}{path.slug === "ai" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/iris-capstone" target="_blank" rel="noopener noreferrer">آزمایشگاه عملی Iris ↗</a>}{path.slug === "systems" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/systems-lab" target="_blank" rel="noopener noreferrer">آزمایشگاه آفلاین شبکه ↗</a>}{contentSource !== "standalone" && <Link className="button button-primary" to={`/academy/${path.slug}/practice`}>ورود به آزمایشگاه عملی ↗</Link>}</div><p className="page-lead">{path.overview}</p>{(availableLessonIds.length > 0 || practiceExercises.length > 0 || assessmentQuestionCount > 0) && <section className="academy-progress-panel academy-learning-dashboard" aria-label="نمای کلی پیشرفت یادگیری">
+    <header className="page-hero academy-detail-hero"><span className="eyebrow">FRASO ACADEMY / LEARNING PATH</span><div className="academy-detail-kicker"><span>{path.level}</span><span>{path.lessons} درس در سرفصل</span></div><h1>{path.title}</h1><div className="academy-detail-actions">{contentSource !== "standalone" && <Link className="button button-outline" to={`/academy/${path.slug}/assessment`}>ارزیابی مفهومی مسیر ↗</Link>}{path.slug === "software" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/studytrack" target="_blank" rel="noopener noreferrer">پروژهٔ پایانی StudyTrack ↗</a>}{path.slug === "ai" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/iris-capstone" target="_blank" rel="noopener noreferrer">آزمایشگاه عملی Iris ↗</a>}{path.slug === "systems" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/systems-lab" target="_blank" rel="noopener noreferrer">آزمایشگاه آفلاین شبکه ↗</a>}{contentSource !== "standalone" && <Link className="button button-primary" to={`/academy/${path.slug}/practice`}>ورود به آزمایشگاه عملی ↗</Link>}</div><p className="page-lead">{path.overview}</p>{(availableLessonIds.length > 0 || practiceExerciseSources.length > 0 || assessmentQuestionCount > 0) && <section className="academy-progress-panel academy-learning-dashboard" aria-label="نمای کلی پیشرفت یادگیری">
       <div className="academy-progress-heading"><span>نمای کلی یادگیری در این مرورگر</span><span className="academy-dashboard-local-label">ذخیرهٔ محلی</span></div>
       {availableLessonIds.length > 0 && <>
         <div className="academy-progress-heading academy-dashboard-lesson-heading"><span>درس‌های تکمیل‌شده با علامت خودت</span><strong>{learningSnapshot ? `${completedLessons} از ${availableLessonIds.length}` : "—"}</strong></div>
@@ -145,17 +160,21 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
         </div>
       </>}
       <div className="academy-learning-signals">
-        {practiceExercises.length > 0 && <div className="academy-learning-signal">
+        {practiceExerciseSources.length > 0 && <div className="academy-learning-signal">
           <span>تمرین‌های آغازشده</span>
-          <strong>{learningSnapshot ? `${startedExercises} از ${practiceExercises.length}` : "—"}</strong>
+          <strong>{learningSnapshot ? `${startedExercises} از ${practiceExerciseSources.length}` : "—"}</strong>
           <small>دارای پیش‌نویس یا معیار خودارزیابی</small>
         </div>}
         {assessmentQuestionCount > 0 && <div className="academy-learning-signal">
           <span>آخرین ارزیابی مفهومی</span>
-          <strong>{latestAssessment ? `${latestAssessment.percentage.toLocaleString("fa-IR")}٪` : "ثبت نشده"}</strong>
-          <small>{latestAssessment
-            ? (latestAssessment.passed ? "حد نصاب پیشنهادی کسب شده" : "نیازمند مرور و تلاش دوباره")
-            : "هنوز نتیجه‌ای در این مرورگر ذخیره نشده است"}</small>
+          <strong>{learningSnapshot
+            ? (latestAssessment ? `${latestAssessment.percentage.toLocaleString("fa-IR")}٪` : "ثبت نشده")
+            : "—"}</strong>
+          <small>{!learningSnapshot
+            ? "وضعیت ذخیره‌سازی این مرورگر قابل خواندن نیست."
+            : latestAssessment
+              ? (latestAssessment.passed ? "حد نصاب پیشنهادی کسب شده" : "نیازمند مرور و تلاش دوباره")
+              : "هنوز نتیجه‌ای در این مرورگر ذخیره نشده است"}</small>
         </div>}
       </div>
       <p>این خلاصه فقط در همین مرورگر ذخیره می‌شود. تکمیل درس و خودارزیابی تمرین، اظهار خود یادگیرنده‌اند؛ نتیجهٔ آزمون نیز محلی است و گواهی مهارت یا پیشرفت حساب کاربری محسوب نمی‌شود.</p>
