@@ -1,13 +1,18 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./workers/app.ts" with { type: "cf-worker" };
+import { selectCloudflareD1DatabaseId } from "./app/lib/cloudflare-database-selection";
 
 export default defineConfig(({ mode, isPreview }) => {
   const localDevelopment = mode === "development" || mode === "test";
   // Preview deployments must never inherit the Production database ID.
   // The Preview database is supplied independently by the deployment environment.
-  const databaseId = isPreview
-    ? process.env.FRASO_PREVIEW_D1_DATABASE_ID
-    : process.env.FRASO_D1_DATABASE_ID;
+  const databaseId = selectCloudflareD1DatabaseId(
+    { mode, isPreview },
+    {
+      preview: process.env.FRASO_PREVIEW_D1_DATABASE_ID,
+      production: process.env.FRASO_D1_DATABASE_ID,
+    },
+  );
 
   // Local development gets an isolated local D1 binding.
   // Production is deliberately unbound until an existing database ID is
