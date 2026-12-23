@@ -1,9 +1,11 @@
 import { readFile, readdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { createSitemapXml, SITEMAP_STATIC_PUBLIC_PATHS } from "./sitemap";
+import { SITE_CONFIG } from "./site-config";
 
 const publicRoot = new URL("../../public/", import.meta.url);
 const subAppRoot = new URL("mr-siavash-ai/", publicRoot);
-const productionOrigin = "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev";
+const productionOrigin = SITE_CONFIG.origin;
 const oldOrigin = "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI";
 
 describe("hosted MR_SIAVASH_AI sub-application", () => {
@@ -88,13 +90,13 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
   });
 
   it("publishes a unified sitemap for the host site and imported pages", async () => {
-    const [robots, sitemap] = await Promise.all([
-      readFile(new URL("robots.txt", publicRoot), "utf8"),
-      readFile(new URL("sitemap.xml", publicRoot), "utf8"),
-    ]);
+    const robots = await readFile(new URL("robots.txt", publicRoot), "utf8");
+    const sitemap = createSitemapXml(productionOrigin, SITEMAP_STATIC_PUBLIC_PATHS);
     expect(robots).toContain(`${productionOrigin}/sitemap.xml`);
-    expect(sitemap).toContain(`${productionOrigin}/`);
-    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/`);
-    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/kali-linux`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/search</loc>`);
   });
 });
