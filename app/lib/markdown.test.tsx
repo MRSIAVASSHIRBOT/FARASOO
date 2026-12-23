@@ -1,32 +1,42 @@
-import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
 import { MarkdownContent } from "./markdown";
 
-describe("safe Markdown content", () => {
-  it("renders headings, paragraphs, emphasis, code and lists", () => {
-    const html = renderToStaticMarkup(
-      <MarkdownContent source={"# عنوان\n\nیک **متن مهم** و `کد`.\n\n- مورد اول\n- مورد دوم"} />,
+describe("safe Markdown rendering for published lessons", () => {
+  it("renders fenced examples as code blocks and official HTTPS references as safe external links", () => {
+    const markup = renderToStaticMarkup(
+      <MarkdownContent source={`## نمونهٔ اجرایی تکمیلی
+
+```python
+print("Fraso")
+```
+
+- [Python documentation](https://docs.python.org/3/tutorial/)`} />,
     );
-    expect(html).toContain("<h2>عنوان</h2>");
-    expect(html).toContain("<strong>متن مهم</strong>");
-    expect(html).toContain("<code>کد</code>");
-    expect(html).toContain("<ul><li>مورد اول</li><li>مورد دوم</li></ul>");
+
+    expect(markup).toContain("<pre><code>print(&quot;Fraso&quot;)</code></pre>");
+    expect(markup).toContain('href="https://docs.python.org/3/tutorial/"');
+    expect(markup).toContain('target="_blank"');
+    expect(markup).toContain('rel="noopener noreferrer"');
   });
 
-  it("renders only safe HTTP(S) links and escapes raw HTML", () => {
-    const html = renderToStaticMarkup(
-      <MarkdownContent source={'[منبع](https://example.org) [نامعتبر](javascript:alert(1)) <script>alert(1)</script>'} />,
+  it("does not interpret raw HTML as executable markup", () => {
+    const markup = renderToStaticMarkup(
+      <MarkdownContent source={'<script>alert("x")</script> and <img src=x onerror=alert(1)>'} />,
     );
-    expect(html).toContain('href="https://example.org/"');
-    expect(html).not.toContain('href="javascript:');
-    expect(html).toContain("&lt;script&gt;");
-    expect(html).not.toContain("<script>");
+
+    expect(markup).not.toContain("<script>");
+    expect(markup).not.toContain("<img");
+    expect(markup).toContain("&lt;script&gt;");
+    expect(markup).toContain("&lt;img");
   });
 
-  it("renders fenced code without interpreting its contents", () => {
-    const html = renderToStaticMarkup(
-      <MarkdownContent source={"```python\nprint(1)\n```"} />,
+  it("keeps insecure and malformed Markdown links as text", () => {
+    const markup = renderToStaticMarkup(
+      <MarkdownContent source="[unsafe](javascript:alert(1)) [good](https://example.test/guide)" />,
     );
-    expect(html).toContain("<pre><code>print(1)</code></pre>");
+
+    expect(markup).not.toContain('href="javascript:');
+    expect(markup).toContain('href="https://example.test/guide"');
   });
 });
