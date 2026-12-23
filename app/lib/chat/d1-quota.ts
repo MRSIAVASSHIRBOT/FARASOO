@@ -17,6 +17,8 @@ export type D1ChatQuotaOptions = {
   now?: () => number;
   reservationTtlSeconds?: number;
   cleanupBatchSize?: number;
+  /** Server-owned aggregate daily ceilings keyed by provider ID. */
+  providerLimits?: Record<string, DailyGuestChatQuotaLimits>;
 };
 
 const IDENTIFIER = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$/;
@@ -43,6 +45,7 @@ export class D1ChatQuotaManager implements ChatQuotaManager {
   private readonly now: () => number;
   private readonly reservationTtlSeconds: number;
   private readonly cleanupBatchSize: number;
+  private readonly providerLimits: ReadonlyMap<string, DailyGuestChatQuotaLimits>;
 
   constructor(
     private readonly db: ChatD1Database,
@@ -56,6 +59,24 @@ export class D1ChatQuotaManager implements ChatQuotaManager {
     this.now = options.now ?? Date.now;
     this.reservationTtlSeconds = options.reservationTtlSeconds ?? 10 * 60;
     this.cleanupBatchSize = options.cleanupBatchSize ?? 100;
+    const providerLimits = options.providerLimits ?? {};
+    for (const [providerId, providerLimit] of Object.entries(providerLimits)) {
+      if (!IDENTIFIER.test(providerId)) {
+        throw new RangeError("Invalid chat provider quota identifier.");
+      }
+      assertPositiveInteger(providerLimit.maxRequestsPerUtcDay, `${providerId}.maxRequestsPerUtcDay`);
+      assertPositiveInteger(
+        providerLimit.maxInputCharactersPerUtcDay,
+        `${providerId}.maxInputCharactersPerUtcDay`,
+        48_000_000,
+      );
+      assertPositiveInteger(
+        providerLimit.maxOutputTokensPerUtcDay,
+        `${providerId}.maxOutputTokensPerUtcDay`,
+        100_000_000,
+      );
+    }
+    this.providerLimits = new Map(Object.entries(providerLimits));
 
     assertPositiveInteger(this.reservationTtlSeconds, "reservationTtlSeconds", 60 * 60);
     assertPositiveInteger(this.cleanupBatchSize, "cleanupBatchSize", 500);
@@ -81,6 +102,15 @@ export class D1ChatQuotaManager implements ChatQuotaManager {
 
     assertPositiveInteger(input.maxOutputTokens, "maxOutputTokens", 2_048);
     assertPositiveInteger(input.inputCharacters, "inputCharacters", 48_000);
+
+    const providerLimit = this.providerLimits.get(input.providerId);
+    if (!providerLimit) {
+      throw new ChatGatewayError(
+        "gateway_not_configured",
+        "سهمیهٔ سراسری Provider برای این مدل پیکربندی نشده است.",
+        { status: 503, retryable: false },
+      );
+    }
 
     const now = this.now();
     if (!Number.isSafeInteger(now)) {
@@ -133,6 +163,31 @@ export class D1ChatQuotaManager implements ChatQuotaManager {
       )
       .run();
 
+    // A provider-wide UTC-day window is shared by every Guest session. This
+    // prevents clearing the Guest cookie from resetting the upstream budget.
+    await this.db
+      .prepare(
+        `INSERT INTO chat_provider_quota_windows (
+           window_date, provider_id,
+           max_requests, max_input_characters, max_output_tokens,
+           updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(window_date, provider_id) DO UPDATE SET
+           max_requests = excluded.max_requests,
+           max_input_characters = excluded.max_input_characters,
+           max_output_tokens = excluded.max_output_tokens,
+           updated_at = excluded.updated_at`,
+      )
+      .bind(
+        windowDate,
+        input.providerId,
+        providerLimit.maxRequestsPerUtcDay,
+        providerLimit.maxInputCharactersPerUtcDay,
+        providerLimit.maxOutputTokensPerUtcDay,
+        nowIso,
+      )
+      .run();
+
     const reservationId = crypto.randomUUID();
 
     try {
@@ -161,7 +216,14 @@ export class D1ChatQuotaManager implements ChatQuotaManager {
         .run();
     } catch (error) {
       const message = errorMessage(error);
-      if (message.includes("quota_exceeded")) {
+      if (message.includes("provider_quota_unconfigured")) {
+        throw new ChatGatewayError(
+          "gateway_not_configured",
+          "سهمیهٔ سراسری Provider هنوز در D1 آماده نشده است.",
+          { status: 503, retryable: false },
+        );
+      }
+      if (message.includes("quota_exceeded") || message.includes("provider_quota_exceeded")) {
         return {
           allowed: false,
           retryAfterSeconds: secondsUntilNextUtcDay(now),
