@@ -475,6 +475,70 @@ describe("D1 daily Guest quota reservations", () => {
     }
   });
 
+  it("enforces a shared Provider cap atomically across concurrent Guest sessions", async () => {
+    const sessions = await Promise.all(
+      Array.from({ length: 8 }, () => newSession()),
+    );
+    const manager = quotaManager(
+      {
+        maxRequestsPerUtcDay: 10,
+        maxInputCharactersPerUtcDay: 10_000,
+        maxOutputTokensPerUtcDay: 1_000,
+      },
+      {
+        now: () => baseNow,
+        providerLimits: {
+          "test-provider": {
+            maxRequestsPerUtcDay: 2,
+            maxInputCharactersPerUtcDay: 100,
+            maxOutputTokensPerUtcDay: 20,
+          },
+        },
+      },
+    );
+
+    const results = await Promise.all(
+      sessions.map((session) =>
+        manager.reserve({
+          guestSessionDigest: session.sessionDigest,
+          modelId: "test-model",
+          providerId: "test-provider",
+          inputCharacters: 10,
+          maxOutputTokens: 5,
+        }),
+      ),
+    );
+
+    const granted = results.filter(
+      (result): result is Extract<typeof result, { allowed: true }> => result.allowed,
+    );
+    const denied = results.filter((result) => !result.allowed);
+    expect(granted).toHaveLength(2);
+    expect(denied).toHaveLength(6);
+
+    await Promise.all(granted.map((result) => result.reservation.release()));
+
+    const window = await db
+      .prepare(
+        `SELECT used_requests, reserved_requests,
+                used_input_characters, reserved_input_characters,
+                used_output_tokens, reserved_output_tokens
+         FROM chat_provider_quota_windows
+         WHERE window_date = ? AND provider_id = ?`,
+      )
+      .bind(new Date(baseNow).toISOString().slice(0, 10), "test-provider")
+      .first<QuotaWindowRow>();
+
+    expect(window).toMatchObject({
+      used_requests: 0,
+      reserved_requests: 0,
+      used_input_characters: 0,
+      reserved_input_characters: 0,
+      used_output_tokens: 0,
+      reserved_output_tokens: 0,
+    });
+  });
+
   it("releases Provider budget when a Guest session cascades a pending reservation", async () => {
     const session = await newSession();
     const manager = quotaManager(
