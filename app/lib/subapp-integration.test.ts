@@ -207,7 +207,7 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(detailRoute).toContain("const fallbackArticle = getArticleBySlug(slug)");
     expect(detailRoute).toContain("publishedArticle ??");
     expect(newsRoute).toContain("curatedArticles.filter");
-    expect(content.match(/export const curatedArticles: Article\\[\\] = \\[/g)).toHaveLength(1);
+    expect(content.split("export const curatedArticles").length - 1).toBe(1);
   });
 
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
