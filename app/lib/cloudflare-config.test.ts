@@ -9,5 +9,9 @@ const cloudflareConfig = readFileSync(
 describe("Cloudflare Worker privacy configuration", () => {
   it("keeps request query strings redacted from observability logs", () => {
     expect(cloudflareConfig).toMatch(/redactQueryString:\s*true/);
+    expect(cloudflareConfig).toMatch(/logs:\s*\{[\s\S]*enabled:\s*true/);
+    expect(cloudflareConfig).toMatch(/invocationLogs:\s*true/);
+    expect(cloudflareConfig).toMatch(/persist:\s*true/);
+    expect(cloudflareConfig).toMatch(/traces:\s*\{\s*enabled:\s*false\s*\}/);
   });
 });
