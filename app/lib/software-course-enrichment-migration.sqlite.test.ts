@@ -33,7 +33,7 @@ describe("Software lesson enrichment migration", () => {
 
   it("adds official sources to all 14 published Software lessons", () => {
     const rows = sqlite.prepare(
-      "SELECT id, body_markdown FROM lessons l JOIN courses c ON c.id=l.course_id " +
+      "SELECT l.id, l.body_markdown FROM lessons l JOIN courses c ON c.id=l.course_id " +
       "WHERE c.slug='software' AND c.status='published' AND l.status='published'"
     ).all() as Array<{id:string;body_markdown:string}>;
 
