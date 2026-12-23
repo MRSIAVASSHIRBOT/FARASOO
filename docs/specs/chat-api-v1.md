@@ -1,6 +1,6 @@
 # FARASOO Chat API Contract v1
 
-- **Status:** Draft contract; route handlers are registered on the feature branch but fail closed by default. Guest-session and model-catalogue routes have separate opt-in runtime gates; completion remains unavailable until an approved Provider and quota policy are wired. Migration `0017` is source-only and has not been applied. No route is enabled in the current Worker configuration.
+- **Status:** Draft contract; route handlers are registered on the feature branch but fail closed by default. Guest-session and model-catalogue routes have separate opt-in runtime gates; completion remains unavailable until an approved Provider and quota policy are wired. Migration `0017` has been applied and exercised on the isolated `fraso-preview-db` only; it has not been applied to Production. No route is enabled in the current Worker configuration.
 - **Version:** `1.0`
 - **Date:** 2026-12-23
 - **Product scope:** Text-only multi-model chat.
@@ -44,7 +44,7 @@ No wildcard CORS. The browser client uses same-origin requests. The current HTTP
 | `GET` | `/models` | List models currently exposed to Guest chat | Registered; disabled unless `CHAT_API_ENABLED=true`; current catalogue is empty |
 | `POST` | `/completions` | Generate a response as JSON or SSE | Registered; deliberately returns `503 gateway_not_configured` until Provider and quota wiring is approved |
 
-All three handlers are registered as React Router resource routes. The two runtime flags are not declared or enabled in the current `cloudflare.config.ts`; absent explicit environment configuration, Guest-session creation and model listing return a sanitized `503 gateway_not_configured`. The completion route remains unavailable even if `CHAT_API_ENABLED` is set because no approved model, Provider adapter, or quota policy is wired. Do not set these flags or apply the migration as part of an ordinary source-only change.
+All three handlers are registered as React Router resource routes. The two runtime flags are not declared or enabled in `cloudflare.config.ts`; Guest-session creation and model listing remain fail-closed and return a sanitized `503 gateway_not_configured`. The completion route remains unavailable even if `CHAT_API_ENABLED` is set because no approved model, Provider adapter, or quota policy is wired. Do not set these flags or apply the migration as part of an ordinary source-only change.
 
 There is deliberately no conversation CRUD endpoint in v1. Conversation titles, messages, drafts, and saved history remain in the current browser profile. Account-backed cloud history is a later opt-in feature after ADR-0001's authentication launch gates pass.
 
@@ -275,7 +275,7 @@ For a streaming request, errors detected before response headers use the normal 
 - Validate the request and verify the Guest session before provider invocation.
 - Reserve quota/budget before the upstream call. If reservation fails, do not call the provider.
 - The source foundation stores a per-Guest-session, per-UTC-day quota bucket in the existing root D1 database. The bucket is shared across model selections and counts requests, input characters, and output tokens.
-- Migration `0017_chat_guest_sessions_and_quota.sql` creates only session digests and bounded quota/reservation metadata. It stores no conversation content and has not been applied to any live database.
+- Migration `0017_chat_guest_sessions_and_quota.sql` creates only session digests and bounded quota/reservation metadata. It stores no conversation content. It is applied only to the isolated `fraso-preview-db`; Production has no `0017` ledger entry or Chat tables.
 - A guarded reservation INSERT and SQL triggers check the active session and quota, then increment reserved counters atomically. Commit/release transitions settle the counters. Do not implement this as a separate SELECT followed by UPDATE.
 - Exact daily quota limits are injected configuration and remain undecided. No numeric free-tier or premium policy is activated.
 - This Guest-session quota is not a provider-wide spend cap or a full abuse-prevention system. Provider/account budgets and broader rate controls must be designed separately before a real Provider is connected.
