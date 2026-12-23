@@ -11,6 +11,8 @@ export default [
   route("software-engineering", "routes/software-engineering.tsx"),
   route("cybersecurity", "routes/cybersecurity.tsx"),
   route("lab", "routes/lab.tsx"),
+  route("identity", "routes/identity.tsx"),
+  route("site-map", "routes/site-map.tsx"),
   route("academy", "routes/academy.tsx"),
   route("academy/:courseId", "routes/academy-detail.tsx"),
   route("academy/:courseId/assessment", "routes/academy-assessment.tsx"),
