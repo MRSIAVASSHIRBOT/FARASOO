@@ -28,9 +28,11 @@ function unavailable(message = "مدل انتخاب‌شده موقتاً در �
 
 function mapProviderFailure(error: unknown): ChatGatewayError {
   if (error instanceof ChatGatewayError && error.code === "provider_timeout") {
+    // The upstream may have completed or charged before timing out.
+    // The client must not automatically retry an ambiguous timeout.
     return new ChatGatewayError("provider_timeout", "مدل در زمان مجاز پاسخ نداد.", {
       status: 504,
-      retryable: true,
+      retryable: false,
     });
   }
 
