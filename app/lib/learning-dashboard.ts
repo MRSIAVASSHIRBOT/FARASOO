@@ -2,7 +2,7 @@ import { loadCompletedLessonIds } from "./learning-progress";
 import { loadPracticeProgress } from "./practice-storage";
 import { loadAssessmentResult, type SavedAssessmentResult } from "./assessment-progress";
 
-type StorageLike = Pick<Storage, "getItem">;
+type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export type PracticeProgressSource = {
   id: string;

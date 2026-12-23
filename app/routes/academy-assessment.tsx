@@ -1,8 +1,10 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-assessment";
 import { createSocialMetadata } from "../lib/seo";
 import { courseAssessments, scoreAssessment } from "../lib/assessments";
+import { saveAssessmentResult } from "../lib/assessment-progress";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const courseId = params.courseId;
@@ -26,11 +28,29 @@ export default function AcademyAssessment({ loaderData }: Route.ComponentProps) 
   const { assessment } = loaderData;
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const result = submitted ? scoreAssessment(assessment, answers) : null;
 
   function choose(questionId: string, optionIndex: number) {
     if (submitted) return;
     setAnswers((current) => ({ ...current, [questionId]: optionIndex }));
+  }
+
+  function submitAssessment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (Object.keys(answers).length !== assessment.questions.length) return;
+
+    const scored = scoreAssessment(assessment, answers);
+    let saved = false;
+    try {
+      saved = saveAssessmentResult(window.localStorage, assessment.courseId, scored);
+    } catch {
+      saved = false;
+    }
+    setSaveMessage(saved
+      ? "خلاصهٔ نتیجه در همین مرورگر ذخیره شد؛ پاسخ‌های انتخابی ذخیره نشده‌اند."
+      : "نتیجه نمایش داده شد، اما ذخیره‌سازی محلی این مرورگر در دسترس نبود.");
+    setSubmitted(true);
   }
 
   return (
@@ -43,7 +63,7 @@ export default function AcademyAssessment({ loaderData }: Route.ComponentProps) 
         <div className="assessment-progress" role="status" aria-live="polite" aria-atomic="true"><span>{Object.keys(answers).length.toLocaleString("fa-IR")} از {assessment.questions.length.toLocaleString("fa-IR")} پرسش پاسخ داده شده</span><span>حد نصاب پیشنهادی: ۷۰٪</span></div>
       </header>
 
-      <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); if (Object.keys(answers).length === assessment.questions.length) setSubmitted(true); }}>
+      <form className="assessment-form" onSubmit={submitAssessment}>
         {assessment.questions.map((item, index) => {
           const detail = result?.details[index];
           return (
@@ -69,7 +89,8 @@ export default function AcademyAssessment({ loaderData }: Route.ComponentProps) 
             <strong>{result?.percentage}٪</strong>
             <h2>{result?.passed ? "ارزیابی را با موفقیت گذراندی" : "نیاز به مرور و تمرین بیشتر داری"}</h2>
             <p>از {result?.total} پرسش، {result?.correct} پاسخ درست بود. توضیح هر پرسش را مرور کن و سپس دوباره ارزیابی را انجام بده.</p>
-            <button className="button button-outline" type="button" onClick={() => { setAnswers({}); setSubmitted(false); }}>تلاش دوباره</button>
+            <p className="assessment-save-status" role="status">{saveMessage}</p>
+            <button className="button button-outline" type="button" onClick={() => { setAnswers({}); setSubmitted(false); setSaveMessage(""); }}>تلاش دوباره</button>
           </section>
         )}
       </form>

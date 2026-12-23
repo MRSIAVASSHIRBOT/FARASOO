@@ -173,7 +173,16 @@ html[data-mode="light"]{--bg:#f2f4ef;--bg2:#e9eee8;--panel:#fff;--panel2:#e8efeb
 .academy-progress-track{height:7px;margin:12px 0 9px;overflow:hidden;border-radius:20px;background:var(--line)}
 .academy-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .25s ease}
 .academy-progress-panel p{margin:0;color:var(--muted);font-size:10px;line-height:1.9}
-@media(max-width:600px){.lesson-progress-control{align-items:stretch;flex-direction:column;padding:17px}.lesson-progress-control .button{width:100%}.academy-progress-panel{padding:14px}}
+.academy-learning-dashboard{max-width:760px}
+.academy-dashboard-local-label{padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}
+.academy-dashboard-lesson-heading{margin-top:15px}
+.academy-learning-signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.academy-learning-signal{display:flex;flex-direction:column;gap:7px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.academy-learning-signal>span{color:var(--muted);font-size:11px}
+.academy-learning-signal strong{font-size:21px;color:var(--text);font-variant-numeric:tabular-nums}
+.academy-learning-signal small{color:var(--muted);font-size:10px;line-height:1.7}
+.assessment-save-status{margin:10px 0;color:var(--muted);font-size:11px}
+@media(max-width:600px){.lesson-progress-control{align-items:stretch;flex-direction:column;padding:17px}.lesson-progress-control .button{width:100%}.academy-progress-panel{padding:14px}.academy-learning-signals{grid-template-columns:1fr}}
 
 
 /* Fraso interactive Python class: a scene-based, accessible teaching player. */
