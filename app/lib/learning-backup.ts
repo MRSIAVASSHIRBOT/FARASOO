@@ -533,6 +533,7 @@ export function parseLearningBackup(serialized: string): LearningBackup {
 
   if (
     parsed.format !== LEARNING_BACKUP_FORMAT ||
+    typeof parsed.version !== "number" ||
     ![
       LEGACY_LEARNING_BACKUP_VERSION,
       PREVIOUS_LEARNING_BACKUP_VERSION,
@@ -716,7 +717,6 @@ export function restoreLearningBackup(
     }
   }
 
-  let mergedLegacyPythonCourse = current.legacyPythonCourse;
   if (backup.legacyPythonCourse) {
     const existing = current.legacyPythonCourse;
     const done = [...new Set([
@@ -724,7 +724,6 @@ export function restoreLearningBackup(
       ...backup.legacyPythonCourse.done,
     ])].sort((a, b) => a - b);
     const currentLesson = existing?.current ?? backup.legacyPythonCourse.current;
-    mergedLegacyPythonCourse = { current: currentLesson, done };
     writes.set(LEGACY_PYTHON_COURSE_KEY, JSON.stringify({
       v: 1,
       current: currentLesson,
