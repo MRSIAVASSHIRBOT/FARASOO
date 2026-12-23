@@ -10,7 +10,6 @@ import {
 import type { Route } from "./+types/root";
 import { SiteShell } from "./components/site-shell";
 import { createWebsiteStructuredData, SITE_CONFIG } from "./lib/site-config";
-import vazirmatnArabicFont from "@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url";
 import "./fonts.css";
 import "./app.css";
 
@@ -37,13 +36,6 @@ export const meta: Route.MetaFunction = ({ location }) => {
 };
 
 export const links: Route.LinksFunction = () => [
-  {
-    rel: "preload",
-    href: vazirmatnArabicFont,
-    as: "font",
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  },
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];
 
