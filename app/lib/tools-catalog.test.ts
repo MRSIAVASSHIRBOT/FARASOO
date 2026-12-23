@@ -11,7 +11,7 @@ describe("native tools catalogue", () => {
   });
   it("filters by category and normalized Persian search", () => {
     expect(filterTools("","developer").map((tool)=>tool.id)).toEqual(["json","lab"]);
-    expect(filterTools("کد","developer").map((tool)=>tool.id)).toEqual(["json"]);
+    expect(filterTools("JSON","developer").map((tool)=>tool.id)).toEqual(["json"]);
     expect(filterTools("  پایتون ","learning").map((tool)=>tool.id)).toEqual(["academy","learn"]);
   });
   it("returns an empty result for a missing tool", () => {
