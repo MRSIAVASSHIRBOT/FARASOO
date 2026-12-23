@@ -89,6 +89,18 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(css).toMatch(/:where\(a, button, input, textarea, select, \[tabindex\]\):focus-visible/);
   });
 
+  it("removes the retired multi-palette picker and theme attributes from shipped CSS", () => {
+    for (const selector of [
+      ".theme-picker", ".theme-trigger", ".theme-dot", ".theme-menu",
+      ".theme-option", ".theme-swatch", ".theme-check", ".swatch-grove",
+      ".swatch-clay", ".swatch-iris",
+    ]) {
+      expect(css).not.toContain(selector);
+    }
+    expect(css).not.toContain("data-theme=");
+    expect(css).not.toContain("data-atmosphere");
+  });
+
   it("keeps the single turquoise accent and text readable in light mode", () => {
     const light = ruleBody('html[data-mode="light"]');
     const background = cssColor(light, "--bg");

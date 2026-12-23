@@ -33,8 +33,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.mode = mode;
-    document.documentElement.dataset.theme = "lagoon";
-    document.documentElement.dataset.atmosphere = "studio";
 
     if (!preferencesReady) return;
     try {

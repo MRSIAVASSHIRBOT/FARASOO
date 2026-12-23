@@ -41,7 +41,7 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" data-mode="dark" data-theme="lagoon" data-atmosphere="studio">
+    <html lang="fa" dir="rtl" data-mode="dark">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
