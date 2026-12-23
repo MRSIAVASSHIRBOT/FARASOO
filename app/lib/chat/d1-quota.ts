@@ -193,18 +193,21 @@ export class D1ChatQuotaManager implements ChatQuotaManager {
         }
 
         const completedAt = new Date(this.now()).toISOString();
-        const result = await this.db
+        // RETURNING reports only the target reservation row. D1's
+        // meta.changes also includes trigger side effects on quota windows.
+        const updated = await this.db
           .prepare(
             `UPDATE chat_guest_quota_reservations
              SET state = 'committed', actual_output_tokens = ?, updated_at = ?
              WHERE reservation_id = ?
                AND state = 'reserved'
-               AND expires_at > ?`,
+               AND expires_at > ?
+             RETURNING reservation_id`,
           )
           .bind(actualOutputTokens, completedAt, reservationId, completedAt)
-          .run();
+          .first<{ reservation_id: string }>();
 
-        if ((result.meta?.changes ?? 0) !== 1) {
+        if (!updated) {
           throw new Error("Chat quota reservation expired or was already finalized.");
         }
         finalized = true;
@@ -212,20 +215,18 @@ export class D1ChatQuotaManager implements ChatQuotaManager {
       release: async () => {
         if (finalized) return;
         const releasedAt = new Date(this.now()).toISOString();
-        const result = await this.db
+        // RETURNING distinguishes a direct reservation transition from
+        // trigger updates to the aggregate quota counters. A concurrent expiry
+        // sweep may already have released it; a missing row is an idempotent no-op.
+        await this.db
           .prepare(
             `UPDATE chat_guest_quota_reservations
              SET state = 'released', updated_at = ?
-             WHERE reservation_id = ? AND state = 'reserved'`,
+             WHERE reservation_id = ? AND state = 'reserved'
+             RETURNING reservation_id`,
           )
           .bind(releasedAt, reservationId)
-          .run();
-
-        // A concurrent expiry sweep may already have released this reservation.
-        // That is an idempotent no-op, not a second decrement.
-        if ((result.meta?.changes ?? 0) > 1) {
-          throw new Error("Chat quota reservation release was not unique.");
-        }
+          .first<{ reservation_id: string }>();
         finalized = true;
       },
     };
