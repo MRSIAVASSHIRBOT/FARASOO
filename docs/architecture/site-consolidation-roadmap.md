@@ -1,0 +1,52 @@
+# FARASOO site consolidation roadmap
+
+## Goal
+
+Move the public experience currently served from `/mr-siavash-ai/` into the native FARASOO application shell. Visitors should use one design system, one primary navigation, and route-aware internal navigation. The current static pages and their working capabilities are source material to migrate, not disposable prototypes.
+
+## Decisions and guardrails
+
+- Public pages migrate to native application routes under the main origin.
+- Preserve existing content, interactions, local data, course progress, media assets, and accessible behavior while each page is migrated.
+- Keep old URLs as compatibility redirects only after the replacement route has parity and tests.
+- Keep authoring, support, administration, legacy, and private workspace surfaces out of public navigation and search indexes. Their access controls must be evaluated before exposing any replacement route.
+- Do not iframe the old site as a substitute for integration.
+- Do not delete the legacy assets or service worker until all dependent features have a verified replacement.
+- Update canonical URLs, sitemap entries, service-worker caches, internal links, and tests with each migration batch.
+- Production deployment remains a separate approval step.
+
+## Source inventory
+
+The legacy subtree currently contains 31 HTML documents:
+
+| Area | Source pages | Migration direction |
+|---|---|---|
+| Entry and identity | `index.html`, `identity.html`, `contact.html`, `site-map.html` | Native home/about/contact/navigation |
+| Projects | `projects.html`, `project-catalog.json` | Native `/projects` route; first migration slice |
+| Learning | `learn.html`, `academy.html`, `python.html`, `kali-linux.html`, `ai-academy/index.html` | Reconcile with existing native Academy routes; preserve course interactions and progress |
+| Knowledge and editorial | `knowledge.html`, `research.html`, `news/index.html`, `news/gpt-live-1-2-full-duplex-video.html` | Native knowledge/research/editorial routes |
+| Engineering and lab | `ai-engineering.html`, `software-engineering.html`, `cybersecurity.html`, `lab.html` | Native topic and lab routes |
+| Tools and studios | `tools.html`, `json-workbench.html`, `content.html`, `studio.html`, `subtitle-studio.html` | Native tools/workbench/studio routes; retain supported local workflows |
+| App integration | `agent.html`, `ai-workspace.html` | Integrate as clearly bounded application surfaces; verify local/device permissions |
+| Legal and fallback | `privacy.html`, `404.html` | Reconcile with existing native legal and not-found routes |
+| Restricted/internal | `admin-support.html`, `academy-content-studio.html`, `academy-runner.html`, `legacy-app.html` | Keep private/noindex; migrate only after access and data boundaries are verified |
+
+There are also shared CSS/JS bundles, a project catalog, a search index, offline caches, course payloads, and service-worker behavior. They must be inventoried by feature before being retired.
+
+## Migration batches
+
+1. **Foundation and projects:** native `/projects`, primary navigation, home entry points, metadata and sitemap. Keep old source intact during the parity period.
+2. **Public information architecture:** identity, contact, site map, knowledge, research, engineering topic pages, and news. Reuse existing native About/News routes where suitable.
+3. **Learning parity:** map legacy learning entry points to native Academy, then migrate missing curriculum and interactive exercises without resetting local progress.
+4. **Tools and creative environments:** migrate the JSON workbench, content tools, studios, and labs with their supporting assets and local-state guarantees.
+5. **Application and restricted surfaces:** evaluate agent/workspace/admin capabilities individually; preserve noindex and enforce authorization on the server, not only in the UI.
+6. **Legacy retirement:** redirect old public URLs, remove duplicate navigation and sitemap entries, then retire only assets proven unused by code search and tests.
+
+## Acceptance criteria
+
+- The main navigation never sends visitors to a separately branded legacy shell for a migrated public feature.
+- Every migrated feature works in the main shell on desktop and mobile, including keyboard navigation.
+- Existing user-created local data and learning progress survive migration.
+- Internal/private pages remain inaccessible to unauthorized visitors and absent from public indexes.
+- Each old public URL has either a tested replacement/redirect or an explicit documented exception.
+- Build, type checks, unit tests, D1 tests, accessibility checks, and performance budgets pass before merge.

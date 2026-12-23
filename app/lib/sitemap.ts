@@ -36,9 +36,9 @@ export function createSitemapXml(origin: string, paths: readonly string[]): stri
 /** Public, non-personal pages that are not derived from D1 content. */
 export const SITEMAP_STATIC_PUBLIC_PATHS = [
   "/", "/resume", "/academy", "/academy/html", "/academy/css", "/news",
-  "/kali-linux", "/about", "/privacy", "/terms", "/telegram",
+  "/kali-linux", "/projects", "/about", "/privacy", "/terms", "/telegram",
   "/mr-siavash-ai/", "/mr-siavash-ai/identity.html", "/mr-siavash-ai/learn.html",
-  "/mr-siavash-ai/projects.html", "/mr-siavash-ai/knowledge.html",
+  "/mr-siavash-ai/knowledge.html",
   "/mr-siavash-ai/contact.html", "/mr-siavash-ai/studio.html",
   "/mr-siavash-ai/academy.html", "/mr-siavash-ai/python.html",
   "/mr-siavash-ai/subtitle-studio.html", "/mr-siavash-ai/research.html",

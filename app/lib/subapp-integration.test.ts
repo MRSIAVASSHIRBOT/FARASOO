@@ -84,11 +84,17 @@ describe("classic integrated FARASOO sub-application", () => {
     const navigationEnd = shell.indexOf("</nav>", navigationStart);
     const navigation = shell.slice(navigationStart, navigationEnd);
 
-    expect(shell).toContain("external: true");
-    expect(navigation).toContain("? <a");
-    expect(navigation).toContain("href={item.to}");
-    expect(navigation).toContain('aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}');
-    expect(navigation).toContain('className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}');
+    expect(shell).toContain('{ to: "/projects", label: "پروژه‌ها", end: false }');
+    expect(navigation).toContain("<NavLink");
+    expect(navigation).not.toContain("href={item.to}");
+
+    const [routes, projectsPage] = await Promise.all([
+      readFile(new URL("../routes.ts", import.meta.url), "utf8"),
+      readFile(new URL("../routes/projects.tsx", import.meta.url), "utf8"),
+    ]);
+    expect(routes).toContain('route("projects", "routes/projects.tsx")');
+    expect(projectsPage).toContain("projectShowcase.map");
+    expect(projectsPage).toContain('to="/academy"');
   });
 
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
@@ -127,6 +133,8 @@ describe("classic integrated FARASOO sub-application", () => {
     const sitemap = createSitemapXml(productionOrigin, SITEMAP_STATIC_PUBLIC_PATHS);
     expect(robots).toContain(`${productionOrigin}/sitemap.xml`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/projects</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);
