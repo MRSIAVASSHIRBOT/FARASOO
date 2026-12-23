@@ -6,6 +6,7 @@ import type {
   ChatGatewayContext,
   ChatProviderResult,
   ChatQuotaManager,
+  ChatQuotaReservation,
   ChatUsage,
 } from "./types";
 
@@ -178,12 +179,21 @@ export class ChatGateway {
       );
     }
 
-    const maxOutputTokens = Math.min(
-      request.max_output_tokens ?? this.defaultOutputTokens,
-      model.limits.maxOutputTokens,
-    );
+    if (
+      request.max_output_tokens !== undefined &&
+      request.max_output_tokens > model.limits.maxOutputTokens
+    ) {
+      throw new ChatGatewayError(
+        "invalid_request",
+        "حداکثر توکن خروجی از سقف مدل انتخاب‌شده بیشتر است.",
+        { status: 400, retryable: false },
+      );
+    }
 
-    let reservation;
+    const maxOutputTokens =
+      request.max_output_tokens ?? Math.min(this.defaultOutputTokens, model.limits.maxOutputTokens);
+
+    let reservation: ChatQuotaReservation;
     try {
       const result = await this.dependencies.quota.reserve({
         guestSessionDigest: context.guestSessionDigest,
@@ -214,6 +224,7 @@ export class ChatGateway {
       );
     }
 
+    let normalized: ReturnType<typeof normalizeProviderResult>;
     try {
       const providerResult = await provider.generate({
         modelId: model.id,
@@ -222,23 +233,7 @@ export class ChatGateway {
         locale: request.locale,
         ...(context.signal ? { signal: context.signal } : {}),
       });
-      const normalized = normalizeProviderResult(providerResult);
-
-      await reservation.commit(normalized.usage);
-
-      return {
-        request_id: requestId,
-        model: {
-          id: model.id,
-          provider_id: model.providerId,
-        },
-        message: {
-          role: "assistant",
-          content: normalized.content,
-        },
-        finish_reason: normalized.finishReason,
-        usage: normalized.usage,
-      };
+      normalized = normalizeProviderResult(providerResult);
     } catch (error) {
       try {
         await reservation.release();
@@ -252,5 +247,31 @@ export class ChatGateway {
 
       throw unavailable();
     }
+
+    try {
+      await reservation.commit(normalized.usage);
+    } catch {
+      // The provider may already have processed the request. Do not release
+      // the reservation or invite an automatic retry after a settlement error.
+      throw new ChatGatewayError(
+        "gateway_not_configured",
+        "ثبت مصرف درخواست کامل نشد؛ برای جلوگیری از اجرای دوباره، درخواست را خودکار تکرار نکنید.",
+        { status: 503, retryable: false },
+      );
+    }
+
+    return {
+      request_id: requestId,
+      model: {
+        id: model.id,
+        provider_id: model.providerId,
+      },
+      message: {
+        role: "assistant",
+        content: normalized.content,
+      },
+      finish_reason: normalized.finishReason,
+      usage: normalized.usage,
+    };
   }
 }
