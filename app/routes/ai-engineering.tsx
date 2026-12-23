@@ -1,10 +1,9 @@
 import type { Route } from "./+types/ai-engineering";
 import { EngineeringTopicPage } from "../components/engineering-topic-page";
-import { getEngineeringTopic } from "../lib/engineering-topics";
+import { engineeringTopics } from "../lib/engineering-topics";
 import { createSocialMetadata } from "../lib/seo";
 
-const topic = getEngineeringTopic("ai-engineering");
-if (!topic) throw new Error("Engineering topic is not configured.");
+const topic = engineeringTopics["ai-engineering"];
 
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: "مهندسی هوش مصنوعی | فراسو" },
