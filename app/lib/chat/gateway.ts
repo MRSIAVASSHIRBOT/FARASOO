@@ -1,0 +1,256 @@
+import { ChatGatewayError } from "./errors";
+import { ChatModelRegistry, ChatProviderRegistry } from "./registry";
+import { countChatInputCharacters, parseChatRequest } from "./validation";
+import type {
+  ChatCompletionResponse,
+  ChatGatewayContext,
+  ChatProviderResult,
+  ChatQuotaManager,
+  ChatUsage,
+} from "./types";
+
+export type ChatGatewayDependencies = {
+  models: ChatModelRegistry;
+  providers: ChatProviderRegistry;
+  quota: ChatQuotaManager;
+  defaultOutputTokens?: number;
+  requestIdFactory?: () => string;
+};
+
+function unavailable(message = "مدل انتخاب‌شده موقتاً در دسترس نیست."): ChatGatewayError {
+  return new ChatGatewayError("provider_unavailable", message, {
+    status: 503,
+    retryable: true,
+  });
+}
+
+function normalizeProviderResult(result: ChatProviderResult): {
+  content: string;
+  finishReason: ChatProviderResult["finishReason"];
+  usage: ChatUsage;
+} {
+  if (
+    !result ||
+    typeof result.content !== "string" ||
+    result.content.length === 0 ||
+    !["stop", "length", "content_filter"].includes(result.finishReason)
+  ) {
+    throw new ChatGatewayError(
+      "provider_invalid_response",
+      "پاسخ مدل با قرارداد FARASOO سازگار نیست.",
+      { status: 502, retryable: false },
+    );
+  }
+
+  const source = result.usage?.source;
+  const inputTokens = result.usage?.inputTokens;
+  const outputTokens = result.usage?.outputTokens;
+  const validCount = (value: unknown): value is number =>
+    Number.isSafeInteger(value) && (value as number) >= 0;
+
+  if (
+    !["provider_reported", "estimated", "unavailable"].includes(source) ||
+    (inputTokens !== null && !validCount(inputTokens)) ||
+    (outputTokens !== null && !validCount(outputTokens))
+  ) {
+    throw new ChatGatewayError(
+      "provider_invalid_response",
+      "اطلاعات مصرف مدل معتبر نیست.",
+      { status: 502, retryable: false },
+    );
+  }
+
+  if (source === "unavailable") {
+    return {
+      content: result.content,
+      finishReason: result.finishReason,
+      usage: {
+        inputTokens: null,
+        outputTokens: null,
+        totalTokens: null,
+        source,
+      },
+    };
+  }
+
+  if (inputTokens === null || outputTokens === null) {
+    throw new ChatGatewayError(
+      "provider_invalid_response",
+      "اطلاعات مصرف مدل ناقص است.",
+      { status: 502, retryable: false },
+    );
+  }
+
+  return {
+    content: result.content,
+    finishReason: result.finishReason,
+    usage: {
+      inputTokens,
+      outputTokens,
+      totalTokens: inputTokens + outputTokens,
+      source,
+    },
+  };
+}
+
+/**
+ * Orchestrates one explicitly selected cloud model.
+ *
+ * This module deliberately has no default provider and is not connected to an
+ * HTTP route. The caller must validate the Guest cookie and pass only its
+ * one-way digest in the context.
+ */
+export class ChatGateway {
+  private readonly defaultOutputTokens: number;
+  private readonly requestIdFactory: () => string;
+
+  constructor(private readonly dependencies: ChatGatewayDependencies) {
+    this.defaultOutputTokens = dependencies.defaultOutputTokens ?? 1_024;
+    if (
+      !Number.isInteger(this.defaultOutputTokens) ||
+      this.defaultOutputTokens < 1 ||
+      this.defaultOutputTokens > 2_048
+    ) {
+      throw new Error("Chat Gateway default output limit is invalid.");
+    }
+
+    this.requestIdFactory = dependencies.requestIdFactory ?? (() => crypto.randomUUID());
+  }
+
+  async complete(body: string, context: ChatGatewayContext): Promise<ChatCompletionResponse> {
+    const requestId = this.requestIdFactory();
+
+    if (!context.guestSessionDigest) {
+      throw new ChatGatewayError(
+        "guest_session_required",
+        "نشست مهمان معتبر لازم است.",
+        { status: 401, retryable: false },
+      );
+    }
+
+    const request = parseChatRequest(body);
+
+    if (request.stream) {
+      throw new ChatGatewayError(
+        "invalid_request",
+        "پخش جریانی در این مرحله فعال نشده است.",
+        { status: 400, retryable: false },
+      );
+    }
+
+    const model = this.dependencies.models.getGuestModel(request.model_id);
+    if (!model) {
+      throw new ChatGatewayError("model_not_found", "مدل انتخاب‌شده در دسترس این حساب نیست.", {
+        status: 404,
+        retryable: false,
+      });
+    }
+
+    if (model.status !== "available") {
+      throw unavailable();
+    }
+
+    if (
+      request.cloud_data_consent.provider_id !== model.providerId ||
+      request.cloud_data_consent.disclosure_version !== model.disclosureVersion
+    ) {
+      throw new ChatGatewayError(
+        "consent_required",
+        "تأییدیهٔ پردازش ابری با ارائه‌دهندهٔ انتخاب‌شده مطابقت ندارد.",
+        { status: 400, retryable: false },
+      );
+    }
+
+    const provider = this.dependencies.providers.get(model.providerId);
+    if (!provider || provider.providerId !== model.providerId) {
+      throw new ChatGatewayError(
+        "gateway_not_configured",
+        "اتصال مدل انتخاب‌شده هنوز پیکربندی نشده است.",
+        { status: 503, retryable: false },
+      );
+    }
+
+    if (!model.capabilities.text || !model.capabilities.multiTurn) {
+      throw new ChatGatewayError(
+        "gateway_not_configured",
+        "قابلیت چت این مدل هنوز پیکربندی نشده است.",
+        { status: 503, retryable: false },
+      );
+    }
+
+    const maxOutputTokens = Math.min(
+      request.max_output_tokens ?? this.defaultOutputTokens,
+      model.limits.maxOutputTokens,
+    );
+
+    let reservation;
+    try {
+      const result = await this.dependencies.quota.reserve({
+        guestSessionDigest: context.guestSessionDigest,
+        modelId: model.id,
+        providerId: model.providerId,
+        maxOutputTokens,
+        inputCharacters: countChatInputCharacters(request.messages),
+      });
+
+      if (!result.allowed) {
+        throw new ChatGatewayError("quota_exceeded", "سهمیهٔ فعلی درخواست کافی نیست.", {
+          status: 429,
+          retryable: true,
+          ...(result.retryAfterSeconds === undefined
+            ? {}
+            : { retryAfterSeconds: result.retryAfterSeconds }),
+        });
+      }
+      reservation = result.reservation;
+    } catch (error) {
+      if (error instanceof ChatGatewayError) {
+        throw error;
+      }
+      throw new ChatGatewayError(
+        "gateway_not_configured",
+        "سامانهٔ کنترل سهمیه در دسترس نیست؛ درخواست اجرا نشد.",
+        { status: 503, retryable: false },
+      );
+    }
+
+    try {
+      const providerResult = await provider.generate({
+        modelId: model.id,
+        messages: request.messages,
+        maxOutputTokens,
+        locale: request.locale,
+        ...(context.signal ? { signal: context.signal } : {}),
+      });
+      const normalized = normalizeProviderResult(providerResult);
+
+      await reservation.commit(normalized.usage);
+
+      return {
+        request_id: requestId,
+        model: {
+          id: model.id,
+          provider_id: model.providerId,
+        },
+        message: {
+          role: "assistant",
+          content: normalized.content,
+        },
+        finish_reason: normalized.finishReason,
+        usage: normalized.usage,
+      };
+    } catch (error) {
+      try {
+        await reservation.release();
+      } catch {
+        // A release failure is intentionally not exposed to the client.
+      }
+
+      if (error instanceof ChatGatewayError) {
+        throw error;
+      }
+
+      throw unavailable();
+    }
+  }
+}
