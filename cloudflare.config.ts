@@ -1,9 +1,13 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./workers/app.ts" with { type: "cf-worker" };
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isPreview }) => {
   const localDevelopment = mode === "development" || mode === "test";
-  const databaseId = process.env.FRASO_D1_DATABASE_ID;
+  // Preview deployments must never inherit the Production database ID.
+  // The Preview database is supplied independently by the deployment environment.
+  const databaseId = isPreview
+    ? process.env.FRASO_PREVIEW_D1_DATABASE_ID
+    : process.env.FRASO_D1_DATABASE_ID;
 
   // Local development gets an isolated local D1 binding.
   // Production is deliberately unbound until an existing database ID is
