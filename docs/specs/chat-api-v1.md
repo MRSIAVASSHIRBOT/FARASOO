@@ -1,12 +1,12 @@
 # FARASOO Chat API Contract v1
 
-- **Status:** Draft contract; public endpoints are not implemented or deployed. An isolated source foundation exists under `app/lib/chat/`, but it is not wired to Worker routes, Guest sessions/cookies, a quota backend, or any real Provider.
+- **Status:** Draft contract; public endpoints and real Provider integrations are not implemented or deployed. Isolated source modules exist for validation, registries, Guest sessions, and D1 quota reservations. Migration `0017` is source-only and has not been applied; none of these modules is wired to Worker routes.
 - **Version:** `1.0`
 - **Date:** 2026-12-23
 - **Product scope:** Text-only multi-model chat.
 - **Related decision:** [ADR-0002 — Multi-model chat gateway boundary](../architecture/decisions/0002-multi-model-chat-gateway.md).
 
-This document defines the first public API boundary for FARASOO Chat. It is a design contract, not evidence that any route, provider, quota, guest session, or Local Bridge is currently active.
+This document defines the first public API boundary for FARASOO Chat. It is a design contract. Isolated source modules now implement parts of the validation, Guest-session, and D1 quota foundation, but no public route, active Worker integration, real Provider, or deployed Local Bridge is currently active.
 
 ## 1. Contract principles
 
@@ -59,7 +59,7 @@ Successful response: `204 No Content` with a cookie:
 
 `Set-Cookie: __Host-farasoo_chat_guest=<opaque-random-value>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`
 
-The 12-hour lifetime is a proposed initial bound and must remain configurable. The cookie must omit `Domain`. Store only a one-way digest or an equivalent non-reversible reference when server-side state is required. Expire associated rate-limit state with the session. Do not reuse this identifier for analytics or cross-site tracking.
+The source helper in `app/lib/chat/guest-session.ts` currently defaults to a 12-hour lifetime and permits a bounded configuration between one minute and 24 hours. The cookie omits `Domain`. The raw token is not returned to application JavaScript; only its SHA-256 digest is stored by migration `0017`. The helper supports expiry and revocation checks. Do not reuse this identifier for analytics or cross-site tracking.
 
 Reject untrusted origins. Do not use this cookie as proof of a named user, account, age, or authorization to access private data.
 
@@ -272,12 +272,14 @@ For a streaming request, errors detected before response headers use the normal 
 
 - Validate the request and verify the Guest session before provider invocation.
 - Reserve quota/budget before the upstream call. If reservation fails, do not call the provider.
-- Keep separate limits for request rate, input size, output tokens, and provider/account budget.
-- Do not assume a guest is a unique human based on a cookie, IP address, or browser attribute. Abuse controls may combine short-lived signals but must not create a persistent device fingerprint.
-- Provider-specific rate limits and account budgets must be enforced independently of the visible free-tier quota.
+- The source foundation stores a per-Guest-session, per-UTC-day quota bucket in the existing root D1 database. The bucket is shared across model selections and counts requests, input characters, and output tokens.
+- Migration `0017_chat_guest_sessions_and_quota.sql` creates only session digests and bounded quota/reservation metadata. It stores no conversation content and has not been applied to any live database.
+- A guarded reservation INSERT and SQL triggers check the active session and quota, then increment reserved counters atomically. Commit/release transitions settle the counters. Do not implement this as a separate SELECT followed by UPDATE.
+- Exact daily quota limits are injected configuration and remain undecided. No numeric free-tier or premium policy is activated.
+- This Guest-session quota is not a provider-wide spend cap or a full abuse-prevention system. Provider/account budgets and broader rate controls must be designed separately before a real Provider is connected.
+- Do not assume a guest is a unique human based on a cookie, IP address, or browser attribute. Do not create a persistent device fingerprint.
 - Never retry automatically after an ambiguous upstream timeout; the upstream may already have processed or charged for the request.
 - Do not implement subscription checkout or payment processing in v1.
-- The exact storage/rate-limit primitive for quota reservations is a design follow-up. It must be selected through a bounded operational review; no new D1 migration or Cloudflare binding is implied by this contract.
 
 ## 6. Provider adapter contract
 
@@ -317,7 +319,7 @@ interface ChatProviderAdapter {
 }
 ```
 
-The source-level foundation for these concepts now lives in `app/lib/chat/types.ts` and `app/lib/chat/gateway.ts`. It remains an internal module only: no HTTP endpoint, Guest-cookie/session implementation, persistent quota manager, real Provider adapter, or Worker integration is active. The implementation may refine the exact types while preserving this wire contract.
+The source-level foundation now lives under `app/lib/chat/`: `types.ts`, `validation.ts`, `registry.ts`, `gateway.ts`, `guest-session.ts`, and `d1-quota.ts`. The additive database schema is `migrations/0017_chat_guest_sessions_and_quota.sql`. These are internal modules only: no HTTP endpoint, Cloudflare route wiring, real Provider adapter, quota policy values, or production migration is active. The implementation may refine the exact types while preserving this wire contract.
 
 Adapters must use fixed, reviewed HTTPS provider origins and server-managed credentials. Redirects are rejected unless explicitly reviewed for a provider's documented behavior. Apply finite connect/request/stream deadlines, response-size limits, output bounds, and sanitized error mapping. Do not allow adapters to log prompt text or raw provider payloads.
 
@@ -391,7 +393,7 @@ These items are intentionally not invented by this contract:
 - initial cloud provider(s) and model IDs;
 - provider account/secret provisioning and current provider terms;
 - exact free quota and rate limits;
-- quota storage/rate-limit primitive;
+- exact daily Guest quota limits and the separate provider-wide budget/rate-limit strategy;
 - model price table and currency presentation;
 - Local Bridge protocol and pairing UX;
 - optional consumer account and cloud-sync rollout;
