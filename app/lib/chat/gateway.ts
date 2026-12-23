@@ -7,6 +7,7 @@ import type {
   ChatProviderResult,
   ChatQuotaManager,
   ChatQuotaReservation,
+  ChatQuotaReservationResult,
   ChatUsage,
 } from "./types";
 
@@ -71,7 +72,7 @@ function normalizeProviderResult(result: ChatProviderResult): {
     Number.isSafeInteger(value) && (value as number) >= 0;
 
   if (
-    !["provider_reported", "estimated", "unavailable"].includes(source) ||
+    (source !== "provider_reported" && source !== "estimated" && source !== "unavailable") ||
     (inputTokens !== null && !validCount(inputTokens)) ||
     (outputTokens !== null && !validCount(outputTokens))
   ) {
@@ -122,6 +123,28 @@ function normalizeProviderResult(result: ChatProviderResult): {
       source,
     },
   };
+}
+
+function isQuotaReservationResult(value: unknown): value is ChatQuotaReservationResult {
+  if (typeof value !== "object" || value === null || !("allowed" in value)) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  if (candidate.allowed === false) {
+    return (
+      candidate.retryAfterSeconds === undefined ||
+      (typeof candidate.retryAfterSeconds === "number" &&
+        Number.isInteger(candidate.retryAfterSeconds))
+    );
+  }
+
+  if (candidate.allowed !== true || typeof candidate.reservation !== "object" || candidate.reservation === null) {
+    return false;
+  }
+
+  const reservation = candidate.reservation as Record<string, unknown>;
+  return typeof reservation.commit === "function" && typeof reservation.release === "function";
 }
 
 /**
@@ -223,16 +246,19 @@ export class ChatGateway {
     const maxOutputTokens =
       request.max_output_tokens ?? Math.min(this.defaultOutputTokens, model.limits.maxOutputTokens);
 
-    let reservation: ChatQuotaReservation;
-    let reservationResult;
+    let reservationResult: ChatQuotaReservationResult;
     try {
-      reservationResult = await this.dependencies.quota.reserve({
+      const result: unknown = await this.dependencies.quota.reserve({
         guestSessionDigest: context.guestSessionDigest,
         modelId: model.id,
         providerId: model.providerId,
         maxOutputTokens,
         inputCharacters: countChatInputCharacters(request.messages),
       });
+      if (!isQuotaReservationResult(result)) {
+        throw new Error("Invalid quota reservation result.");
+      }
+      reservationResult = result;
     } catch {
       throw new ChatGatewayError(
         "gateway_not_configured",
@@ -253,7 +279,7 @@ export class ChatGateway {
         ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
       });
     }
-    reservation = reservationResult.reservation;
+    const reservation: ChatQuotaReservation = reservationResult.reservation;
 
     let normalized: ReturnType<typeof normalizeProviderResult>;
     try {
