@@ -87,13 +87,22 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(shell).toContain('{ to: "/projects", label: "پروژه‌ها", end: false }');
     expect(navigation).toContain("<NavLink");
 
-    const [routes, projectsPage] = await Promise.all([
+    const [routes, projectsPage, knowledgePage, researchPage, contactPage] = await Promise.all([
       readFile(new URL("../routes.ts", import.meta.url), "utf8"),
       readFile(new URL("../routes/projects.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/knowledge.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/research.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/contact.tsx", import.meta.url), "utf8"),
     ]);
     expect(routes).toContain('route("projects", "routes/projects.tsx")');
+    expect(routes).toContain('route("knowledge", "routes/knowledge.tsx")');
+    expect(routes).toContain('route("research", "routes/research.tsx")');
+    expect(routes).toContain('route("contact", "routes/contact.tsx")');
     expect(projectsPage).toContain("projectShowcase.map");
     expect(projectsPage).toContain('to="/academy"');
+    expect(knowledgePage).toContain("filterKnowledgeArticles");
+    expect(researchPage).toContain("RQ-01");
+    expect(contactPage).toContain("@MR_SIAVASH_EL_AI_BOT");
   });
 
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
@@ -133,7 +142,13 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(robots).toContain(`${productionOrigin}/sitemap.xml`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/projects</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/knowledge</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/research</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/contact</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/knowledge.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/research.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);

@@ -21,21 +21,21 @@ The legacy subtree currently contains 31 HTML documents:
 
 | Area | Source pages | Migration direction |
 |---|---|---|
-| Entry and identity | `index.html`, `identity.html`, `contact.html`, `site-map.html` | Native home/about/contact/navigation |
+| Entry and identity | `index.html`, `identity.html`, `site-map.html` | Native home/about/navigation; identity and site map remain in a later pass |
 | Projects | `projects.html`, `project-catalog.json` | Native `/projects` route; first migration slice |
 | Learning | `learn.html`, `academy.html`, `python.html`, `kali-linux.html`, `ai-academy/index.html` | Reconcile with existing native Academy routes; preserve course interactions and progress |
-| Knowledge and editorial | `knowledge.html`, `research.html`, `news/index.html`, `news/gpt-live-1-2-full-duplex-video.html` | Native knowledge/research/editorial routes |
+| Knowledge and editorial | `news/index.html`, `news/gpt-live-1-2-full-duplex-video.html` | Native news/editorial routes; knowledge and research now have native routes |
 | Engineering and lab | `ai-engineering.html`, `software-engineering.html`, `cybersecurity.html`, `lab.html` | Native topic and lab routes |
 | Tools and studios | `tools.html`, `json-workbench.html`, `content.html`, `studio.html`, `subtitle-studio.html` | Native tools/workbench/studio routes; retain supported local workflows |
 | App integration | `agent.html`, `ai-workspace.html` | Integrate as clearly bounded application surfaces; verify local/device permissions |
-| Legal and fallback | `privacy.html`, `404.html` | Reconcile with existing native legal and not-found routes |
+| Contact, legal and fallback | `contact.html`, `privacy.html`, `404.html` | Contact now has a native route; reconcile legal and not-found routes |
 | Restricted/internal | `admin-support.html`, `academy-content-studio.html`, `academy-runner.html`, `legacy-app.html` | Keep private/noindex; migrate only after access and data boundaries are verified |
 
 There are also shared CSS/JS bundles, a project catalog, a search index, offline caches, course payloads, and service-worker behavior. They must be inventoried by feature before being retired.
 
 ## Migration batches
 
-1. **Foundation and projects:** native `/projects`, primary navigation, home entry points, metadata and sitemap. Keep old source intact during the parity period.
+1. **Foundation and public information:** native `/projects`, `/knowledge`, `/research`, and `/contact`; primary navigation, home entry points, metadata, filtering, and sitemap. Keep old source intact during the parity period.
 2. **Public information architecture:** identity, contact, site map, knowledge, research, engineering topic pages, and news. Reuse existing native About/News routes where suitable.
 3. **Learning parity:** map legacy learning entry points to native Academy, then migrate missing curriculum and interactive exercises without resetting local progress.
 4. **Tools and creative environments:** migrate the JSON workbench, content tools, studios, and labs with their supporting assets and local-state guarantees.

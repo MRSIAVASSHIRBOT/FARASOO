@@ -19,10 +19,15 @@ const navItems: NavigationItem[] = [
 const navGroups: { title: string; items: NavigationItem[] }[] = [
   { title: "مسیرهای اصلی", items: [navItems[0], navItems[2], navItems[3], navItems[1], navItems[4]] },
   { title: "محیط‌ها و ابزارها", items: [navItems[5], navItems[6], navItems[8]] },
+  { title: "دانش و پژوهش", items: [
+      { to: "/knowledge", label: "دانش‌نامه" },
+      { to: "/research", label: "پژوهش" },
+    ] },
   {
     title: "فراسو و راهنما",
     items: [
       navItems[7],
+      { to: "/contact", label: "ارتباط" },
       { to: "/privacy", label: "حریم خصوصی" },
       { to: "/terms", label: "شرایط استفاده" },
     ],
