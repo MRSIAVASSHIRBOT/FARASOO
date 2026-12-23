@@ -25,7 +25,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   if (!hasTrustedSameOrigin(request)) {
     return chatErrorResponse(
-      new ChatGatewayError("invalid_request", "مبدأ درخواست معتبر نیست.", {
+      new ChatGatewayError("origin_not_allowed", "مبدأ درخواست معتبر نیست.", {
         status: 403,
         retryable: false,
       }),
@@ -34,11 +34,11 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
 
   const runtime = context.get(cloudflareContext);
-  const env = runtime.env as typeof runtime.env & { CHAT_API_ENABLED?: string };
+  const env = runtime.env as typeof runtime.env & { CHAT_GUEST_SESSIONS_ENABLED?: string };
 
   // Routes remain disabled until a reviewed Preview environment explicitly
   // enables the flag after applying and validating the source migration.
-  if (env.CHAT_API_ENABLED !== "true" || !env.DB) {
+  if (env.CHAT_GUEST_SESSIONS_ENABLED !== "true" || !env.DB) {
     return chatErrorResponse(
       new ChatGatewayError("gateway_not_configured", "درگاه چت هنوز در این محیط فعال نشده است.", {
         status: 503,
