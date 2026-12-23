@@ -17,6 +17,24 @@
    if(value)meta.setAttribute("content",value.replace(pattern,item.replacement));
   });
  }
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const node=walker.currentNode;
+  const parent=node.parentElement;
+  if(!parent||parent.closest("code,pre,script,style,kbd,samp,textarea"))continue;
+  let value=node.nodeValue||"";
+  for(const item of replacements)value=value.replace(new RegExp(item.pattern,"g"),item.replacement);
+  if(value!==node.nodeValue)node.nodeValue=value;
+ }
+ document.querySelectorAll("[aria-label],[alt],[title]").forEach(node=>{
+  for(const attr of ["aria-label","alt","title"]){
+   const value=node.getAttribute(attr);
+   if(!value)continue;
+   let updated=value;
+   for(const item of replacements)updated=updated.replace(new RegExp(item.pattern,"g"),item.replacement);
+   if(updated!==value)node.setAttribute(attr,updated);
+  }
+ });
  document.querySelectorAll(".brand-name,.footer-brand").forEach(node=>{node.textContent="FARASOO"});
  document.querySelectorAll(".brand[aria-label]").forEach(node=>node.setAttribute("aria-label","فراسو، صفحهٔ اصلی"));
  document.querySelectorAll(".footer-note").forEach(node=>{
