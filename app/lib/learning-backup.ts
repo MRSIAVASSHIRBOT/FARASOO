@@ -3,6 +3,8 @@ export const LEARNING_BACKUP_VERSION = 1 as const;
 export const MAX_LEARNING_BACKUP_LENGTH = 2_500_000;
 export const MAX_LEARNING_BACKUP_FILE_BYTES = 7_500_000;
 
+import { isLegacyChecklistLessonId, isLegacyChecklistTrackId, type LegacyChecklistTrackId } from "./legacy-learning-progress";
+
 const MAX_COURSE_RECORDS = 50;
 const MAX_PRACTICE_RECORDS = 500;
 const MAX_ASSESSMENT_RECORDS = 50;
@@ -19,6 +21,9 @@ const LESSON_KEY_PREFIX = "fraso-learning:v1:";
 const PRACTICE_KEY_PREFIX = "fraso-practice:v1:";
 const ASSESSMENT_KEY_PREFIX = "fraso-assessment:v1:";
 const LAST_LESSON_KEY = "fraso-journey:v1:last-lesson";
+const LEGACY_CHECKLIST_KEY_PREFIX = "mrsiavash-progress-";
+const MAX_LEGACY_CHECKLIST_TRACKS = 3;
+const MAX_LEGACY_CHECKLIST_LESSONS = 6;
 
 const COURSE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LESSON_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -57,6 +62,11 @@ export type LastLessonVisitBackupRecord = {
   visitedAt: string;
 };
 
+export type LegacyChecklistBackupRecord = {
+  trackId: LegacyChecklistTrackId;
+  completedLessonIds: string[];
+};
+
 export type LearningBackup = {
   format: typeof LEARNING_BACKUP_FORMAT;
   version: typeof LEARNING_BACKUP_VERSION;
@@ -64,6 +74,7 @@ export type LearningBackup = {
   lessonProgress: LessonProgressBackupRecord[];
   practiceProgress: PracticeProgressBackupRecord[];
   assessmentResults: AssessmentProgressBackupRecord[];
+  legacyChecklists: LegacyChecklistBackupRecord[];
   lastLessonVisit: LastLessonVisitBackupRecord | null;
 };
 
@@ -71,6 +82,8 @@ export type LearningBackupRestoreSummary = {
   lessonCourses: number;
   practiceExercises: number;
   assessmentResults: number;
+  legacyChecklistTracks: number;
+  legacyLessonMarkers: number;
   lastLessonVisit: boolean;
   updatedRecords: number;
 };
@@ -250,6 +263,7 @@ function collectLocalRecords(storage: StorageLike): Omit<LearningBackup, "format
   const lessonProgress: LessonProgressBackupRecord[] = [];
   const practiceProgress: PracticeProgressBackupRecord[] = [];
   const assessmentResults: AssessmentProgressBackupRecord[] = [];
+  const legacyChecklists: LegacyChecklistBackupRecord[] = [];
   let totalDraftLength = 0;
 
   for (let index = 0; index < storage.length; index += 1) {
@@ -267,12 +281,34 @@ function collectLocalRecords(storage: StorageLike): Omit<LearningBackup, "format
     } else if (key.startsWith(ASSESSMENT_KEY_PREFIX)) {
       const courseSlug = decodeKeySuffix(key, ASSESSMENT_KEY_PREFIX, isValidCourseSlug);
       assessmentResults.push(parseAssessmentRecord(storage.getItem(key), courseSlug));
+    } else if (key.startsWith(LEGACY_CHECKLIST_KEY_PREFIX)) {
+      const trackId = key.slice(LEGACY_CHECKLIST_KEY_PREFIX.length);
+      // Only the three explicitly supported public checklists are included.
+      if (!isLegacyChecklistTrackId(trackId)) continue;
+      const raw = storage.getItem(key);
+      if (raw === null) throw new TypeError("A legacy learning checklist disappeared during backup.");
+      let parsed: unknown;
+      try { parsed = JSON.parse(raw); }
+      catch { throw new TypeError("A legacy learning checklist contains invalid JSON."); }
+      if (
+        !Array.isArray(parsed) ||
+        parsed.length > MAX_LEGACY_CHECKLIST_LESSONS ||
+        !parsed.every((id) => isLegacyChecklistLessonId(trackId, id)) ||
+        new Set(parsed).size !== parsed.length
+      ) {
+        throw new TypeError("A legacy learning checklist is invalid.");
+      }
+      if (parsed.length > 0) legacyChecklists.push({
+        trackId,
+        completedLessonIds: [...parsed],
+      });
     }
   }
 
   lessonProgress.sort((a, b) => a.courseSlug.localeCompare(b.courseSlug));
   practiceProgress.sort((a, b) => a.exerciseId.localeCompare(b.exerciseId));
   assessmentResults.sort((a, b) => a.courseSlug.localeCompare(b.courseSlug));
+  legacyChecklists.sort((a, b) => a.trackId.localeCompare(b.trackId));
 
   if (
     lessonProgress.length > MAX_COURSE_RECORDS ||
@@ -287,6 +323,7 @@ function collectLocalRecords(storage: StorageLike): Omit<LearningBackup, "format
     lessonProgress,
     practiceProgress,
     assessmentResults,
+    legacyChecklists,
     lastLessonVisit: parseLastLessonVisit(storage.getItem(LAST_LESSON_KEY)),
   };
 }
@@ -363,6 +400,24 @@ function parseBackupAssessmentRecord(value: unknown): AssessmentProgressBackupRe
   };
 }
 
+function parseBackupLegacyChecklist(value: unknown): LegacyChecklistBackupRecord {
+  if (!isRecord(value) || !isLegacyChecklistTrackId(value.trackId)) {
+    throw new TypeError("A backup legacy checklist record is invalid.");
+  }
+  if (
+    !Array.isArray(value.completedLessonIds) ||
+    value.completedLessonIds.length > MAX_LEGACY_CHECKLIST_LESSONS ||
+    !value.completedLessonIds.every((id) => isLegacyChecklistLessonId(value.trackId, id)) ||
+    new Set(value.completedLessonIds).size !== value.completedLessonIds.length
+  ) {
+    throw new TypeError("A backup legacy checklist record is invalid.");
+  }
+  return {
+    trackId: value.trackId,
+    completedLessonIds: [...value.completedLessonIds],
+  };
+}
+
 function parseBackupLastLessonVisit(value: unknown): LastLessonVisitBackupRecord | null {
   if (value === null) return null;
   if (!isRecord(value)) throw new TypeError("A backup lesson visit is invalid.");
@@ -434,15 +489,18 @@ export function parseLearningBackup(serialized: string): LearningBackup {
 
   if (
     parsed.format !== LEARNING_BACKUP_FORMAT ||
-    parsed.version !== LEARNING_BACKUP_VERSION ||
+    (parsed.version !== LEGACY_LEARNING_BACKUP_VERSION && parsed.version !== LEARNING_BACKUP_VERSION) ||
     !isValidDate(parsed.exportedAt) ||
     !Array.isArray(parsed.lessonProgress) ||
     !Array.isArray(parsed.practiceProgress) ||
     !Array.isArray(parsed.assessmentResults) ||
     !Object.hasOwn(parsed, "lastLessonVisit") ||
+    (parsed.version === LEARNING_BACKUP_VERSION && !Array.isArray(parsed.legacyChecklists)) ||
+    (Object.hasOwn(parsed, "legacyChecklists") && !Array.isArray(parsed.legacyChecklists)) ||
     parsed.lessonProgress.length > MAX_COURSE_RECORDS ||
     parsed.practiceProgress.length > MAX_PRACTICE_RECORDS ||
-    parsed.assessmentResults.length > MAX_ASSESSMENT_RECORDS
+    parsed.assessmentResults.length > MAX_ASSESSMENT_RECORDS ||
+    (Array.isArray(parsed.legacyChecklists) && parsed.legacyChecklists.length > MAX_LEGACY_CHECKLIST_TRACKS)
   ) {
     throw new TypeError("Unsupported or invalid Fraso learning backup format.");
   }
@@ -450,6 +508,9 @@ export function parseLearningBackup(serialized: string): LearningBackup {
   const lessonProgress = parsed.lessonProgress.map(parseBackupLessonRecord);
   const practiceProgress = parsed.practiceProgress.map(parseBackupPracticeRecord);
   const assessmentResults = parsed.assessmentResults.map(parseBackupAssessmentRecord);
+  const legacyChecklists = Array.isArray(parsed.legacyChecklists)
+    ? parsed.legacyChecklists.map(parseBackupLegacyChecklist)
+    : [];
   const lastLessonVisit = parseBackupLastLessonVisit(parsed.lastLessonVisit);
   const totalDraftLength = practiceProgress.reduce((total, item) => total + item.draft.length, 0);
 
@@ -460,6 +521,7 @@ export function parseLearningBackup(serialized: string): LearningBackup {
   assertNoDuplicates(lessonProgress, (item) => item.courseSlug, "lesson progress");
   assertNoDuplicates(practiceProgress, (item) => item.exerciseId, "practice progress");
   assertNoDuplicates(assessmentResults, (item) => item.courseSlug, "assessment result");
+  assertNoDuplicates(legacyChecklists, (item) => item.trackId, "legacy checklist");
 
   return {
     format: LEARNING_BACKUP_FORMAT,
@@ -468,6 +530,7 @@ export function parseLearningBackup(serialized: string): LearningBackup {
     lessonProgress,
     practiceProgress,
     assessmentResults,
+    legacyChecklists,
     lastLessonVisit,
   };
 }
@@ -580,6 +643,26 @@ export function restoreLearningBackup(
     throw new RangeError("Merged assessment progress exceeds the supported course limit.");
   }
 
+  const currentLegacyChecklists = new Map(
+    current.legacyChecklists.map((record) => [record.trackId, record]),
+  );
+  for (const imported of backup.legacyChecklists) {
+    const existing = currentLegacyChecklists.get(imported.trackId);
+    const completedLessonIds = [...new Set([
+      ...(existing?.completedLessonIds ?? []),
+      ...imported.completedLessonIds,
+    ])];
+    if (completedLessonIds.length > MAX_LEGACY_CHECKLIST_LESSONS) {
+      throw new RangeError("Merged legacy checklist progress exceeds the supported limit.");
+    }
+    if (completedLessonIds.length > 0) {
+      writes.set(
+        LEGACY_CHECKLIST_KEY_PREFIX + imported.trackId,
+        JSON.stringify(completedLessonIds),
+      );
+    }
+  }
+
   let restoreLastLessonVisit = false;
   let mergedVisit: LastLessonVisitBackupRecord | null = current.lastLessonVisit;
   if (backup.lastLessonVisit) {
@@ -621,6 +704,8 @@ export function restoreLearningBackup(
     lessonCourses: backup.lessonProgress.length,
     practiceExercises: backup.practiceProgress.length,
     assessmentResults: backup.assessmentResults.length,
+    legacyChecklistTracks: backup.legacyChecklists.length,
+    legacyLessonMarkers: backup.legacyChecklists.reduce((total, item) => total + item.completedLessonIds.length, 0),
     lastLessonVisit: restoreLastLessonVisit && mergedVisit !== null,
     updatedRecords: appliedKeys.length,
   };
