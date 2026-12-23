@@ -176,9 +176,9 @@ describe("FARASOO local chat history", () => {
 
   it("keeps Unicode titles bounded without splitting code points", () => {
     const next = appendLocalChatMessage(makeLibrary(), "c1", {
-      ...firstMessage, content: "✨".repeat(150),
+      ...firstMessage, content: "🧠".repeat(150),
     }, stamp);
     expect(next.conversations[0].title.length).toBeLessThanOrEqual(120);
-    expect(next.conversations[0].title).toBe("✨".repeat(60));
+    expect(next.conversations[0].title).toBe("🧠".repeat(60));
   });
 });
