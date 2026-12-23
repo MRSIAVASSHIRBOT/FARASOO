@@ -77,8 +77,8 @@ afterEach(async () => {
   }
 
   await db
-    .prepare("DELETE FROM chat_provider_quota_windows WHERE window_date = ? AND provider_id = ?")
-    .bind(baseNow.toISOString().slice(0, 10), "test-provider")
+    .prepare("DELETE FROM chat_provider_quota_windows WHERE window_date = ?")
+    .bind(baseNow.toISOString().slice(0, 10))
     .run();
 });
 
@@ -359,6 +359,35 @@ describe("D1 daily Guest quota reservations", () => {
     await reservation.release();
   });
 
+  it("fails closed when no server-owned Provider quota policy exists", async () => {
+    const session = await newSession();
+    const manager = new D1ChatQuotaManager(
+      db,
+      {
+        maxRequestsPerUtcDay: 5,
+        maxInputCharactersPerUtcDay: 1_000,
+        maxOutputTokensPerUtcDay: 100,
+      },
+      { now: () => baseNow },
+    );
+
+    await expect(
+      manager.reserve({
+        guestSessionDigest: session.sessionDigest,
+        modelId: "test-model",
+        providerId: "test-provider",
+        inputCharacters: 10,
+        maxOutputTokens: 10,
+      }),
+    ).rejects.toMatchObject({ code: "gateway_not_configured", status: 503 });
+
+    const window = await db
+      .prepare("SELECT provider_id FROM chat_provider_quota_windows WHERE window_date = ?")
+      .bind(baseNow.toISOString().slice(0, 10))
+      .first<{ provider_id: string }>();
+    expect(window).toBeNull();
+  });
+
   it("enforces one shared daily Provider budget across different Guest sessions", async () => {
     const firstSession = await newSession();
     const secondSession = await newSession();
@@ -427,6 +456,18 @@ describe("D1 daily Guest quota reservations", () => {
       used_output_tokens: 6,
       reserved_output_tokens: 0,
     });
+
+    const otherProvider = await manager.reserve({
+      guestSessionDigest: firstSession.sessionDigest,
+      modelId: "other-model",
+      providerId: "other-provider",
+      inputCharacters: 12,
+      maxOutputTokens: 10,
+    });
+    expect(otherProvider).toMatchObject({ allowed: true });
+    if (otherProvider.allowed) {
+      await otherProvider.reservation.release();
+    }
   });
 
   it("charges the reserved output ceiling when provider token usage is unavailable", async () => {
