@@ -152,16 +152,19 @@ describe("classic integrated FARASOO sub-application", () => {
   });
 
   it("serves learning paths, the native tool directory and local JSON workbench", async () => {
-    const [routes, shell, learnPage, toolsPage, jsonPage] = await Promise.all([
+    const [routes, shell, learnPage, toolsPage, jsonPage, subtitlePage, subtitleCore] = await Promise.all([
       readFile(new URL("../routes.ts", import.meta.url), "utf8"),
       readFile(new URL("../components/site-shell.tsx", import.meta.url), "utf8"),
       readFile(new URL("../routes/learn.tsx", import.meta.url), "utf8"),
       readFile(new URL("../routes/tools.tsx", import.meta.url), "utf8"),
       readFile(new URL("../routes/json-workbench.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/subtitle-studio.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./subtitle-studio-core.mjs", import.meta.url), "utf8"),
     ]);
     expect(routes).toContain('route("learn", "routes/learn.tsx")');
     expect(routes).toContain('route("tools", "routes/tools.tsx")');
     expect(routes).toContain('route("json-workbench", "routes/json-workbench.tsx")');
+    expect(routes).toContain('route("subtitle-studio", "routes/subtitle-studio.tsx")');
     expect(shell).toContain('to: "/tools", label: "ابزارها"');
     expect(shell).toContain('to: "/json-workbench", label: "کارگاه JSON"');
     expect(learnPage).toContain('mrsiavash-progress-" + track');
@@ -169,6 +172,12 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(toolsPage).toContain("filterTools(query,category)");
     expect(jsonPage).toContain("inspectJsonInput(input)");
     expect(jsonPage).toContain("localStorage");
+    expect(subtitlePage).toContain("parseSubtitles");
+    expect(subtitlePage).toContain("shiftCueTimings");
+    expect(subtitlePage).toContain("URL.createObjectURL(file)");
+    expect(subtitlePage).not.toContain("fetch(");
+    expect(subtitleCore).toContain("MAX_SUBTITLE_FILE_BYTES");
+    expect(subtitleCore).toContain("serializeVtt");
   });
 
   it("preserves legacy learning checklists and includes them in compatible backups", async () => {
@@ -237,6 +246,8 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(sitemap).toContain(`<loc>${productionOrigin}/learn</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/tools</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/json-workbench</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/subtitle-studio</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/subtitle-studio.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/knowledge.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/research.html</loc>`);
