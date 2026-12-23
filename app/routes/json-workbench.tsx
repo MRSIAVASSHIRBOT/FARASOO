@@ -29,12 +29,10 @@ export default function JsonWorkbench() {
   const [output, setOutput] = useState("");
   const [status, setStatus] = useState("JSON را وارد کن و یکی از عملیات را انتخاب کن.");
   const [statusKind, setStatusKind] = useState<"neutral" | "success" | "error">("neutral");
-  const [copyState, setCopyState] = useState(false);
   const inputBytes = useMemo(() => new TextEncoder().encode(input).byteLength, [input]);
 
   function clearOutput() {
     setOutput("");
-    setCopyState(false);
   }
   function showError(code: string) {
     clearOutput();
@@ -53,7 +51,6 @@ export default function JsonWorkbench() {
     try {
       const serialized = serializeJsonValue(result.value, mode);
       setOutput(serialized.text);
-      setCopyState(true);
       setStatus((mode === "pretty" ? "JSON با تورفتگی دو فاصله قالب‌بندی شد." : "JSON فشرده شد.") + " · " + result.nodes.toLocaleString("fa-IR") + " مقدار.");
       setStatusKind("success");
     } catch {
