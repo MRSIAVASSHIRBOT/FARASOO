@@ -26,6 +26,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       FRASO_PREVIEW_D1_DATABASE_ID: ${{ secrets.FRASO_PREVIEW_D1_DATABASE_ID }}
+      FRASO_D1_DATABASE_ID: ${{ secrets.FRASO_D1_DATABASE_ID }}
       CF_SEND_TELEMETRY: "false"
     steps:
       - name: Checkout
@@ -39,12 +40,16 @@ jobs:
       - name: Validate required Preview secrets
         shell: bash
         run: |
-          for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID FRASO_PREVIEW_D1_DATABASE_ID; do
+          for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID FRASO_PREVIEW_D1_DATABASE_ID FRASO_D1_DATABASE_ID; do
             if [[ -z "${!key:-}" ]]; then
               echo "::error::Missing required secret: ${key}"
               exit 1
             fi
           done
+          if [[ "$FRASO_PREVIEW_D1_DATABASE_ID" == "$FRASO_D1_DATABASE_ID" ]]; then
+            echo "::error::Preview D1 must not point to the Production database."
+            exit 1
+          fi
       - name: Run full verification
         run: npm run check
       - name: Validate Preview command
