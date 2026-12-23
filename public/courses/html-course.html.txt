@@ -67,7 +67,7 @@ button.c.play{background:linear-gradient(135deg,#f59e0b,#d97706);color:#1a1206;f
 <header>
 <span class="tag">🌐 دورهٔ آموزش صفر تا صد HTML - دستور به دستور</span>
 <h1>HTML را از <span>صفر</span> یاد بگیر</h1>
-<p class="sub">۶ فصل، ۹۶ صحنه، پوشش کامل تگ‌های HTML از مطلق صفر تا ساخت صفحهٔ شخصی کامل. زیر ویدیو، درس متنی: هر تگ با املای صحیح، تلفظ انگلیسی، توضیح کامل و مثال جداگانه.</p>
+<p class="sub">۶ فصل، ۹۳ صحنه، پوشش کامل تگ‌های HTML از مطلق صفر تا ساخت صفحهٔ شخصی کامل. زیر ویدیو، درس متنی: هر تگ با املای صحیح، تلفظ انگلیسی، توضیح کامل و مثال جداگانه.</p>
 <button class="start" id="startBtn">شروع دوره</button>
 </header>
 <div class="studio" id="studio">
@@ -191,7 +191,7 @@ const chapters=[
 {at:94,sub:'مرحله ۴: عکس، فرم تماس و فوتر.',code:'<img src="me.jpg" alt="عکس علی" width="150">\n<section id="contact">\n  <h2>تماس با من</h2>\n  <form>\n    <input type="email" placeholder="ایمیل شما" required>\n    <textarea rows="3"></textarea>\n    <button type="submit">ارسال</button>\n  </form>\n</section>\n<footer>\n  <p>© ۲۰۲۶ - ساخته‌شده با HTML</p>\n</footer>\n</body>\n</html>',out:'پروژهٔ کامل شخصی',note:'تبریک! اولین سایت کاملت آماده است.'},
 {at:108,sub:'مرحله ۵: بررسی و بهبود - فایل را با اعتبارسنجی چک کن.',cmd:'validator',en:'validator - تلفظ: ولیدیتور',exp:'سرویس W3C Validator (validator.w3.org) کدت را می‌خواند و خطاهای HTML را نشان می‌دهد. تگ‌های بسته‌نشده و id تکراری رایج‌ترین خطاها هستند.',ex:'مثال: فایل را در validator آپلود کن و خطاها را رفع کن.'},
 {at:118,sub:'مسیر ادامه: CSS برای زیبایی، جاوااسکریپت برای تعامل.',code:'<p>قدم بعدی:\n  1. CSS  -> زیبایی\n  2. JS   -> تعامل\n  3. پروژه واقعی!</p>',out:'نقشهٔ راه ادامه',note:'حالا دورهٔ CSS از صفر را ادامه بده!'},
-{at:126,sub:'دورهٔ HTML تمام شد! حالا اسکلت هر سایتی را می‌سازی.',code:'<h1>دورهٔ HTML تمام شد!</h1>\n<p>شش فصل، ۹۶ صحنه، یک پروژهٔ واقعی.</p>\n<p>قدم بعدی: CSS</p>',out:'دورهٔ HTML کامل شد!',note:'میدان مال توست - شروع کن!'}]}
+{at:126,sub:'دورهٔ HTML تمام شد! حالا اسکلت هر سایتی را می‌سازی.',code:'<h1>دورهٔ HTML تمام شد!</h1>\n<p>شش فصل، ۹۳ صحنه، یک پروژهٔ واقعی.</p>\n<p>قدم بعدی: CSS</p>',out:'دورهٔ HTML کامل شد!',note:'میدان مال توست - شروع کن!'}]}
 ];
 
 const t=chapters.reduce((a,c)=>a+c.dur,0);
