@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./workers/app.ts" with { type: "cf-worker" };
-import { selectCloudflareD1DatabaseId } from "./app/lib/cloudflare-database-selection";
+import { selectCloudflareD1DatabaseId } from "./app/lib/cloudflare-database-selection.ts";
 
 export default defineConfig(({ mode, isPreview }) => {
   const localDevelopment = mode === "development" || mode === "test";
