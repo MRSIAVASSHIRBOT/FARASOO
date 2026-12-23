@@ -198,6 +198,18 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(checklistIds).toContain('"security-ai"');
   });
 
+  it("keeps curated native news detail available when a D1 database is connected", async () => {
+    const [detailRoute, newsRoute, content] = await Promise.all([
+      readFile(new URL("../routes/news-detail.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/news.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./content.ts", import.meta.url), "utf8"),
+    ]);
+    expect(detailRoute).toContain("const fallbackArticle = getArticleBySlug(slug)");
+    expect(detailRoute).toContain("publishedArticle ??");
+    expect(newsRoute).toContain("curatedArticles.filter");
+    expect(content.match(/export const curatedArticles: Article\\[\\] = \\[/g)).toHaveLength(1);
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
