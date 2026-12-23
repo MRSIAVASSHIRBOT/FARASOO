@@ -18,6 +18,7 @@ export default [
   route("json-workbench", "routes/json-workbench.tsx"),
   route("subtitle-studio", "routes/subtitle-studio.tsx"),
   route("academy", "routes/academy.tsx"),
+  route("academy/python", "routes/python-course.tsx"),
   route("academy/:courseId", "routes/academy-detail.tsx"),
   route("academy/:courseId/assessment", "routes/academy-assessment.tsx"),
   route("academy/:courseId/practice", "routes/academy-practice.tsx"),
