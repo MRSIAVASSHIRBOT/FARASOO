@@ -33,6 +33,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.mode = mode;
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      ?.setAttribute("content", mode === "dark" ? "#111316" : "#f6f2ea");
 
     if (!preferencesReady) return;
     try {
