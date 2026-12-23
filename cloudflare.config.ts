@@ -27,7 +27,19 @@ export default defineConfig(({ mode }) => {
       entrypoint,
       compatibilityDate: "2026-12-16",
       compatibilityFlags: ["nodejs_compat"],
-      observability: { enabled: true },
+      observability: {
+        enabled: true,
+        redactQueryString: true,
+        logs: {
+          enabled: true,
+          headSamplingRate: 1,
+          invocationLogs: true,
+          persist: true,
+        },
+        traces: {
+          enabled: false,
+        },
+      },
       env: databaseBinding ? { DB: databaseBinding } : {},
     },
   };
