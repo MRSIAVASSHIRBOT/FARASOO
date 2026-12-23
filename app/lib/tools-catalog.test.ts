@@ -10,7 +10,7 @@ describe("native tools catalogue", () => {
     }
   });
   it("filters by category and normalized Persian search", () => {
-    expect(filterTools("","developer").map((tool)=>tool.id)).toEqual(["json","lab"]);
+    expect(filterTools("","developer").map((tool)=>tool.id)).toEqual(["json","lab","subtitle-studio"];
     expect(filterTools("JSON","developer").map((tool)=>tool.id)).toEqual(["json"]);
     expect(filterTools("  پایتون ","learning").map((tool)=>tool.id)).toEqual(["academy","learn"]);
   });
