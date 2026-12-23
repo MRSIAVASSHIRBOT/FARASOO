@@ -50,3 +50,15 @@ There are also shared CSS/JS bundles, a project catalog, a search index, offline
 - Internal/private pages remain inaccessible to unauthorized visitors and absent from public indexes.
 - Each old public URL has either a tested replacement/redirect or an explicit documented exception.
 - Build, type checks, unit tests, D1 tests, accessibility checks, and performance budgets pass before merge.
+
+
+## Status in this change set
+
+The following sections now have native routes using the primary FARASOO shell:
+
+- `/projects`
+- `/knowledge` (including client-side text search and category filters)
+- `/research`
+- `/contact`
+
+Their legacy source documents remain in place during the parity period. The rest of the 31-document source inventory is not yet considered migrated.
