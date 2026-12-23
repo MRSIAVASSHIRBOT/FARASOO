@@ -54,7 +54,7 @@ This is not a failed build, but it means dependency resolution is not yet fully 
 
 ## Production observability privacy gate
 
-The active Worker currently has invocation logs enabled, 100% sampling and persistence enabled, while query-string redaction is disabled. Public search phrases are passed in the GET parameter `q` and may appear in logged request URLs. Do not put personal or confidential information in public search. Review and explicitly approve any Production logging configuration change before deployment.
+The active Worker has invocation logs enabled, 100% sampling and persistence enabled. On 2026-12-23, `redact_query_string` was set to `true` through the Cloudflare Worker Script Settings API and immediately re-read to verify the effective setting. The same behavior is now declared in `cloudflare.config.ts` so future deployments retain it. Public search still sends `q` to the Worker for search processing, but Cloudflare removes the query string from request URLs in stored invocation logs; traces remain disabled. This does not anonymize other request metadata such as IP addresses. Do not enter personal or confidential information in public search.
 
 ## Imported MR_SIAVASH_AI sub-app
 
