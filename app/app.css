@@ -1604,3 +1604,35 @@ body.site-menu-open { overflow: hidden; }
     max-width: none;
   }
 }
+
+
+/* Native knowledge, research and contact sections. */
+.knowledge-controls{display:grid;gap:18px;margin:0 0 28px}
+.knowledge-search{display:grid;gap:8px;max-width:620px;color:var(--muted);font-size:11px;font-weight:700}
+.knowledge-search input{width:100%;min-height:48px;padding:0 16px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);color:var(--text);font:inherit;outline:none;transition:var(--tr)}
+.knowledge-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.knowledge-filters{display:flex;gap:9px;flex-wrap:wrap}
+.knowledge-filters .button{min-height:39px;padding-inline:16px;font-size:10px}
+.knowledge-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.knowledge-card{height:auto;min-height:310px;justify-content:flex-start;gap:18px}
+.knowledge-card h3{line-height:1.9}
+.knowledge-card ul,.research-reproducibility ul{margin:14px 0 0;padding-inline-start:22px;color:var(--muted);font-size:11px;line-height:2.2}
+.knowledge-card li,.research-reproducibility li{padding-inline-start:3px;margin:3px 0}
+.research-status{display:inline-flex;margin:22px 0 0;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--accent-soft);color:var(--muted);font-size:11px;line-height:2}
+.research-step{min-height:190px;justify-content:space-between}
+.research-question-list{display:grid;gap:16px;margin-top:24px}
+.research-question h3{margin:12px 0 18px;font-size:clamp(18px,2.2vw,24px);line-height:1.9}
+.research-question dl{display:grid;gap:12px;margin:0}
+.research-question dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding-top:12px;border-top:1px solid var(--line)}
+.research-question dt{color:var(--accent);font-size:11px;font-weight:700}
+.research-question dd{margin:0;color:var(--muted);font-size:11px;line-height:2.1}
+.research-reproducibility{margin-bottom:70px}
+.contact-card{min-height:245px}
+.contact-card h3{direction:ltr;text-align:right;font-size:16px;letter-spacing:.2px}
+.contact-security-note{margin-top:20px}
+@media(max-width:760px){
+ .knowledge-grid{grid-template-columns:1fr}
+ .research-question dl div{grid-template-columns:1fr;gap:5px}
+ .research-step{min-height:150px}
+ .knowledge-filters{gap:7px}
+}
