@@ -43,7 +43,7 @@ export class ChatModelRegistry {
   listGuestModels(): ChatModelCatalogEntry[] {
     return Array.from(this.models.values())
       .filter((model) => model.enabled && model.access === "guest")
-      .map((model) => ({
+      .map((model): ChatModelCatalogEntry => ({
         id: model.id,
         display_name: model.displayName,
         provider: {
