@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "rebuild/**"
+      - "feat/farasoo-chat-gateway-architecture-v1"
   pull_request:
     branches:
       - main
