@@ -1,0 +1,31 @@
+name: Export canonical npm lockfile
+
+on:
+  push:
+    branches:
+      - quality/farasoo-production-audit-2026-12-23
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Pin npm package manager
+        run: npm install --global npm@11.19.1
+      - name: Generate lockfile without installing packages or running scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Upload package lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: fraso-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
