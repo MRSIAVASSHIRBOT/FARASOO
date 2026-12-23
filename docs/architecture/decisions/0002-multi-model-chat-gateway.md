@@ -1,6 +1,6 @@
 # ADR-0002: Multi-model chat gateway boundary
 
-- **Status:** Proposed; design work only. Runtime implementation is not started.
+- **Status:** Proposed; isolated source foundations for Chat Gateway, Guest sessions, and D1 quota reservations exist on this feature branch. They are not wired to public routes and are not deployed.
 - **Decision date:** 2026-12-23
 - **Scope:** Text-only multi-model chat for the FARASOO platform.
 - **Target runtime:** The existing React Router application and Cloudflare Worker.
@@ -110,6 +110,18 @@ The Gateway must validate the request and consent, resolve the selected model, e
 
 The UI must identify the selected provider and explain that the submitted conversation context is sent to that provider before the first cloud request and whenever the provider changes. Do not claim that a provider does not retain or train on data unless current contractual evidence supports that exact claim.
 
+#### Initial Guest-session and quota persistence decision
+
+The first source implementation uses the existing root FARASOO D1 binding rather than creating a second database. The additive source migration is `migrations/0017_chat_guest_sessions_and_quota.sql`; it has **not** been applied to Preview or Production.
+
+- Guest cookies contain a random 256-bit opaque token, use the `__Host-` prefix with Secure/HttpOnly/SameSite=Lax/Path=/, and have a configurable short lifetime. Only the SHA-256 digest is stored in D1.
+- The initial daily quota bucket is keyed by Guest-session digest and UTC date and is shared across the selected models. It counts requests, input characters, and output tokens; it stores no prompts or responses.
+- A reservation INSERT is guarded by SQL triggers that check the session and remaining quota in the same statement that creates the reservation. Triggered state transitions move counters from reserved to used or release them.
+- Daily limits are injected as server configuration and remain deliberately unset. This source foundation is not a production quota policy.
+- Provider-wide spend caps, provider-specific throttles, and broader abuse-rate controls remain separate requirements. A Guest cookie is not a unique-person identity and can be reset; do not add persistent device fingerprinting as a workaround.
+
+Do not use a read-then-write quota check. D1 must perform the quota predicate and reservation atomically in the guarded INSERT/trigger path. The source module remains disconnected from Worker routes until Preview validation and the remaining privacy, origin, and operational controls are complete.
+
 Logs and usage records may contain only the minimum operational metadata: request ID, internal model/provider IDs, result category, duration, token counts and their source, quota outcome, and timestamps. Do not log message text, response text, API keys, raw provider error bodies, or a stable device fingerprint.
 
 Exact pricing is not assumed. Cost calculation may be recorded only when the selected provider's current rate card and returned usage support it. If pricing or token counts are unavailable, mark the value unknown or estimated rather than inventing a charge.
@@ -141,7 +153,7 @@ Trade-offs:
 4. Evaluate candidate cloud providers and select an initial set; record the choice and data-processing disclosures.
 5. Implement the first cloud adapter with server-side secrets and bounded timeouts.
 6. Implement JSON and SSE response normalization, cancellation, safe errors, and usage reporting.
-7. Add guest-session abuse controls and quota reservation using a reviewed persistence/rate-limit design.
+7. The isolated Guest-session and D1 quota-reservation source foundation is present; route wiring, exact limit policy, provider-wide budgets, and Preview acceptance remain outstanding.
 8. Add Chat UI and local-only conversation history.
 9. Add Local Bridge in a separately reviewed phase.
 10. Add optional account sync only after ADR-0001 launch gates pass.
