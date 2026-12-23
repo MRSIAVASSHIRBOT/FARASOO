@@ -33,10 +33,7 @@ export default function ChatReadiness() {
         </div>
 
         <aside className="chat-readiness-status" role="status" aria-live="polite">
-          <div className="chat-readiness-status-heading">
-            <span className="chat-readiness-status-dot" aria-hidden="true" />
-            <span>وضعیت فعلی</span>
-          </div>
+          <div className="chat-readiness-status-heading">وضعیت فعلی</div>
           <strong>هنوز آمادهٔ استفاده نیست</strong>
           <p>
             در حال حاضر هیچ مدل ابریِ تأییدشده‌ای به FARASOO متصل نیست و
