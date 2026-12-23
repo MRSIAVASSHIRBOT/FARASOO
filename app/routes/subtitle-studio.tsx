@@ -11,7 +11,48 @@ import {
   validateCues,
   type SubtitleCue,
 } from "../lib/subtitle-studio-core.mjs";
-import "./subtitle-studio.css";
+
+
+const subtitleStyles = String.raw`.subtitle-toolbar{display:flex;flex-wrap:wrap;gap:9px;padding:15px;margin-bottom:16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel)}
+.subtitle-file-button{position:relative;overflow:hidden;cursor:pointer}
+.subtitle-file-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.subtitle-studio-status{min-height:38px;margin:12px 0;padding:10px 13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:11px;line-height:1.9}
+.subtitle-studio-status[data-kind="success"]{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.subtitle-studio-status[data-kind="error"]{border-color:#b65b55;background:rgba(182,91,85,.08);color:var(--text)}
+.subtitle-retiming{display:grid;grid-template-columns:minmax(0,260px) auto auto;gap:10px;align-items:end;padding:15px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel)}
+.subtitle-retiming label{display:grid;gap:7px;color:var(--muted);font-size:11px}
+.subtitle-retiming input,.subtitle-time-fields input,.subtitle-text-field textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--text);font:inherit}
+.subtitle-retiming p{grid-column:1/-1;margin:0;color:var(--muted);font-size:10px;line-height:2}
+.subtitle-studio-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:17px;align-items:start}
+.subtitle-editor-panel,.subtitle-preview-panel{min-width:0;margin:0}
+.subtitle-panel-heading,.subtitle-cue-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.subtitle-panel-heading h2{margin:5px 0 0;font-size:17px}
+.subtitle-count,.subtitle-cue-metadata{color:var(--muted);font-size:10px}
+.subtitle-empty{padding:26px 15px;border:1px dashed var(--line2);border-radius:13px;text-align:center;color:var(--muted);font-size:11px}
+.subtitle-cue-list{display:grid;gap:11px}
+.subtitle-cue-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--bg2)}
+.subtitle-cue-heading{margin-bottom:10px}
+.subtitle-cue-heading strong{font-size:12px}
+.subtitle-cue-actions{display:flex;gap:6px;flex-wrap:wrap}
+.subtitle-mini-button{min-height:32px;padding:4px 9px;font-size:10px}
+.subtitle-cue-metadata{margin:0 0 10px;line-height:1.9;overflow-wrap:anywhere}
+.subtitle-time-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.subtitle-time-fields label,.subtitle-text-field{display:grid;gap:6px;color:var(--muted);font-size:10px}
+.subtitle-text-field{margin-top:10px}
+.subtitle-text-field textarea{min-height:76px;resize:vertical;direction:auto}
+.subtitle-preview-stage{position:relative;display:grid;min-height:210px;place-items:center;overflow:hidden;border-radius:13px;background:#030806}
+.subtitle-preview-stage video{display:block;width:100%;max-height:420px;background:#030806}
+.subtitle-preview-placeholder{padding:25px;text-align:center;color:#a7b9ad;font-size:11px}
+.subtitle-video-overlay{position:absolute;right:5%;bottom:16%;left:5%;color:white;text-align:center;white-space:pre-wrap;pointer-events:none;font-size:clamp(15px,2.4vw,23px);font-weight:800;text-shadow:0 2px 5px #000,0 0 8px #000}
+.subtitle-quality{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.subtitle-quality>p{color:var(--muted);font-size:11px}
+.subtitle-quality-good{color:#8ed6a3!important}
+.subtitle-quality-error,.subtitle-quality-issues .is-error{color:#e39a91!important}
+.subtitle-quality-issues{margin:10px 0 0;padding-inline-start:20px;color:var(--muted);font-size:10px;line-height:2}
+.subtitle-privacy-note{margin-top:20px}
+@media(max-width:850px){.subtitle-studio-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.subtitle-retiming{grid-template-columns:1fr}.subtitle-retiming p{grid-column:auto}.subtitle-time-fields{grid-template-columns:1fr}.subtitle-toolbar .button{flex:1 1 44%}}
+`;
 
 const pageTitle = "استودیوی زیرنویس | فراسو";
 const pageDescription = "ویرایش محلی زیرنویس‌های SRT و WebVTT، پیش‌نمایش ویدئو، بازبینی کیفیت و خروجی گرفتن؛ بدون بارگذاری فایل‌ها.";
@@ -185,6 +226,7 @@ export default function SubtitleStudio() {
   const issueList = [...quality.errors, ...quality.warnings].slice(0, 30);
 
   return <div className="page-wrap subtitle-studio-page">
+    <style>{subtitleStyles}</style>
     <section className="page-hero">
       <span className="eyebrow">LOCAL CREATOR TOOL / SUBTITLES</span>
       <h1>استودیوی <em>زیرنویس.</em></h1>
