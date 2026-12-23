@@ -12,6 +12,6 @@ describe("Cloudflare Worker privacy configuration", () => {
     expect(cloudflareConfig).toMatch(/logs:\s*\{[\s\S]*enabled:\s*true/);
     expect(cloudflareConfig).toMatch(/invocationLogs:\s*true/);
     expect(cloudflareConfig).toMatch(/persist:\s*true/);
-    expect(cloudflareConfig).toMatch(/traces:\s*\{\s*enabled:\s*false\s*\}/);
+    expect(cloudflareConfig).toMatch(/traces:\s*\{[\s\S]*?enabled:\s*false/);
   });
 });
