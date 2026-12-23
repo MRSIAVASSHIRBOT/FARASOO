@@ -44,8 +44,12 @@ function mapProviderFailure(error: unknown): ChatGatewayError {
     );
   }
 
-  // Never forward an adapter's message, raw upstream body, URL, or credentials.
-  return unavailable();
+  // Once an adapter has been invoked, the outcome may be ambiguous. Do not
+  // invite an automatic retry that could duplicate an upstream charge.
+  return new ChatGatewayError("provider_unavailable", "مدل انتخاب‌شده موقتاً در دسترس نیست.", {
+    status: 503,
+    retryable: false,
+  });
 }
 
 function normalizeProviderResult(result: ChatProviderResult): {
@@ -296,10 +300,24 @@ export class ChatGateway {
       });
       normalized = normalizeProviderResult(providerResult);
     } catch (error) {
+      // The adapter was invoked, so the upstream may already have processed
+      // or charged for the request. Settle conservatively at the reserved
+      // output ceiling instead of releasing quota on an ambiguous outcome.
       try {
-        await reservation.release();
+        await reservation.commit({
+          inputTokens: null,
+          outputTokens: null,
+          totalTokens: null,
+          source: "unavailable",
+        });
       } catch {
-        // A release failure is intentionally not exposed to the client.
+        // The upstream outcome is still ambiguous. Do not release capacity or
+        // encourage an automatic retry when settlement could not be recorded.
+        throw new ChatGatewayError(
+          "gateway_not_configured",
+          "ثبت وضعیت مصرف کامل نشد؛ برای جلوگیری از اجرای دوباره، درخواست را خودکار تکرار نکنید.",
+          { status: 503, retryable: false },
+        );
       }
 
       throw mapProviderFailure(error);
