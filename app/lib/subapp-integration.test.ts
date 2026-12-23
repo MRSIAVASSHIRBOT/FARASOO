@@ -151,6 +151,26 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(directoryData).not.toContain("/mr-siavash-ai/");
   });
 
+  it("serves learning paths, the native tool directory and local JSON workbench", async () => {
+    const [routes, shell, learnPage, toolsPage, jsonPage] = await Promise.all([
+      readFile(new URL("../routes.ts", import.meta.url), "utf8"),
+      readFile(new URL("../components/site-shell.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/learn.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/tools.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/json-workbench.tsx", import.meta.url), "utf8"),
+    ]);
+    expect(routes).toContain('route("learn", "routes/learn.tsx")');
+    expect(routes).toContain('route("tools", "routes/tools.tsx")');
+    expect(routes).toContain('route("json-workbench", "routes/json-workbench.tsx")');
+    expect(shell).toContain('to: "/tools", label: "ابزارها"');
+    expect(shell).toContain('to: "/json-workbench", label: "کارگاه JSON"');
+    expect(learnPage).toContain('mrsiavash-progress-" + track');
+    expect(learnPage).toContain('id: "security-ai"');
+    expect(toolsPage).toContain("filterTools(query,category)");
+    expect(jsonPage).toContain("inspectJsonInput(input)");
+    expect(jsonPage).toContain("localStorage");
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
@@ -196,11 +216,11 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(sitemap).toContain(`<loc>${productionOrigin}/cybersecurity</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/lab</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/identity</loc>`);
-    expect(sitemap).toContain(`<loc>${productionOrigin}/site-map</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/site-map</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/learn</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/tools</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/json-workbench</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/knowledge.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/research.html</loc>`);
-    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);\n    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/tools.html</loc>`);\n    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/json-workbench.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/identity.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/site-map.html</loc>`);
     for (const oldPath of ["ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html"]) {
