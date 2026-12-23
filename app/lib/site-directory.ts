@@ -38,6 +38,7 @@ export const siteDirectorySections: SiteDirectorySection[] = [
     items: [
       { label: "فهرست ابزارها", href: "/tools", description: "جست‌وجو در ابزارها و محیط‌های بومی." },
       { label: "کارگاه JSON", href: "/json-workbench", description: "اعتبارسنجی و قالب‌بندی محلی JSON." },
+      { label: "استودیوی زیرنویس", href: "/subtitle-studio", description: "ویرایش و کنترل کیفیت SRT و WebVTT به‌صورت محلی." },
       { label: "فضای کار", href: "/workspace", description: "یادداشت‌ها و کارهای محلی در مرورگر." },
       { label: "جست‌وجو", href: "/search", description: "جست‌وجو در محتوای موجود." },
       { label: "ربات تلگرام", href: "/telegram", description: "راهنما و پیوند به دستیار تلگرام." },
