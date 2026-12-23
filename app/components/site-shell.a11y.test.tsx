@@ -101,7 +101,7 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(css).not.toContain("data-atmosphere");
   });
 
-  it("keeps the single turquoise accent and text readable in light mode", () => {
+  it("keeps the editorial coral accent and text readable in light mode", () => {
     const light = ruleBody('html[data-mode="light"]');
     const background = cssColor(light, "--bg");
     const textColor = cssColor(light, "--text");

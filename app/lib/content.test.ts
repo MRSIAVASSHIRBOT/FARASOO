@@ -5,6 +5,7 @@ import {
   buildTelegramBotStartUrl,
   buildTelegramTeaser,
   getArticleBySlug,
+  projectShowcase,
 } from "./content";
 
 describe("content helpers", () => {
@@ -59,6 +60,15 @@ describe("content helpers", () => {
       { slug: "safe-slug", title: "x", excerpt: "y" },
       "http://fraso.example",
     )).toThrow(/HTTPS/);
+  });
+
+  it("publishes the four current ecosystem project names and canonical repositories", () => {
+    expect(projectShowcase).toEqual([
+      expect.objectContaining({ title: "FARASOO", repository: "https://github.com/MRSIAVASSHIRBOT/FARASOO" }),
+      expect.objectContaining({ title: "SIA", repository: "https://github.com/MRSIAVASSHIRBOT/SIA" }),
+      expect.objectContaining({ title: "DANIK", repository: "https://github.com/MRSIAVASSHIRBOT/DANIK" }),
+      expect.objectContaining({ title: "KHERADVAR", repository: "https://github.com/MRSIAVASSHIRBOT/KHERADVAR" }),
+    ]);
   });
 
   it("throws for an invalid base URL", () => {

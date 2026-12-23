@@ -21,7 +21,7 @@ export const meta: Route.MetaFunction = ({ location }) => {
   return [
     { title: "فراسو | یادگیری، ساختن، اندیشیدن" },
     { name: "description", content: SITE_CONFIG.description },
-    { name: "theme-color", content: "#0d1719" },
+    { name: "theme-color", content: "#111316" },
     { property: "og:site_name", content: SITE_CONFIG.name },
     { property: "og:locale", content: SITE_CONFIG.locale },
     { property: "og:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },

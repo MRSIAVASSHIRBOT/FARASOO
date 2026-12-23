@@ -3,7 +3,7 @@ import { createSocialMetadata } from "../lib/seo";
 import { buildTelegramBotStartUrl } from "../lib/content";
 
 const pageTitle = "اتصال به ربات تلگرامی | فراسو";
-const pageDescription = "ورود مستقیم به MR_SIAVASH_EL_AI از فراسو و گفت‌وگو دربارهٔ مطالب سایت.";
+const pageDescription = "ورود مستقیم به DANIK از فراسو و گفت‌وگو دربارهٔ مطالب سایت.";
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
@@ -15,9 +15,9 @@ export default function TelegramConnection() {
 
   return <div className="page-wrap legal-page telegram-connection-page">
     <section className="page-hero">
-      <span className="eyebrow">FRASO × MR_SIAVASH_EL_AI</span>
+      <span className="eyebrow">FRASO × DANIK</span>
       <h1>فراسو در وب؛<br /><em>دستیار در تلگرام.</em></h1>
-      <p className="page-lead">از این صفحه می‌توانی مستقیماً وارد گفت‌وگو با ربات رسمی MR_SIAVASH_EL_AI شوی. ربات در تلگرام اجرا می‌شود و برای شروع، نیازی به ساخت حساب در فراسو نداری.</p>
+      <p className="page-lead">از این صفحه می‌توانی مستقیماً وارد گفت‌وگو با ربات رسمی DANIK شوی. ربات در تلگرام اجرا می‌شود و برای شروع، نیازی به ساخت حساب در فراسو نداری.</p>
       <div className="telegram-connection-actions">
         <a className="button button-primary" href={botUrl} target="_blank" rel="noopener noreferrer">
           شروع گفت‌وگو با ربات <span aria-hidden="true">↗</span>
@@ -28,7 +28,7 @@ export default function TelegramConnection() {
       </div>
       <div className="telegram-connection-identity">
         <span className="telegram-connection-mark" aria-hidden="true">✈</span>
-        <div><strong>MR_SIAVASH_EL_AI</strong><small>@MR_SIAVASH_EL_AI_BOT</small></div>
+        <div><strong>DANIK</strong><small>@MR_SIAVASH_EL_AI_BOT</small></div>
         <span className="telegram-connection-status">ربات رسمی</span>
       </div>
     </section>

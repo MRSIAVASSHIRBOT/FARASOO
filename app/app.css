@@ -852,7 +852,7 @@ html[data-mode="light"] {
 }
 
 
-/* FARASOO visual/performance refresh — calm editorial layout, one teal accent. */
+/* FARASOO visual refresh — editorial studio palette: charcoal, warm paper and signal coral. */
 :root {
   --r-xl: 24px;
   --r-lg: 18px;
@@ -860,35 +860,35 @@ html[data-mode="light"] {
   --tr: 160ms ease;
 }
 html[data-mode="dark"] {
-  --bg: #0d1719;
-  --bg2: #142124;
-  --panel: #17272a;
-  --panel2: #1d3033;
-  --text: #ecf4f2;
-  --muted: #afbfbb;
-  --faint: #879b95;
-  --line: rgba(207,231,222,.12);
-  --line2: rgba(207,231,222,.22);
-  --shadow: 0 10px 32px rgba(0,0,0,.18);
-  --accent: #70d2c3;
-  --accent2: #4db9aa;
-  --accent-soft: rgba(112,210,195,.12);
-  --accent-ink: #07342f;
+  --bg: #111316;
+  --bg2: #191d23;
+  --panel: #1e242b;
+  --panel2: #262d35;
+  --text: #f3f0e9;
+  --muted: #b6b0a7;
+  --faint: #918b82;
+  --line: rgba(231,224,213,.13);
+  --line2: rgba(231,224,213,.24);
+  --shadow: 0 10px 32px rgba(0,0,0,.22);
+  --accent: #ff7959;
+  --accent2: #f05e3e;
+  --accent-soft: rgba(255,121,89,.14);
+  --accent-ink: #21110d;
 }
 html[data-mode="light"] {
-  --bg: #f5f8f6;
-  --bg2: #eaf0ed;
-  --panel: #ffffff;
-  --panel2: #edf3f0;
-  --text: #172d2a;
-  --muted: #556b65;
-  --faint: #5c736b;
-  --line: rgba(31,72,65,.12);
-  --line2: rgba(31,72,65,.22);
-  --shadow: 0 10px 32px rgba(30,55,48,.07);
-  --accent: #176f67;
-  --accent2: #145e57;
-  --accent-soft: rgba(23,111,103,.10);
+  --bg: #f6f2ea;
+  --bg2: #ede6da;
+  --panel: #fffcf7;
+  --panel2: #f0e9df;
+  --text: #201e1a;
+  --muted: #5f5a52;
+  --faint: #686057;
+  --line: rgba(49,40,31,.14);
+  --line2: rgba(49,40,31,.24);
+  --shadow: 0 10px 32px rgba(49,40,31,.08);
+  --accent: #b83d27;
+  --accent2: #9f321f;
+  --accent-soft: rgba(184,61,39,.10);
   --accent-ink: #ffffff;
 }
 .site-frame {
