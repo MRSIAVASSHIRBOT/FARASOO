@@ -70,6 +70,7 @@ The following sections now have native routes using the primary FARASOO shell:
 - `/learn` (retains the legacy localStorage progress keys)
 - `/tools`
 - `/json-workbench` (bounded local processing; no network upload or browser-storage persistence)
+- `/subtitle-studio` (SRT/WebVTT editing, local video preview, quality checks, batch retiming and export; no upload or persistence)
 
 Their legacy source documents remain in place during the parity period. The rest of the 31-document source inventory is not yet considered migrated.
 
@@ -82,3 +83,5 @@ The public identity profile and categorized site directory now use native routes
 The native `/learn` route retains the exact legacy localStorage key prefix and the existing track/lesson identifiers for the three personal checklists, so progress remains visible on the same browser. Learning backup format v2 exports these three checklist tracks and imports prior v1 backups; restoring checklist progress merges markers by union and does not clear local progress. The JSON workbench is implemented with bounded parsing and serialization limits matching the legacy utility, and it does not persist or upload the user's JSON.
 
 The learning-backup v2 change adds only the three known public checklist stores (`python`, `web`, `security-ai`) to backup files. Unknown localStorage keys remain excluded. Invalid known checklist data blocks export rather than being silently omitted. Version-1 backup files remain importable; restoring progress unions checklist markers and participates in the existing rollback-on-write-failure flow.
+
+The native subtitle studio reuses the bounded parser/validator/serializer core and its regression cases. Subtitle files are limited to 2 MiB and 1,000 cues; local video preview is limited to 500 MiB. The browser uses object URLs and revokes them on replacement or unmount; files are not uploaded or persisted.
