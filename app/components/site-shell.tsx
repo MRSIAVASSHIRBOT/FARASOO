@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
 type ModeName = "dark" | "light";
+type NavigationItem = { to: string; label: string; end?: boolean; external?: boolean };
 
-const navItems = [
+const navItems: NavigationItem[] = [
   { to: "/", label: "خانه", end: true },
   { to: "/resume", label: "رزومه", end: false },
   { to: "/academy", label: "آکادمی", end: false },
@@ -15,10 +16,27 @@ const navItems = [
   { to: "/telegram", label: "ربات تلگرام", end: false },
 ];
 
+const navGroups: { title: string; items: NavigationItem[] }[] = [
+  { title: "مسیرهای اصلی", items: [navItems[0], navItems[2], navItems[1], navItems[3]] },
+  { title: "محیط‌ها و ابزارها", items: [navItems[4], navItems[5], navItems[8]] },
+  {
+    title: "فراسو و راهنما",
+    items: [
+      navItems[6],
+      navItems[7],
+      { to: "/privacy", label: "حریم خصوصی" },
+      { to: "/terms", label: "شرایط استفاده" },
+    ],
+  },
+];
+
 export function SiteShell({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ModeName>("dark");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     try {
@@ -43,6 +61,52 @@ export function SiteShell({ children }: { children: ReactNode }) {
       // Mode switching still works for the current page without persistence.
     }
   }, [mode, preferencesReady]);
+
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.classList.toggle("site-menu-open", menuOpen);
+    return () => document.body.classList.remove("site-menu-open");
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const drawer = drawerRef.current;
+    const closeButton = drawer?.querySelector<HTMLButtonElement>(".site-nav-close");
+    closeButton?.focus({ preventScroll: true });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButtonRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key !== "Tab" || !drawer) return;
+      const items = [...drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
+        .filter((item) => item.getClientRects().length > 0);
+      if (!items.length) {
+        event.preventDefault();
+        closeButton?.focus({ preventScroll: true });
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!window.matchMedia("(max-width: 700px)").matches) return;
@@ -81,6 +145,18 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <div className="header-actions">
         <button
+          ref={menuButtonRef}
+          className="menu-toggle"
+          type="button"
+          onClick={() => setMenuOpen((value) => !value)}
+          aria-label={menuOpen ? "بستن فهرست بخش‌ها" : "بازکردن فهرست بخش‌ها"}
+          aria-expanded={menuOpen}
+          aria-controls="site-nav-drawer"
+        >
+          <MenuIcon />
+          <span className="menu-toggle-label">بخش‌ها</span>
+        </button>
+        <button
           className="icon-button mode-toggle"
           type="button"
           onClick={() => setMode((value) => value === "dark" ? "light" : "dark")}
@@ -92,6 +168,69 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <Link to="/workspace" className="header-cta">فضای کار <ArrowIcon /></Link>
       </div>
     </header>
+
+    <button
+      type="button"
+      className="site-nav-scrim"
+      aria-label="بستن فهرست بخش‌ها"
+      hidden={!menuOpen}
+      onClick={() => setMenuOpen(false)}
+      tabIndex={-1}
+    />
+    <aside
+      id="site-nav-drawer"
+      ref={drawerRef}
+      className={menuOpen ? "site-nav-drawer is-open" : "site-nav-drawer"}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="site-nav-drawer-title"
+      aria-hidden={!menuOpen}
+      inert={!menuOpen}
+    >
+      <div className="site-nav-drawer-header">
+        <div>
+          <span className="site-nav-drawer-eyebrow">FARASOO / NAVIGATION</span>
+          <h2 id="site-nav-drawer-title">به کدام بخش می‌رویم؟</h2>
+        </div>
+        <button
+          type="button"
+          className="site-nav-close"
+          onClick={() => {
+            setMenuOpen(false);
+            menuButtonRef.current?.focus({ preventScroll: true });
+          }}
+          aria-label="بستن فهرست بخش‌ها"
+        >×</button>
+      </div>
+      <p className="site-nav-drawer-intro">مسیرها بر اساس کاری که می‌خواهی انجام بدهی دسته‌بندی شده‌اند.</p>
+      <div className="site-nav-groups">
+        {navGroups.map((group) => <section className="site-nav-group" key={group.title}>
+          <h3>{group.title}</h3>
+          <nav className="site-nav-group-links" aria-label={group.title}>
+            {group.items.map((item) => item.external
+              ? <a
+                  key={item.to}
+                  href={item.to}
+                  className={location.pathname.startsWith(item.to) ? "nav-link is-active" : "nav-link"}
+                  aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >{item.label}</a>
+              : <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  prefetch="intent"
+                  className={({ isActive }) => isActive ? "nav-link is-active" : "nav-link"}
+                  onClick={() => setMenuOpen(false)}
+                >{item.label}</NavLink>)}
+          </nav>
+        </section>)}
+      </div>
+      <div className="site-nav-drawer-footer">
+        <span>یادگیری · ساختن · اثرگذاری</span>
+        <Link to="/telegram" className="nav-link site-nav-telegram" onClick={() => setMenuOpen(false)}>گفت‌وگو با DANIK ↗</Link>
+      </div>
+    </aside>
 
     <main id="main-content" tabIndex={-1} className="site-main">{children}</main>
 
@@ -122,6 +261,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
   </div>;
 }
 
+function MenuIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>;
+}
 function SunIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="4" />

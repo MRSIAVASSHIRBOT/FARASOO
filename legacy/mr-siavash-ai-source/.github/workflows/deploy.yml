@@ -1,0 +1,140 @@
+name: Quality checks and GitHub Pages deployment
+
+on:
+  push:
+    branches:
+      - main
+      - phase/a2-digital-identity-2026-11-23
+  pull_request:
+    # Run full repository quality/browser checks for stacked feature PRs too.
+    # Pages publication remains separately restricted to main push/manual runs below.
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Syntax and structure checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install pinned Playwright
+        run: npm install --global playwright@1.65.0 axe-core@4.10.3
+      - name: Install Chromium and system dependencies
+        run: playwright install chromium
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check site-search.js
+          node --check ui-sounds.js
+          node --check sw.js
+          node --check bounded-json.js
+          node --check support.js
+          node --check support-tickets.mjs
+          node --check python-course.js
+          node --check academy.js
+          node --check studio-portfolio.js
+          node --check assets/js/main.js
+          node --check assets/js/site-navigation.js
+          node --check assets/js/site-experience.js
+          node --check assets/js/project-catalog.js
+          node --input-type=module --check < assets/js/ai-workspace.js
+          node --input-type=module --check < assets/js/workspace-studio.js
+          node --check assets/js/provider-vault-core.mjs
+          node --check assets/js/workspace-studio-core.mjs
+          node --check assets/js/ecosystem-status.js
+          node --check cloudflare/gateway/src/index.js
+          node --check scripts/deploy-production-worker.mjs
+          node --check scripts/generate-hub-public-status.mjs
+          node --check scripts/site-accessibility-e2e.cjs
+          node --check scripts/static-page-budget.mjs
+      - name: Validate OpenAPI design contract
+        run: ruby scripts/validate-openapi.rb
+      - name: Enforce first-party static page payload budgets
+        run: node scripts/static-page-budget.mjs
+      - name: Run repository tests
+        run: node --test tests/*.test.mjs cloudflare/gateway/tests/*.test.mjs scripts/*.test.mjs
+      - name: Validate D1 migrations in isolated SQLite
+        run: python3 scripts/test-d1-migrations.py
+      - name: Rehearse Production D1 backup and additive migrations with synthetic data
+        run: python3 scripts/rehearse-production-d1-backup.py --self-test
+      - name: Run Academy Chromium end-to-end acceptance
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node scripts/academy-browser-e2e.cjs
+      - name: Run site accessibility and responsive smoke audit
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node scripts/site-accessibility-e2e.cjs
+
+  pages_artifact:
+    name: Prepare GitHub Pages artifact
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Generate public repository status snapshots
+        run: node scripts/generate-hub-public-status.mjs
+      - name: Upload static website
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy static site
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: pages_artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify published static assets match this commit
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGES_SOURCE_SHA: ${{ github.sha }}
+        run: node scripts/verify-pages-publication.mjs

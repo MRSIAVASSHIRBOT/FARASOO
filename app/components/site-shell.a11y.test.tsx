@@ -46,6 +46,14 @@ describe("SiteShell accessibility contracts", () => {
 
     expect(markup).toContain('class="skip-link" href="#main-content"');
     expect(markup).toContain('id="primary-navigation" class="primary-nav" aria-label="ناوبری اصلی"');
+    expect(markup).toContain('class="menu-toggle"');
+    expect(markup).toContain('aria-controls="site-nav-drawer"');
+    expect(markup).toContain('id="site-nav-drawer"');
+    expect(markup).toContain('role="dialog" aria-modal="true"');
+    expect(markup).toContain("مسیرهای اصلی");
+    expect(markup).toContain("محیط‌ها و ابزارها");
+    expect(markup).toContain("فراسو و راهنما");
+
     expect(markup).toContain('id="main-content" tabindex="-1" class="site-main"');
     expect(markup).toContain("محتوای آزمون");
   });
@@ -79,16 +87,16 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(css).toMatch(/\.hero-art-symbol\s*\{[^}]*max-width:\s*480px/s);
   });
 
-  it("keeps the mobile primary navigation visible and horizontally scrollable", () => {
-    const correctionBlock = css.slice(css.lastIndexOf("/* Fraso quality corrections"));
-    expect(correctionBlock).toMatch(/\.site-header\s*\{[^}]*flex-wrap:\s*wrap/s);
-    expect(correctionBlock).toMatch(/\.primary-nav\s*\{[^}]*display:\s*flex/s);
-    expect(correctionBlock).toMatch(/\.primary-nav\s*\{[^}]*overflow-x:\s*auto/s);
-    expect(correctionBlock).toMatch(/\.primary-nav \.nav-link\s*\{[^}]*min-height:\s*44px/s);
+  it("uses a grouped hamburger drawer on smaller screens and keeps the drawer keyboard-accessible", () => {
+    const correctionBlock = css.slice(css.lastIndexOf("/* FARASOO responsive hamburger navigation"));
+    expect(correctionBlock).toMatch(/@media \(max-width: 1060px\)/);
+    expect(correctionBlock).toMatch(/\.primary-nav\s*\{\s*display:\s*none !important/s);
+    expect(correctionBlock).toMatch(/\.menu-toggle\s*\{[^}]*display:\s*inline-flex/s);
+    expect(correctionBlock).toMatch(/\.site-nav-drawer\.is-open/);
+    expect(correctionBlock).toMatch(/\.site-nav-groups\s*\{[^}]*grid-template-columns/s);
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
     expect(css).toMatch(/:where\(a, button, input, textarea, select, \[tabindex\]\):focus-visible/);
   });
-
   it("removes the retired multi-palette picker and theme attributes from shipped CSS", () => {
     for (const selector of [
       ".theme-picker", ".theme-trigger", ".theme-dot", ".theme-menu",

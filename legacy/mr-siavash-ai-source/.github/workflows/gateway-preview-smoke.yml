@@ -1,0 +1,93 @@
+name: Cloudflare Gateway Preview Runtime Smoke
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-preview-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Verify deployed preview API
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Check liveness
+        env:
+          BASE_URL: https://mr-siavash-ai-gateway-preview.mrsiavashirbot.workers.dev
+        run: |
+          set -euo pipefail
+          body="$(curl --fail --silent --show-error --retry 3 --retry-all-errors --retry-delay 2 --max-time 15 "$BASE_URL/v1/health/live")"
+          node -e 'const x=JSON.parse(process.argv[1]);if(x.status!=="ok"||x.service!=="mr-siavash-ai-gateway"||typeof x.request_id!=="string")process.exit(1)' "$body"
+      - name: Check D1 readiness
+        env:
+          BASE_URL: https://mr-siavash-ai-gateway-preview.mrsiavashirbot.workers.dev
+        run: |
+          set -euo pipefail
+          body="$(curl --fail --silent --show-error --retry 3 --retry-all-errors --retry-delay 2 --max-time 15 "$BASE_URL/v1/health/ready")"
+          node -e 'const x=JSON.parse(process.argv[1]);if(x.status!=="ready"||x.dependencies?.database!=="ready")process.exit(1);if(x.features&&(x.features.publicSupport!==true||x.features.supportRetentionDays!==90))process.exit(1)' "$body"
+      - name: Check public module catalog
+        env:
+          BASE_URL: https://mr-siavash-ai-gateway-preview.mrsiavashirbot.workers.dev
+        run: |
+          set -euo pipefail
+          body="$(curl --fail --silent --show-error --max-time 15 "$BASE_URL/v1/modules")"
+          node -e 'const x=JSON.parse(process.argv[1]);if(!Array.isArray(x.items)||x.items.length<1)process.exit(1)' "$body"
+      - name: Check grounded assistant response and fallback (single bounded inference attempt)
+        env:
+          BASE_URL: https://mr-siavash-ai-gateway-preview.mrsiavashirbot.workers.dev
+        run: |
+          set -euo pipefail
+          body="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 75 --request POST "$BASE_URL/v1/assistant/chat" --header 'Content-Type: application/json' --data '{"message":"آموزش پایتون"}')"
+          node -e 'const x=JSON.parse(process.argv[1]);const supportedMode=x.mode==="ai_grounded"||x.mode==="knowledge_fallback";if(typeof x.answer!=="string"||!x.answer.trim()||!Array.isArray(x.sources)||x.sources.length<1||!supportedMode||x.handoff===true||typeof x.request_id!=="string")process.exit(1)' "$body"
+      - name: Check support and administrator fail-closed behavior
+        env:
+          BASE_URL: https://mr-siavash-ai-gateway-preview.mrsiavashirbot.workers.dev
+        run: |
+          set -euo pipefail
+          ready_body="$(curl --fail --silent --show-error --max-time 15 "$BASE_URL/v1/health/ready")"
+          consent_required="$(node -e 'const x=JSON.parse(process.argv[1]);process.stdout.write(String(x.features?.supportConsentRequired===true))' "$ready_body")"
+          if [ "$consent_required" = "true" ]; then
+            consent_body="$(mktemp)"
+            trap 'rm -f "$consent_body"' EXIT
+            consent_status="$(curl --silent --show-error --max-time 15 --output "$consent_body" --write-out '%{http_code}' --request POST "$BASE_URL/v1/support/tickets" --header 'Content-Type: application/json' --data '{"category":"question","subject":"Smoke check","message":"Consent gate check"}')"
+            test "$consent_status" = "400"
+            node -e 'const fs=require("node:fs");const x=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));if(x.error?.code!=="consent_required")process.exit(1)' "$consent_body"
+          fi
+          invalid_status="$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' --request POST "$BASE_URL/v1/support/tickets" --header 'Content-Type: application/json' --data '{"subject":"","message":"","consent":true}')"
+          test "$invalid_status" = "400"
+          admin_page_status="$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "$BASE_URL/admin")"
+          admin_api_status="$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "$BASE_URL/v1/admin/support/tickets")"
+          for status in "$admin_page_status" "$admin_api_status"; do
+            case "$status" in
+              302|401|403) ;;
+              *) echo "An anonymous admin route was not blocked (HTTP $status)." >&2; exit 1 ;;
+            esac
+          done
+          ticket_status="$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "$BASE_URL/v1/support/tickets/MS-0000000000000000")"
+          test "$ticket_status" = "404"
+      - name: Check trusted and untrusted CORS boundaries
+        env:
+          BASE_URL: https://mr-siavash-ai-gateway-preview.mrsiavashirbot.workers.dev
+          ALLOWED_ORIGIN: https://mrsiavasshirbot.github.io
+        run: |
+          set -euo pipefail
+          trusted="$(mktemp)"
+          untrusted="$(mktemp)"
+          trap 'rm -f "$trusted" "$untrusted"' EXIT
+          trusted_status="$(curl --silent --show-error --max-time 15 --dump-header "$trusted" --output /dev/null --write-out '%{http_code}' --request OPTIONS "$BASE_URL/v1/modules" --header "Origin: $ALLOWED_ORIGIN" --header 'Access-Control-Request-Method: GET' --header 'Access-Control-Request-Headers: content-type')"
+          test "$trusted_status" = "204"
+          grep -Fqi "access-control-allow-origin: $ALLOWED_ORIGIN" "$trusted"
+          untrusted_status="$(curl --silent --show-error --max-time 15 --dump-header "$untrusted" --output /dev/null --write-out '%{http_code}' --request OPTIONS "$BASE_URL/v1/modules" --header 'Origin: https://untrusted.invalid' --header 'Access-Control-Request-Method: GET')"
+          test "$untrusted_status" = "403"
+          if grep -Eiq '^access-control-allow-origin:' "$untrusted"; then
+            echo "Untrusted origin received a CORS grant." >&2
+            exit 1
+          fi
