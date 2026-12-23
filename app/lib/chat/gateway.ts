@@ -25,6 +25,26 @@ function unavailable(message = "مدل انتخاب‌شده موقتاً در �
   });
 }
 
+function mapProviderFailure(error: unknown): ChatGatewayError {
+  if (error instanceof ChatGatewayError && error.code === "provider_timeout") {
+    return new ChatGatewayError("provider_timeout", "مدل در زمان مجاز پاسخ نداد.", {
+      status: 504,
+      retryable: true,
+    });
+  }
+
+  if (error instanceof ChatGatewayError && error.code === "provider_invalid_response") {
+    return new ChatGatewayError(
+      "provider_invalid_response",
+      "پاسخ مدل با قرارداد FARASOO سازگار نیست.",
+      { status: 502, retryable: false },
+    );
+  }
+
+  // Never forward an adapter's message, raw upstream body, URL, or credentials.
+  return unavailable();
+}
+
 function normalizeProviderResult(result: ChatProviderResult): {
   content: string;
   finishReason: ChatProviderResult["finishReason"];
@@ -34,6 +54,7 @@ function normalizeProviderResult(result: ChatProviderResult): {
     !result ||
     typeof result.content !== "string" ||
     result.content.length === 0 ||
+    new TextEncoder().encode(result.content).byteLength > 256 * 1024 ||
     !["stop", "length", "content_filter"].includes(result.finishReason)
   ) {
     throw new ChatGatewayError(
@@ -82,13 +103,22 @@ function normalizeProviderResult(result: ChatProviderResult): {
     );
   }
 
+  const totalTokens = inputTokens + outputTokens;
+  if (!validCount(totalTokens)) {
+    throw new ChatGatewayError(
+      "provider_invalid_response",
+      "مجموع توکن‌های گزارش‌شده معتبر نیست.",
+      { status: 502, retryable: false },
+    );
+  }
+
   return {
     content: result.content,
     finishReason: result.finishReason,
     usage: {
       inputTokens,
       outputTokens,
-      totalTokens: inputTokens + outputTokens,
+      totalTokens,
       source,
     },
   };
@@ -194,35 +224,36 @@ export class ChatGateway {
       request.max_output_tokens ?? Math.min(this.defaultOutputTokens, model.limits.maxOutputTokens);
 
     let reservation: ChatQuotaReservation;
+    let reservationResult;
     try {
-      const result = await this.dependencies.quota.reserve({
+      reservationResult = await this.dependencies.quota.reserve({
         guestSessionDigest: context.guestSessionDigest,
         modelId: model.id,
         providerId: model.providerId,
         maxOutputTokens,
         inputCharacters: countChatInputCharacters(request.messages),
       });
-
-      if (!result.allowed) {
-        throw new ChatGatewayError("quota_exceeded", "سهمیهٔ فعلی درخواست کافی نیست.", {
-          status: 429,
-          retryable: true,
-          ...(result.retryAfterSeconds === undefined
-            ? {}
-            : { retryAfterSeconds: result.retryAfterSeconds }),
-        });
-      }
-      reservation = result.reservation;
-    } catch (error) {
-      if (error instanceof ChatGatewayError) {
-        throw error;
-      }
+    } catch {
       throw new ChatGatewayError(
         "gateway_not_configured",
         "سامانهٔ کنترل سهمیه در دسترس نیست؛ درخواست اجرا نشد.",
         { status: 503, retryable: false },
       );
     }
+
+    if (!reservationResult.allowed) {
+      const retryAfterSeconds =
+        Number.isInteger(reservationResult.retryAfterSeconds) &&
+        (reservationResult.retryAfterSeconds ?? 0) > 0
+          ? reservationResult.retryAfterSeconds
+          : undefined;
+      throw new ChatGatewayError("quota_exceeded", "سهمیهٔ فعلی درخواست کافی نیست.", {
+        status: 429,
+        retryable: true,
+        ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
+      });
+    }
+    reservation = reservationResult.reservation;
 
     let normalized: ReturnType<typeof normalizeProviderResult>;
     try {
@@ -241,11 +272,7 @@ export class ChatGateway {
         // A release failure is intentionally not exposed to the client.
       }
 
-      if (error instanceof ChatGatewayError) {
-        throw error;
-      }
-
-      throw unavailable();
+      throw mapProviderFailure(error);
     }
 
     try {
