@@ -12,6 +12,7 @@ export const siteDirectorySections: SiteDirectorySection[] = [
       { label: "خانه", href: "/", description: "نمای کلی فراسو و قدم بعدی." },
       { label: "پروفایل دیجیتال", href: "/identity", description: "حوزه‌های تمرکز و شواهد عمومی." },
       { label: "رزومه", href: "/resume", description: "نمایه و مسیر حرفه‌ای." },
+      { label: "مسیرهای یادگیری", href: "/learn", description: "چک‌لیست‌های شخصی و پیشرفت محلی." },
       { label: "آکادمی", href: "/academy", description: "دوره‌ها، درس‌ها و مسیر یادگیری." },
       { label: "پروژه‌ها", href: "/projects", description: "چهار محصول اصلی اکوسیستم." },
       { label: "دانش‌نامه", href: "/knowledge", description: "راهنماهای کوتاه و کاربردی." },
@@ -35,6 +36,8 @@ export const siteDirectorySections: SiteDirectorySection[] = [
     title: "محیط‌ها و ابزارهای اصلی",
     description: "محیط‌هایی که اکنون در پوستهٔ اصلی فراسو در دسترس‌اند.",
     items: [
+      { label: "فهرست ابزارها", href: "/tools", description: "جست‌وجو در ابزارها و محیط‌های بومی." },
+      { label: "کارگاه JSON", href: "/json-workbench", description: "اعتبارسنجی و قالب‌بندی محلی JSON." },
       { label: "فضای کار", href: "/workspace", description: "یادداشت‌ها و کارهای محلی در مرورگر." },
       { label: "جست‌وجو", href: "/search", description: "جست‌وجو در محتوای موجود." },
       { label: "ربات تلگرام", href: "/telegram", description: "راهنما و پیوند به دستیار تلگرام." },
