@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createLearningBackup,
   LEARNING_BACKUP_FORMAT,
+  LEARNING_BACKUP_VERSION,
+  LEGACY_LEARNING_BACKUP_VERSION,
   LearningBackupRestoreError,
   MAX_LEARNING_BACKUP_FILE_BYTES,
   MAX_LEARNING_BACKUP_LENGTH,
@@ -79,6 +81,8 @@ describe("learning backup", () => {
       "fraso-practice:v1:py-01": practiceRecord("print('hello')", [0]),
       "fraso-assessment:v1:software": assessmentRecord(80),
       "fraso-journey:v1:last-lesson": visitRecord("conditions-loops"),
+      "mrsiavash-progress-python": JSON.stringify(["setup", "data"]),
+      "mrsiavash-progress-web": JSON.stringify(["html"]),
       "unrelated-setting": "dark",
     });
 
@@ -87,7 +91,7 @@ describe("learning backup", () => {
 
     expect(JSON.parse(serialized)).toMatchObject({
       format: LEARNING_BACKUP_FORMAT,
-      version: 1,
+      version: LEARNING_BACKUP_VERSION,
       exportedAt: "2026-12-24T00:00:00.000Z",
     });
     expect(backup.lessonProgress).toEqual([{
@@ -97,6 +101,10 @@ describe("learning backup", () => {
     }]);
     expect(backup.practiceProgress[0].draft).toBe("print('hello')");
     expect(backup.assessmentResults[0].percentage).toBe(80);
+    expect(backup.legacyChecklists).toEqual([
+      { trackId: "python", completedLessonIds: ["setup", "data"] },
+      { trackId: "web", completedLessonIds: ["html"] },
+    ]);
     expect(backup.lastLessonVisit?.lessonSlug).toBe("conditions-loops");
     expect(serialized).not.toContain("dark");
   });
@@ -112,6 +120,7 @@ describe("learning backup", () => {
     expect(empty.lessonProgress).toEqual([]);
     expect(empty.practiceProgress).toEqual([]);
     expect(empty.assessmentResults).toEqual([]);
+    expect(empty.legacyChecklists).toEqual([]);
     expect(empty.lastLessonVisit).toBeNull();
   });
 
@@ -121,7 +130,7 @@ describe("learning backup", () => {
     expect(() => parseLearningBackup(" ".repeat(MAX_LEARNING_BACKUP_LENGTH + 1))).toThrow(/too large/);
 
     const valid = JSON.parse(createLearningBackup(createStorage()));
-    expect(() => parseLearningBackup(JSON.stringify({ ...valid, version: 2 }))).toThrow(/Unsupported/);
+    expect(() => parseLearningBackup(JSON.stringify({ ...valid, version: 3 }))).toThrow(/Unsupported/);
     expect(() => parseLearningBackup(JSON.stringify({
       ...valid,
       lessonProgress: [
@@ -195,6 +204,56 @@ describe("learning backup", () => {
     });
   });
 
+
+  it("imports version-1 backups without legacy checklist records", () => {
+    const legacy = JSON.parse(createLearningBackup(createStorage()));
+    legacy.version = LEGACY_LEARNING_BACKUP_VERSION;
+    delete legacy.legacyChecklists;
+
+    const parsed = parseLearningBackup(JSON.stringify(legacy));
+    expect(parsed.version).toBe(LEARNING_BACKUP_VERSION);
+    expect(parsed.legacyChecklists).toEqual([]);
+  });
+
+  it("rejects unknown tracks, unknown lesson IDs, and duplicate legacy checklist records", () => {
+    const valid = JSON.parse(createLearningBackup(createStorage()));
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      legacyChecklists: [{ trackId: "admin", completedLessonIds: ["setup"] }],
+    }))).toThrow(/legacy checklist/);
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      legacyChecklists: [{ trackId: "python", completedLessonIds: ["not-a-lesson"] }],
+    }))).toThrow(/legacy checklist/);
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      legacyChecklists: [
+        { trackId: "python", completedLessonIds: ["setup"] },
+        { trackId: "python", completedLessonIds: ["data"] },
+      ],
+    }))).toThrow(/duplicate legacy checklist/);
+  });
+
+  it("merges legacy checklist markers by union without removing current progress", () => {
+    const storage = createStorage({
+      "mrsiavash-progress-python": JSON.stringify(["setup", "data"]),
+    });
+    const source = createStorage({
+      "mrsiavash-progress-python": JSON.stringify(["data", "conditions"]),
+      "mrsiavash-progress-web": JSON.stringify(["html", "css"]),
+    });
+
+    const summary = restoreLearningBackup(storage, createLearningBackup(source));
+
+    expect(JSON.parse(storage.getItem("mrsiavash-progress-python") ?? "[]"))
+      .toEqual(["setup", "data", "conditions"]);
+    expect(JSON.parse(storage.getItem("mrsiavash-progress-web") ?? "[]"))
+      .toEqual(["html", "css"]);
+    expect(summary.legacyChecklistTracks).toBe(2);
+    expect(summary.legacyLessonMarkers).toBe(4);
+    expect(summary.updatedRecords).toBe(2);
+  });
+
   it("adds missing records and imports a newer last-lesson visit", () => {
     const storage = createStorage();
     const source = createStorage({
@@ -226,7 +285,7 @@ describe("learning backup", () => {
       key(index: number) { return [...values.keys()][index] ?? null; },
       getItem(key: string) { return values.get(key) ?? null; },
       setItem(key: string, value: string) {
-        if (key === "fraso-practice:v1:py-02") throw new Error("quota");
+        if (key === "mrsiavash-progress-python") throw new Error("quota");
         values.set(key, value);
       },
       removeItem(key: string) { values.delete(key); },
@@ -235,6 +294,7 @@ describe("learning backup", () => {
       "fraso-learning:v1:software": lessonRecord(["lesson-1"]),
       "fraso-practice:v1:py-01": practiceRecord("one", []),
       "fraso-practice:v1:py-02": practiceRecord("two", []),
+      "mrsiavash-progress-python": JSON.stringify(["setup"]),
     });
 
     expect(() => restoreLearningBackup(storage, createLearningBackup(source))).toThrow(
