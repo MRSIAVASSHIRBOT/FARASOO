@@ -1,6 +1,6 @@
 # FARASOO Chat API Contract v1
 
-- **Status:** Draft contract; not implemented or deployed.
+- **Status:** Draft contract; public endpoints are not implemented or deployed. An isolated source foundation exists under `app/lib/chat/`, but it is not wired to Worker routes, Guest sessions/cookies, a quota backend, or any real Provider.
 - **Version:** `1.0`
 - **Date:** 2026-12-23
 - **Product scope:** Text-only multi-model chat.
@@ -317,7 +317,7 @@ interface ChatProviderAdapter {
 }
 ```
 
-This is a conceptual TypeScript contract, not a file already present in the repository. The implementation may refine the exact types while preserving the wire contract.
+The source-level foundation for these concepts now lives in `app/lib/chat/types.ts` and `app/lib/chat/gateway.ts`. It remains an internal module only: no HTTP endpoint, Guest-cookie/session implementation, persistent quota manager, real Provider adapter, or Worker integration is active. The implementation may refine the exact types while preserving this wire contract.
 
 Adapters must use fixed, reviewed HTTPS provider origins and server-managed credentials. Redirects are rejected unless explicitly reviewed for a provider's documented behavior. Apply finite connect/request/stream deadlines, response-size limits, output bounds, and sanitized error mapping. Do not allow adapters to log prompt text or raw provider payloads.
 
