@@ -1,5 +1,6 @@
 export type ChatGatewayErrorCode =
   | "invalid_request"
+  | "origin_not_allowed"
   | "invalid_messages"
   | "consent_required"
   | "guest_session_required"
