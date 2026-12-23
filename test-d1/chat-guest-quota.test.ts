@@ -475,6 +475,64 @@ describe("D1 daily Guest quota reservations", () => {
     }
   });
 
+  it("releases Provider budget when a Guest session cascades a pending reservation", async () => {
+    const session = await newSession();
+    const manager = quotaManager(
+      {
+        maxRequestsPerUtcDay: 3,
+        maxInputCharactersPerUtcDay: 500,
+        maxOutputTokensPerUtcDay: 50,
+      },
+      { now: () => baseNow },
+    );
+
+    await successfulReservation(manager, session.sessionDigest, 12, 12);
+
+    const beforeDelete = await db
+      .prepare(
+        `SELECT used_requests, reserved_requests,
+                used_input_characters, reserved_input_characters,
+                used_output_tokens, reserved_output_tokens
+         FROM chat_provider_quota_windows
+         WHERE window_date = ? AND provider_id = ?`,
+      )
+      .bind(new Date(baseNow).toISOString().slice(0, 10), "test-provider")
+      .first<QuotaWindowRow>();
+    expect(beforeDelete).toMatchObject({
+      used_requests: 0,
+      reserved_requests: 1,
+      used_input_characters: 0,
+      reserved_input_characters: 12,
+      used_output_tokens: 0,
+      reserved_output_tokens: 12,
+    });
+
+    await db
+      .prepare("DELETE FROM chat_guest_sessions WHERE session_digest = ?")
+      .bind(session.sessionDigest)
+      .run();
+
+    const afterDelete = await db
+      .prepare(
+        `SELECT used_requests, reserved_requests,
+                used_input_characters, reserved_input_characters,
+                used_output_tokens, reserved_output_tokens
+         FROM chat_provider_quota_windows
+         WHERE window_date = ? AND provider_id = ?`,
+      )
+      .bind(new Date(baseNow).toISOString().slice(0, 10), "test-provider")
+      .first<QuotaWindowRow>();
+
+    expect(afterDelete).toMatchObject({
+      used_requests: 0,
+      reserved_requests: 0,
+      used_input_characters: 0,
+      reserved_input_characters: 0,
+      used_output_tokens: 0,
+      reserved_output_tokens: 0,
+    });
+  });
+
   it("charges the reserved output ceiling when provider token usage is unavailable", async () => {
     const session = await newSession();
     const manager = quotaManager(
