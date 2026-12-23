@@ -23,10 +23,10 @@ The legacy subtree currently contains 31 HTML documents:
 |---|---|---|
 | Entry and identity | `index.html` | Native home/about/navigation; identity and site map now have dedicated native routes |
 | Projects | `projects.html`, `project-catalog.json` | Native `/projects` route; first migration slice |
-| Learning | `learn.html`, `academy.html`, `python.html`, `kali-linux.html`, `ai-academy/index.html` | Reconcile with existing native Academy routes; preserve course interactions and progress |
+| Learning | `academy.html`, `python.html`, `kali-linux.html`, `ai-academy/index.html` | Native `/learn` checklist route now preserves the legacy `mrsiavash-progress-*` keys; reconcile remaining course content with Academy |
 | Knowledge and editorial | `news/index.html`, `news/gpt-live-1-2-full-duplex-video.html` | Native news/editorial routes; knowledge and research now have native routes |
 | Engineering and lab | — | Native `/ai-engineering`, `/software-engineering`, `/cybersecurity`, and `/lab` routes added in this batch |
-| Tools and studios | `tools.html`, `json-workbench.html`, `content.html`, `studio.html`, `subtitle-studio.html` | Native tools/workbench/studio routes; retain supported local workflows |
+| Tools and studios | `content.html`, `studio.html`, `subtitle-studio.html` | Native `/tools` directory and `/json-workbench` local tool; content and studio workflows remain to migrate |
 | App integration | `agent.html`, `ai-workspace.html` | Integrate as clearly bounded application surfaces; verify local/device permissions |
 | Contact, legal and fallback | `privacy.html`, `404.html` | Contact is native; reconcile legal and not-found routes |
 | Restricted/internal | `admin-support.html`, `academy-content-studio.html`, `academy-runner.html`, `legacy-app.html` | Keep private/noindex; migrate only after access and data boundaries are verified |
@@ -38,8 +38,8 @@ There are also shared CSS/JS bundles, a project catalog, a search index, offline
 1. **Foundation and public information:** native `/projects`, `/knowledge`, `/research`, and `/contact`; primary navigation, home entry points, metadata, filtering, and sitemap. Keep old source intact during the parity period.
 2. **Engineering reference pages:** native `/ai-engineering`, `/software-engineering`, `/cybersecurity`, and `/lab`, using a shared topic renderer and one structured content catalogue.
 3. **Public information architecture:** news and remaining public landing pages. Reuse existing native About/News routes where suitable.
-4. **Learning parity:** map legacy learning entry points to native Academy, then migrate missing curriculum and interactive exercises without resetting local progress.
-5. **Tools and creative environments:** migrate the JSON workbench, content tools, studios, and labs with their supporting assets and local-state guarantees.
+4. **Learning parity:** native `/learn` preserves the old local checklist keys; map remaining legacy course entry points to native Academy and migrate missing curriculum without resetting local progress.
+5. **Tools and creative environments:** native `/tools` and `/json-workbench` are in place; migrate the subtitle editor, content tools and Digital Studio with their supporting assets and local-state guarantees.
 6. **Application and restricted surfaces:** evaluate agent/workspace/admin capabilities individually; preserve noindex and enforce authorization on the server, not only in the UI.
 7. **Legacy retirement:** redirect old public URLs, remove duplicate navigation and sitemap entries, then retire only assets proven unused by code search and tests.
 
@@ -67,6 +67,9 @@ The following sections now have native routes using the primary FARASOO shell:
 - `/lab`
 - `/identity`
 - `/site-map`
+- `/learn` (retains the legacy localStorage progress keys)
+- `/tools`
+- `/json-workbench` (bounded local processing; no network upload or browser-storage persistence)
 
 Their legacy source documents remain in place during the parity period. The rest of the 31-document source inventory is not yet considered migrated.
 
@@ -75,3 +78,5 @@ The native knowledge route has dedicated unit coverage for category filtering, c
 The engineering topic pages share one typed content catalogue and one renderer for cards, checklists, comparison tables, code examples and references. The lab records are explicitly labelled as planned and not yet executed.
 
 The public identity profile and categorized site directory now use native routes. The directory intentionally lists only routes served by the main application; it does not send visitors back into the legacy sub-application.
+
+The native `/learn` route retains the exact legacy localStorage key prefix and the existing track/lesson identifiers for the three personal checklists, so progress remains visible on the same browser. The JSON workbench is implemented with bounded parsing and serialization limits matching the legacy utility, and it does not persist or upload the user's JSON.
