@@ -216,11 +216,16 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(sitemap).toContain(`<loc>${productionOrigin}/cybersecurity</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/lab</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/identity</loc>`);
-    expect(sitemap).toContain(`<loc>${productionOrigin}/site-map</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/learn</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/tools</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/json-workbench</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/site-map</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/learn</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/tools</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/json-workbench</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/knowledge.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/research.html</loc>`);
-    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);\n    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/tools.html</loc>`);\n    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/json-workbench.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/tools.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/json-workbench.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/identity.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/site-map.html</loc>`);
     for (const oldPath of ["ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html"]) {
