@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   articles,
+  curatedArticles,
   buildTelegramArticleChatUrl,
   buildTelegramBotStartUrl,
   buildTelegramTeaser,
@@ -22,6 +23,23 @@ describe("content helpers", () => {
     });
     expect(fallback?.paragraphs.length).toBeGreaterThan(0);
     expect(fallback?.sources.length).toBeGreaterThan(0);
+  });
+
+  it("includes the migrated GPT-Live article exactly once with ordered source content", () => {
+    const matches = articles.filter((article) => article.slug === "gpt-live-1-2-full-duplex-video");
+    expect(matches).toHaveLength(1);
+    expect(curatedArticles).toHaveLength(1);
+    expect(matches[0]).toMatchObject({
+      publishedAt: "2026-12-20",
+      category: "هوش مصنوعی",
+      sources: [expect.objectContaining({ url: "https://openai.com/index/introducing-gpt-live-1-2/" })],
+    });
+    const blocks = matches[0].paragraphs;
+    expect(blocks[0]).not.toMatch(/^\\*\\*/);
+    expect(blocks.indexOf("**«تمام‌دوطرفه» بودن این تجربه یعنی چه؟**")).toBeGreaterThan(0);
+    expect(blocks.indexOf("**چه کسانی به کدام قابلیت‌ها دسترسی دارند؟**"))
+      .toBeGreaterThan(blocks.indexOf("**«تمام‌دوطرفه» بودن این تجربه یعنی چه؟**"));
+    expect(getArticleBySlug("gpt-live-1-2-full-duplex-video")?.title).toBe(matches[0].title);
   });
 
   it("returns undefined for an unknown or missing slug", () => {
