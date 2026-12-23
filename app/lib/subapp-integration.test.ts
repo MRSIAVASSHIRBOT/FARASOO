@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { Script } from "node:vm";
 import { createSitemapXml, SITEMAP_STATIC_PUBLIC_PATHS } from "./sitemap";
 import { SITE_CONFIG } from "./site-config";
 
@@ -8,7 +9,7 @@ const subAppRoot = new URL("mr-siavash-ai/", publicRoot);
 const productionOrigin = SITE_CONFIG.origin;
 const oldOrigin = "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI";
 
-describe("hosted MR_SIAVASH_AI sub-application", () => {
+describe("classic integrated FARASOO sub-application", () => {
   it("ships every HTML page with a return link to the Fraso host", async () => {
     const paths = await readdir(subAppRoot, { recursive: true });
     const pages = paths.filter((path) => path.endsWith(".html"));
@@ -22,6 +23,34 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
       expect(page).toContain("/mr-siavash-ai/fraso-integration.css");
       expect(page).toContain("/mr-siavash-ai/fraso-integration.js");
     }
+  });
+
+  it("shows the current ecosystem names and preserves legacy technical identifiers", async () => {
+    const [projectsPage, identityPage, catalogText, manifestText, integrationScript, integrationCss] = await Promise.all([
+      readFile(new URL("projects.html", subAppRoot), "utf8"),
+      readFile(new URL("identity.html", subAppRoot), "utf8"),
+      readFile(new URL("project-catalog.json", subAppRoot), "utf8"),
+      readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"),
+      readFile(new URL("fraso-integration.js", subAppRoot), "utf8"),
+      readFile(new URL("fraso-integration.css", subAppRoot), "utf8"),
+    ]);
+    const catalog = JSON.parse(catalogText);
+    const manifest = JSON.parse(manifestText);
+    const names = catalog.projects.map((project: { name: string }) => project.name).sort();
+
+    expect(names).toEqual(["DANIK", "FARASOO", "KHERADVAR", "SIA"]);
+    for (const name of names) {
+      expect(projectsPage).toContain("<h3>" + name + "</h3>");
+      expect(identityPage).toContain("<h3>" + name + "</h3>");
+    }
+    expect(projectsPage).toContain("@MR_SIAVASH_EL_AI_BOT");
+    expect(catalog.projects.find((project: { id: string }) => project.id === "telegram")?.bot_username)
+      .toBe("@MR_SIAVASH_EL_AI_BOT");
+    expect(manifest.name).toContain("FARASOO");
+    expect(integrationScript).toContain("NodeFilter.SHOW_TEXT");
+    expect(() => new Script(integrationScript, { filename: "fraso-integration.js" })).not.toThrow();
+    expect(integrationCss).toContain("--accent: #ff7959");
+    expect(integrationCss).toContain("--accent: #b83d27");
   });
 
   it("uses the hosted origin for the home page canonical and social preview URLs", async () => {
