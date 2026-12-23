@@ -16,6 +16,9 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),
   route("telegram", "routes/telegram.tsx"),
+  route("api/chat/v1/guest-session", "routes/api.chat.v1.guest-session.ts"),
+  route("api/chat/v1/models", "routes/api.chat.v1.models.ts"),
+  route("api/chat/v1/completions", "routes/api.chat.v1.completions.ts"),
   route("sitemap.xml", "routes/sitemap.ts"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
