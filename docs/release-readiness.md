@@ -6,16 +6,16 @@ Target source branch: `main`
 
 ## Production deployment
 
-The main branch is deployed to the Cloudflare Worker `mr-siavash-www-ai`.
+The public site is served by the Cloudflare Worker `mr-siavash-www-ai`.
 
 - Public home: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/
-- Kali course: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux.html
+- Kali course: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux
 - Academy: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/academy
 - Imported MR_SIAVASH_AI sub-app: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/
-- Production deployment `5079a55c-3f14-4678-ab73-2d48d0b4e0de` (2026-12-23 05:23:19 UTC) assigns 100% of traffic to Worker version 10: `8e7bf166-0bff-4023-8b45-31cc258acec6`.
-- The production Worker has the D1 binding `DB`, backed by the separate `fraso-production-db` database.
-- A read-only check on 2026-12-23 found 16 applied migrations, 3 published courses, and 49 non-empty published lessons in Production D1.
-- The public endpoint is currently a Cloudflare `workers.dev` hostname. No canonical Fraso custom domain is connected yet.
+- **Baseline checkpoint before PR #8:** deployment `5079a55c-3f14-4678-ab73-2d48d0b4e0de` (2026-12-23 05:23:19 UTC) assigned 100% of traffic to Worker version 10, `8e7bf166-0bff-4023-8b45-31cc258acec6`. This is a historical baseline, not a claim about a deployment performed by PR #8.
+- The Production Worker uses binding `DB` backed by the separate `fraso-production-db` database.
+- The verified Production baseline had 16 applied migrations, 3 published courses, and 49 non-empty published lessons.
+- The public endpoint currently uses a Cloudflare `workers.dev` hostname; a canonical Fraso custom domain has not been connected.
 
 Production D1 is separate from the Preview database. Do not repurpose Preview data or run migrations against Production from a local development shell.
 
