@@ -2,8 +2,8 @@ export type ToolCategory = "learning" | "developer" | "ai" | "security" | "works
 export type ToolItem = { id: string; title: string; category: ToolCategory; categoryLabel: string; status: string; description: string; href: string; keywords: string[] };
 
 export const toolCatalogue: ToolItem[] = [
-  {id:"academy",title:"آکادمی یادگیری",category:"learning",categoryLabel:"آموزش",status:"فعال · داخل فراسو",description:"مسیرهای آموزش، درس‌ها، تمرین و پیشرفت یکپارچهٔ یادگیری.",href:"/academy",keywords:["course","درس","python","web","آموزش"]},
-  {id:"learn",title:"چک‌لیست مسیرهای یادگیری",category:"learning",categoryLabel:"آموزش",status:"فعال · ذخیرهٔ محلی",description:"پیگیری شخصی مرحله‌های Python، طراحی وب، امنیت دفاعی و هوش مصنوعی.",href:"/learn",keywords:["progress","پیشرفت","python","security","وب"]},
+  {id:"academy",title:"آکادمی یادگیری",category:"learning",categoryLabel:"آموزش",status:"فعال · داخل فراسو",description:"مسیرهای آموزش، درس‌ها، تمرین و پیشرفت یکپارچهٔ یادگیری.",href:"/academy",keywords:["course","درس","python","پایتون","web","آموزش"]},
+  {id:"learn",title:"چک‌لیست مسیرهای یادگیری",category:"learning",categoryLabel:"آموزش",status:"فعال · ذخیرهٔ محلی",description:"پیگیری شخصی مرحله‌های Python، طراحی وب، امنیت دفاعی و هوش مصنوعی.",href:"/learn",keywords:["progress","پیشرفت","python","پایتون","security","وب"]},
   {id:"json",title:"کارگاه JSON",category:"developer",categoryLabel:"ابزار توسعه",status:"فعال · کاملاً محلی",description:"اعتبارسنجی، قالب‌بندی و فشرده‌سازی JSON؛ بدون ارسال یا ذخیرهٔ داده.",href:"/json-workbench",keywords:["json","formatter","validator","developer","داده"]},
   {id:"workspace",title:"فضای کار محلی",category:"workspace",categoryLabel:"فضای کار",status:"فعال · مرورگر",description:"یادداشت‌ها و کارهای شخصی در فضای محلی مرورگر.",href:"/workspace",keywords:["notes","یادداشت","local","دفتر"]},
   {id:"knowledge",title:"دانش‌نامه",category:"learning",categoryLabel:"آموزش",status:"فعال · داخل فراسو",description:"جست‌وجو و دسته‌بندی راهنماهای برنامه‌نویسی، هوش مصنوعی و امنیت.",href:"/knowledge",keywords:["knowledge","راهنما","جست‌وجو"]},
