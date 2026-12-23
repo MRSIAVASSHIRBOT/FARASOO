@@ -48,10 +48,10 @@ function createQuota(allowed = true) {
     commit: vi.fn(async () => undefined),
     release: vi.fn(async () => undefined),
   };
-  const reserve = vi.fn(async () =>
+  const reserve = vi.fn<ChatQuotaManager["reserve"]>(async () =>
     allowed
-      ? { allowed: true as const, reservation }
-      : { allowed: false as const, retryAfterSeconds: 30 },
+      ? { allowed: true, reservation }
+      : { allowed: false, retryAfterSeconds: 30 },
   );
   return {
     manager: { reserve } satisfies ChatQuotaManager,
@@ -61,20 +61,20 @@ function createQuota(allowed = true) {
 }
 
 function createProvider(overrides: Partial<ChatProviderAdapter> = {}) {
-  const generate = vi.fn(async () => ({
+  const generate = vi.fn<ChatProviderAdapter["generate"]>(async () => ({
     content: "پاسخ آزمایشی",
-    finishReason: "stop" as const,
+    finishReason: "stop",
     usage: {
       inputTokens: 12,
       outputTokens: 8,
-      source: "provider_reported" as const,
+      source: "provider_reported",
     },
   }));
 
   const adapter: ChatProviderAdapter = {
-    providerId: model.providerId,
-    generate,
     ...overrides,
+    providerId: overrides.providerId ?? model.providerId,
+    generate: overrides.generate ?? generate,
   };
   return { adapter, generate };
 }
@@ -143,9 +143,13 @@ describe("Chat API request validation", () => {
   });
 
   it("rejects a JSON body larger than 256 KiB before parsing", () => {
-    expect(() => parseChatRequest(" ".repeat(256 * 1024 + 1))).toThrow(
-      expect.objectContaining({ code: "payload_too_large" }),
-    );
+    let caught: unknown;
+    try {
+      parseChatRequest(" ".repeat(256 * 1024 + 1));
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toMatchObject({ code: "payload_too_large", status: 413 });
   });
 
   it("rejects an oversized aggregate message history", () => {
@@ -214,6 +218,17 @@ describe("ChatGateway", () => {
         { guestSessionDigest: "digest-only" },
       ),
     ).rejects.toMatchObject({ code: "consent_required" });
+    expect(quota.reserve).not.toHaveBeenCalled();
+  });
+
+  it("rejects output limits above the selected model cap before reservation", async () => {
+    const { gateway, quota } = createGateway();
+    await expect(
+      gateway.complete(
+        validBody({ max_output_tokens: 1_501 }),
+        { guestSessionDigest: "digest-only" },
+      ),
+    ).rejects.toMatchObject({ code: "invalid_request", status: 400 });
     expect(quota.reserve).not.toHaveBeenCalled();
   });
 
@@ -302,6 +317,18 @@ describe("ChatGateway", () => {
     expect(caught).toMatchObject({ code: "provider_unavailable", status: 503 });
     expect((caught as Error).message).not.toContain("credential");
     expect(quota.reservation.release).toHaveBeenCalledOnce();
+  });
+
+  it("does not release quota when settlement fails after provider execution", async () => {
+    const provider = createProvider();
+    const { gateway, quota } = createGateway({ providers: [provider.adapter] });
+    quota.reservation.commit.mockRejectedValue(new Error("storage detail"));
+
+    await expect(
+      gateway.complete(validBody(), { guestSessionDigest: "digest-only" }),
+    ).rejects.toMatchObject({ code: "gateway_not_configured", retryable: false });
+    expect(provider.generate).toHaveBeenCalledOnce();
+    expect(quota.reservation.release).not.toHaveBeenCalled();
   });
 
   it("marks unreported provider usage as unavailable rather than inventing tokens", async () => {
