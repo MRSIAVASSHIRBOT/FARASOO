@@ -46,6 +46,12 @@ Read-only Production D1 checks confirmed all 49 published lessons have non-empty
 
 This audit verified live HTTP responses and extracted page content/metadata. It did **not** complete a visual screenshot review, human keyboard/screen-reader review, physical-device test, or Core Web Vitals measurement. Those remain open release-readiness items.
 
+## Build reproducibility
+
+The 2026-12-23 Cloudflare Preview build completed successfully, but the build log reported that no committed package-manager lockfile was detected. The build environment selected Bun 1.4.4 for dependency installation, generated only a temporary lockfile, and skipped dependency caching. The repository currently has no root `package-lock.json`, `bun.lock`, `pnpm-lock.yaml` or `yarn.lock`.
+
+This is not a failed build, but it means dependency resolution is not yet fully reproducible and later builds may resolve different versions within declared semver ranges. Before calling the release toolchain production-hardened, commit one canonical lockfile and make the Cloudflare build use that same package manager deterministically. Do not invent lockfile contents manually.
+
 ## Production observability privacy gate
 
 The active Worker currently has invocation logs enabled, 100% sampling and persistence enabled, while query-string redaction is disabled. Public search phrases are passed in the GET parameter `q` and may appear in logged request URLs. Do not put personal or confidential information in public search. Review and explicitly approve any Production logging configuration change before deployment.
