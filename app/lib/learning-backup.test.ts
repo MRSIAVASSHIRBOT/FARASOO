@@ -170,6 +170,13 @@ describe("learning backup", () => {
     expect(() => createLearningBackup(storage)).toThrow(/invalid JSON/);
   });
 
+  it("refuses to export a malformed legacy checklist instead of silently dropping it", () => {
+    const storage = createStorage({
+      "mrsiavash-progress-python": JSON.stringify(["setup", "unknown-lesson"]),
+    });
+    expect(() => createLearningBackup(storage)).toThrow(/legacy learning checklist is invalid/);
+  });
+
   it("merges lesson markers and keeps the newest practice, assessment, and last-visit records", () => {
     const storage = createStorage({
       "fraso-learning:v1:software": lessonRecord(["lesson-1", "lesson-2"], "2026-12-21T10:00:00.000Z"),
