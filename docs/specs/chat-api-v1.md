@@ -280,7 +280,8 @@ For a streaming request, errors detected before response headers use the normal 
 - Exact daily quota limits are injected configuration and remain undecided. No numeric free-tier or premium policy is activated.
 - This Guest-session quota is not a provider-wide spend cap or a full abuse-prevention system. Provider/account budgets and broader rate controls must be designed separately before a real Provider is connected.
 - Do not assume a guest is a unique human based on a cookie, IP address, or browser attribute. Do not create a persistent device fingerprint.
-- Never retry automatically after an ambiguous upstream timeout; the upstream may already have processed or charged for the request.
+- Once the Provider adapter has been invoked, an error or invalid response may still represent billable upstream work. Conservatively commit the reserved request/input allowance and the full reserved output-token ceiling with usage marked `unavailable`; do not release that reservation merely because the response failed.
+- Ambiguous Provider failures are non-retryable. Never retry automatically after timeout, cancellation, malformed output, or an unknown adapter error; the upstream may already have processed or charged for the request.
 - Do not implement subscription checkout or payment processing in v1.
 
 ## 6. Provider adapter contract
