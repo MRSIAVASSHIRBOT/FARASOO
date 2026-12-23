@@ -7,8 +7,7 @@
   style.dataset.frasoIdentityCss="1";
   document.head.append(style);
  }
- document.title=document.title; 
- const replacements=[{"pattern":"MR_SIAVASH_EL_AGENT","replacement":"SIA"},{"pattern":"MR_SIAVASH_HUB_AI","replacement":"KHERADVAR"},{"pattern":"MR_SIAVASH_EL_AI","replacement":"DANIK"},{"pattern":"MR_SIAVASH_AI","replacement":"FARASOO"}];
+ const replacements=[{"pattern":"MR_SIAVASH_EL_AGENT","replacement":"SIA"},{"pattern":"MR_SIAVASH_HUB_AI","replacement":"KHERADVAR"},{"pattern":"MR_SIAVASH_EL_AI(?!_BOT)","replacement":"DANIK"},{"pattern":"MR_SIAVASH_AI","replacement":"FARASOO"}];
  for(const item of replacements){
   const pattern=new RegExp(item.pattern,"g");
   document.title=document.title.replace(pattern,item.replacement);

@@ -48,6 +48,10 @@ describe("classic integrated FARASOO sub-application", () => {
       .toBe("@MR_SIAVASH_EL_AI_BOT");
     expect(manifest.name).toContain("FARASOO");
     expect(integrationScript).toContain("NodeFilter.SHOW_TEXT");
+    expect(integrationScript).toContain("MR_SIAVASH_EL_AI(?!_BOT)");
+    expect("@MR_SIAVASH_EL_AI_BOT".replace(/MR_SIAVASH_EL_AI(?!_BOT)/g, "DANIK")).toBe("@MR_SIAVASH_EL_AI_BOT");
+    expect("MR_SIAVASH_EL_AI".replace(/MR_SIAVASH_EL_AI(?!_BOT)/g, "DANIK")).toBe("DANIK");
+
     expect(() => new Script(integrationScript, { filename: "fraso-integration.js" })).not.toThrow();
     expect(integrationCss).toContain("--accent: #ff7959");
     expect(integrationCss).toContain("--accent: #b83d27");
@@ -64,7 +68,7 @@ describe("classic integrated FARASOO sub-application", () => {
     const worker = await readFile(new URL("sw.js", subAppRoot), "utf8");
     const manifest = JSON.parse(await readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"));
 
-    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v112"');
+    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v113"');
     expect(worker).toContain('"./fraso-integration.css"');
     expect(worker).toContain('"./fraso-integration.js"');
     expect(worker).toContain('"./news/"');

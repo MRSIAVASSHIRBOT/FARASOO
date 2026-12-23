@@ -1,6 +1,6 @@
 .fraso-host-banner{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:40px;padding:8px 16px;background:color-mix(in srgb,var(--accent,#6ed6c8) 13%,transparent);border-bottom:1px solid color-mix(in srgb,var(--accent,#6ed6c8) 30%,transparent);color:var(--text,inherit);font:inherit;font-size:13px;line-height:1.5;text-align:center;text-decoration:none;position:relative;z-index:10000}.fraso-host-banner:hover,.fraso-host-banner:focus-visible{background:color-mix(in srgb,var(--accent,#6ed6c8) 22%,transparent);outline-offset:-3px}.fraso-host-banner-mark{font-weight:800;letter-spacing:.02em}.fraso-host-banner-note{opacity:.78}@media(prefers-reduced-motion:no-preference){.fraso-host-banner{transition:background .18s ease}}@media print{.fraso-host-banner{display:none}}
 /* FARASOO shared editorial identity — loaded after legacy route styles. */
-:root {
+:root, :root[data-palette], :root[data-palette][data-theme="dark"] {
  color-scheme: dark;
  --bg: #111316; --bg-soft: #191d23; --surface: #1e242b;
  --surface-2: #262d35; --surface-3: #303943;
@@ -11,7 +11,7 @@
  --copper: #ff7959; --green: #ff7959; --amber: #e2b66e; --warning: var(--amber);
  --focus-ring: #ff9b82; --shadow: 0 18px 48px rgba(0,0,0,.24); accent-color: var(--accent);
 }
-:root[data-theme="light"] {
+:root[data-theme="light"], :root[data-palette][data-theme="light"] {
  color-scheme: light;
  --bg: #f6f2ea; --bg-soft: #ede6da; --surface: #fffcf7;
  --surface-2: #f0e9df; --surface-3: #e7dfd4;
