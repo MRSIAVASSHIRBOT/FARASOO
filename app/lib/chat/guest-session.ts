@@ -167,12 +167,15 @@ export async function pruneExpiredGuestSessions(
            )
          ORDER BY sessions.expires_at ASC
          LIMIT ?
-       )`,
+       )
+       RETURNING session_digest`,
     )
     .bind(nowIso, nowIso, limit)
-    .run();
+    .all<{ session_digest: string }>();
 
-  return result.meta?.changes ?? 0;
+  // D1 meta.changes includes cascaded deletes and trigger updates. Count the
+  // rows returned by DELETE itself to report the number of sessions pruned.
+  return result.results.length;
 }
 
 export async function revokeGuestSession(
