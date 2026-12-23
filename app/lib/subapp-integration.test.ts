@@ -248,7 +248,7 @@ describe("classic integrated FARASOO sub-application", () => {
     for (const oldPath of ["ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html"]) {
       expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/${oldPath}</loc>`);
     }
-    expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/search</loc>`);
