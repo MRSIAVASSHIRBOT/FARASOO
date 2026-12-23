@@ -62,3 +62,5 @@ The following sections now have native routes using the primary FARASOO shell:
 - `/contact`
 
 Their legacy source documents remain in place during the parity period. The rest of the 31-document source inventory is not yet considered migrated.
+
+The native knowledge route has dedicated unit coverage for category filtering, combined text search, and empty results. Shared section styling is defined in the main application stylesheet, including narrow-screen layouts for the knowledge filters and research question details.
