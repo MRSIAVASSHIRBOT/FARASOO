@@ -21,14 +21,14 @@ The legacy subtree currently contains 31 HTML documents:
 
 | Area | Source pages | Migration direction |
 |---|---|---|
-| Entry and identity | `index.html`, `identity.html`, `site-map.html` | Native home/about/navigation; identity and site map remain in a later pass |
+| Entry and identity | `index.html` | Native home/about/navigation; identity and site map now have dedicated native routes |
 | Projects | `projects.html`, `project-catalog.json` | Native `/projects` route; first migration slice |
 | Learning | `learn.html`, `academy.html`, `python.html`, `kali-linux.html`, `ai-academy/index.html` | Reconcile with existing native Academy routes; preserve course interactions and progress |
 | Knowledge and editorial | `news/index.html`, `news/gpt-live-1-2-full-duplex-video.html` | Native news/editorial routes; knowledge and research now have native routes |
 | Engineering and lab | — | Native `/ai-engineering`, `/software-engineering`, `/cybersecurity`, and `/lab` routes added in this batch |
 | Tools and studios | `tools.html`, `json-workbench.html`, `content.html`, `studio.html`, `subtitle-studio.html` | Native tools/workbench/studio routes; retain supported local workflows |
 | App integration | `agent.html`, `ai-workspace.html` | Integrate as clearly bounded application surfaces; verify local/device permissions |
-| Contact, legal and fallback | `contact.html`, `privacy.html`, `404.html` | Contact now has a native route; reconcile legal and not-found routes |
+| Contact, legal and fallback | `privacy.html`, `404.html` | Contact is native; reconcile legal and not-found routes |
 | Restricted/internal | `admin-support.html`, `academy-content-studio.html`, `academy-runner.html`, `legacy-app.html` | Keep private/noindex; migrate only after access and data boundaries are verified |
 
 There are also shared CSS/JS bundles, a project catalog, a search index, offline caches, course payloads, and service-worker behavior. They must be inventoried by feature before being retired.
@@ -37,7 +37,7 @@ There are also shared CSS/JS bundles, a project catalog, a search index, offline
 
 1. **Foundation and public information:** native `/projects`, `/knowledge`, `/research`, and `/contact`; primary navigation, home entry points, metadata, filtering, and sitemap. Keep old source intact during the parity period.
 2. **Engineering reference pages:** native `/ai-engineering`, `/software-engineering`, `/cybersecurity`, and `/lab`, using a shared topic renderer and one structured content catalogue.
-3. **Public information architecture:** identity, site map and news. Reuse existing native About/News routes where suitable.
+3. **Public information architecture:** news and remaining public landing pages. Reuse existing native About/News routes where suitable.
 4. **Learning parity:** map legacy learning entry points to native Academy, then migrate missing curriculum and interactive exercises without resetting local progress.
 5. **Tools and creative environments:** migrate the JSON workbench, content tools, studios, and labs with their supporting assets and local-state guarantees.
 6. **Application and restricted surfaces:** evaluate agent/workspace/admin capabilities individually; preserve noindex and enforce authorization on the server, not only in the UI.
@@ -65,9 +65,13 @@ The following sections now have native routes using the primary FARASOO shell:
 - `/software-engineering`
 - `/cybersecurity`
 - `/lab`
+- `/identity`
+- `/site-map`
 
 Their legacy source documents remain in place during the parity period. The rest of the 31-document source inventory is not yet considered migrated.
 
 The native knowledge route has dedicated unit coverage for category filtering, combined text search, and empty results. Shared section styling is defined in the main application stylesheet, including narrow-screen layouts for the knowledge filters and research question details.
 
 The engineering topic pages share one typed content catalogue and one renderer for cards, checklists, comparison tables, code examples and references. The lab records are explicitly labelled as planned and not yet executed.
+
+The public identity profile and categorized site directory now use native routes. The directory intentionally lists only routes served by the main application; it does not send visitors back into the legacy sub-application.
