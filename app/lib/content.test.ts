@@ -33,7 +33,7 @@ describe("content helpers", () => {
     expect(matches[0].category).toBe("هوش مصنوعی");
     expect(matches[0].sources.some((source) => source.url === "https://openai.com/index/introducing-gpt-live-1-2/")).toBe(true);
     const blocks = matches[0].paragraphs;
-    expect(blocks[0]).not.toMatch(/^\\*\\*/);
+    expect(blocks[0].startsWith("**")).toBe(false);
     expect(blocks.indexOf("**«تمام‌دوطرفه» بودن این تجربه یعنی چه؟**")).toBeGreaterThan(0);
     expect(blocks.indexOf("**چه کسانی به کدام قابلیت‌ها دسترسی دارند؟**"))
       .toBeGreaterThan(blocks.indexOf("**«تمام‌دوطرفه» بودن این تجربه یعنی چه؟**"));
