@@ -224,7 +224,9 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(academy).toContain('slug: "python"');
     expect(learnPage).toContain('href: "/academy/python"');
     expect(coursePage).toContain("PYTHON_FOUNDATION_PROGRESS_KEY");
-    expect(courseData).toContain('PYTHON_FOUNDATION_PROGRESS_KEY = "mr-siavash-ai.python-course.v1"');
+    expect(courseData).toContain("PYTHON_FOUNDATION_PROGRESS_KEY = LEGACY_PYTHON_COURSE_KEY");
+    const legacyKeys = await readFile(new URL("./legacy-learning-progress.ts", import.meta.url), "utf8");
+    expect(legacyKeys).toContain('LEGACY_PYTHON_COURSE_KEY = "mr-siavash-ai.python-course.v1"');
   });
 
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
