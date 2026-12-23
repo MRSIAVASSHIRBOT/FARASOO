@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSitemapXml } from "./sitemap";
+import { createSitemapXml, SITEMAP_STATIC_PUBLIC_PATHS } from "./sitemap";
 
 describe("dynamic sitemap XML", () => {
   it("creates absolute URLs, removes duplicates and escapes XML-sensitive characters", () => {
@@ -8,6 +8,12 @@ describe("dynamic sitemap XML", () => {
     expect(xml).toContain("<loc>https://example.test/academy/ai</loc>");
     expect(xml.match(/\/academy\/ai/g)).toHaveLength(1);
     expect(xml).toContain("https://example.test/news/a&amp;b");
+  });
+
+  it("includes the migrated native GPT-Live article and excludes legacy news URLs", () => {
+    expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain("/news/gpt-live-1-2-full-duplex-video");
+    expect(SITEMAP_STATIC_PUBLIC_PATHS).not.toContain("/mr-siavash-ai/news/index.html");
+    expect(SITEMAP_STATIC_PUBLIC_PATHS).not.toContain("/mr-siavash-ai/news/gpt-live-1-2-full-duplex-video.html");
   });
 
   it("rejects insecure, non-origin and cross-site sitemap paths", () => {
