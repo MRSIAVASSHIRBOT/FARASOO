@@ -158,14 +158,14 @@ Request schema:
 | `cloud_data_consent` | object | Yes for Cloud | Must confirm the selected provider and current disclosure version |
 
 Additional validation:
-- Maximum UTF-8 request body: 96 KiB.
+- Maximum UTF-8 request body: 256 KiB.
 - Maximum combined message content: 48,000 Unicode characters.
 - Reject unknown fields and malformed JSON.
 - Treat all client-supplied message history, including assistant-role content, as untrusted data.
 - The server appends its own system policy; it does not accept a client-supplied system prompt.
 - Do not accept arbitrary provider options, model names, endpoint URLs, headers, tools, or function schemas.
 
-Before sending, the UI must show the selected model/provider and explain that the submitted conversation context (the messages in the request, not just the last message) is sent to that provider. When the provider changes, show the relevant disclosure again. The API's `cloud_data_consent` field is a request-level assertion, not a substitute for the actual UI disclosure or any legally required consent record.
+Before sending, the UI must show the selected model/provider and explain that the submitted conversation context (the messages in the request, not just the last message) is sent to that provider. When the provider changes, show the relevant disclosure again. The API's `cloud_data_consent` field is a request-level assertion, not a substitute for the actual UI disclosure, provider terms, audience-eligibility review, age/guardian requirements, or any legally required consent record. Do not expose a provider to an audience it is not permitted to serve.
 
 ### 3.4 JSON success response
 
