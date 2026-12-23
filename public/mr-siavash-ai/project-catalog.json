@@ -5,72 +5,72 @@
   "projects": [
     {
       "id": "site",
-      "name": "MR_SIAVASH_AI",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
+      "name": "FARASOO",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/FARASOO",
       "status": {
-        "label": "نسخهٔ عمومی",
+        "label": "پلتفرم عمومی",
         "tone": "active"
       },
-      "summary": "وب‌سایت عمومی فارسی برای آموزش، پروژه‌ها، محتوای فنی، فضای کار و شواهد توسعه.",
+      "summary": "پلتفرم عمومی وب فارسی برای یادگیری پروژه‌محور، آکادمی آموزشی و تحریریهٔ فناوری.",
       "evidence": {
-        "label": "آخرین انتشار GitHub Pages",
-        "short_sha": "3d61e4c",
-        "date": "2026-12-15",
-        "url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/3d61e4cb5ba27547ac10b89766efc757115d7c95"
+        "label": "آخرین commit شاخهٔ main",
+        "short_sha": "e7b391b",
+        "date": "2026-12-22",
+        "url": "https://github.com/MRSIAVASSHIRBOT/FARASOO/commit/e7b391b0a7a1bc56c2e9411d1ec972869e3935d8"
       },
-      "runtime_note": "نسخهٔ عمومی در GitHub Pages منتشر است؛ این کارت وضعیت مرورگر یا دستگاه بازدیدکننده را گزارش نمی‌کند."
+      "runtime_note": "مخزن اصلی وب‌اپلیکیشن است؛ این کارت وضعیت لحظه‌ای انتشار Production را بررسی نمی‌کند."
     },
     {
       "id": "hub",
-      "name": "MR_SIAVASH_HUB_AI",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+      "name": "KHERADVAR",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/KHERADVAR",
       "status": {
         "label": "در حال توسعه",
         "tone": "development"
       },
-      "summary": "هستهٔ local-first برای هماهنگی عامل‌ها، حافظه، وظایف، سیاست‌ها، تأییدها و گردش‌کارهای قابل ممیزی.",
+      "summary": "هستهٔ هماهنگی اکوسیستم برای حافظه، دانش، سیاست‌ها، وظایف و گردش‌کارهای مشترک.",
       "evidence": {
         "label": "آخرین commit شاخهٔ main",
-        "short_sha": "269add9",
-        "date": "2026-12-12",
-        "url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/commit/269add911f553f10a1d059af46e3361a5f930501"
+        "short_sha": "d0d9578",
+        "date": "2026-12-22",
+        "url": "https://github.com/MRSIAVASSHIRBOT/KHERADVAR/commit/d0d957840f3759766eb7a379555d54a90b7aa4f8"
       },
-      "runtime_note": "اجرای اصلی local-first است؛ این سایت سلامت runtime محلی Hub را بررسی نمی‌کند."
+      "runtime_note": "این کارت سلامت سرویس محلی، پایگاه داده یا اتصال زنده را بررسی نمی‌کند."
     },
     {
       "id": "telegram",
-      "name": "MR_SIAVASH_EL_AI",
+      "name": "DANIK",
       "bot_username": "@MR_SIAVASH_EL_AI_BOT",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
-      "status": {
-        "label": "ربات فعال · توسعه در جریان",
-        "tone": "active"
-      },
-      "summary": "رابط تلگرام برای هویت و گفتگو، دستیار عمومی سایت و اتصال opt-in و محدود به Hub.",
-      "evidence": {
-        "label": "آخرین commit شاخهٔ main",
-        "short_sha": "98eeacd",
-        "date": "2026-12-13",
-        "url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/98eeacdc78dbe913858d5a25e848f0a6f78be28e"
-      },
-      "runtime_note": "در آخرین read-back ثبت‌شده در ۱۰ دسامبر، Worker تولیدی نسخهٔ ۶۴ با ۱۰۰٪ ترافیک فعال بود؛ تغییرات main پس از source آن نسخه لزوماً روی Production منتشر نشده‌اند."
-    },
-    {
-      "id": "agent",
-      "name": "MR_SIAVASH_EL_AGENT",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/DANIK",
       "status": {
         "label": "در حال توسعه",
         "tone": "development"
       },
-      "summary": "عامل محلی Windows و Android با عملیات محدود، مجوزهای دستگاه و تأیید مالک.",
+      "summary": "محصول تلگرام و لایهٔ تعامل کاربر، پردازش فرمان‌ها، گفتگوها و Mini App.",
       "evidence": {
         "label": "آخرین commit شاخهٔ main",
-        "short_sha": "e23e2b4",
-        "date": "2026-12-12",
-        "url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/commit/e23e2b4ed815caa5268928787737dcb3477dcf2d"
+        "short_sha": "e769f50",
+        "date": "2026-12-22",
+        "url": "https://github.com/MRSIAVASSHIRBOT/DANIK/commit/e769f5069a459e08ee151b23ab0191b86852aab3"
       },
-      "runtime_note": "پذیرش فیزیکی Windows و آزمون زندهٔ اتصال به Hub هنوز نیازمند تأیید جداگانه‌اند."
+      "runtime_note": "نام کاربری فعلی ربات در تلگرام @MR_SIAVASH_EL_AI_BOT است؛ این کارت اتصال زندهٔ حساب یا وب‌هوک را بررسی نمی‌کند."
+    },
+    {
+      "id": "agent",
+      "name": "SIA",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/SIA",
+      "status": {
+        "label": "در حال توسعه",
+        "tone": "development"
+      },
+      "summary": "همراه محلی Windows و Android برای عملیات محدود دستگاه با کنترل مالک و مرزهای دسترسی.",
+      "evidence": {
+        "label": "آخرین commit شاخهٔ main",
+        "short_sha": "c3af84c",
+        "date": "2026-12-22",
+        "url": "https://github.com/MRSIAVASSHIRBOT/SIA/commit/c3af84cc800f2ad6dc7d8161987e22e543171d68"
+      },
+      "runtime_note": "اتصال زنده به دستگاه و پذیرش فیزیکی جداگانه ارزیابی می‌شوند."
     }
   ]
 }

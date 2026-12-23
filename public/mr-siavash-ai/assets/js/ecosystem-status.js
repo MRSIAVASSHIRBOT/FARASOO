@@ -4,30 +4,30 @@
   const PROJECTS = [
     {
       id: "site",
-      name: "MR_SIAVASH_AI",
-      repository: "MRSIAVASSHIRBOT/MR_SIAVASH_AI",
-      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
-      workflow: "Quality checks and GitHub Pages deployment",
+      name: "FARASOO",
+      repository: "MRSIAVASSHIRBOT/FARASOO",
+      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/FARASOO",
+      workflow: "Quality checks and GitKHERADVAR Pages deployment",
     },
     {
       id: "agent",
-      name: "MR_SIAVASH_EL_AGENT",
-      repository: "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
-      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+      name: "SIA",
+      repository: "MRSIAVASSHIRBOT/SIA",
+      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/SIA",
       workflow: "CI",
     },
     {
       id: "hub",
-      name: "MR_SIAVASH_HUB_AI",
-      repository: "MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
-      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+      name: "KHERADVAR",
+      repository: "MRSIAVASSHIRBOT/KHERADVAR",
+      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/KHERADVAR",
       workflow: "CI",
     },
     {
       id: "telegram",
-      name: "MR_SIAVASH_EL_AI",
-      repository: "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
-      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
+      name: "DANIK",
+      repository: "MRSIAVASSHIRBOT/DANIK",
+      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/DANIK",
       workflow: "CI",
     },
   ];
@@ -199,7 +199,7 @@
         externalLink(commit.url, "مشاهده commit ↗"),
       );
     } else {
-      card.append(textElement("p", "", "آخرین commit از GitHub دریافت نشد."));
+      card.append(textElement("p", "", "آخرین commit از GitKHERADVAR دریافت نشد."));
     }
 
     if (ci) {
@@ -230,9 +230,9 @@
     const projectCount = new Intl.NumberFormat("fa-IR").format(PROJECTS.length);
     summary.textContent = "آخرین commit برای " + commitCount + " از " + projectCount +
       " مخزن و اجرای CI برای " + ciCount + " از " + projectCount + " مخزن دریافت شد.";
-    source.textContent = (data.source === "github-public-api" ? "منبع: GitHub Public API" : "منبع: فایل جایگزین") +
+    source.textContent = (data.source === "github-public-api" ? "منبع: GitKHERADVAR Public API" : "منبع: فایل جایگزین") +
       " · زمان تولید: " + formatDate(data.generated_at);
-    boundary.textContent = "این پنل وضعیت اجرای زندهٔ وب‌سایت، Hub، ربات تلگرام، وب‌هوک یا پایگاه داده را بررسی نمی‌کند.";
+    boundary.textContent = "این پنل وضعیت اجرای زندهٔ وب‌سایت، KHERADVAR، ربات تلگرام، وب‌هوک یا پایگاه داده را بررسی نمی‌کند.";
     grid.replaceChildren(...data.projects.map(renderProject));
     root.dataset.state = commitCount || ciCount ? "available" : "unavailable";
     root.setAttribute("aria-busy", "false");
