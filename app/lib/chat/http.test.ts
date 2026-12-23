@@ -117,7 +117,8 @@ describe("Chat API HTTP boundary", () => {
     expect(failure.status).toBe(429);
     expect(failure.headers.get("Retry-After")).toBe("30");
     expect(await failure.json()).toMatchObject({
-      error: { code: "quota_exceeded", request_id: "request-3", retryable: true },
+      error: { code: "quota_exceeded", retryable: true },
+      request_id: "request-3",
     });
   });
 });
