@@ -7,6 +7,11 @@ const cloudflareConfig = readFileSync(
 );
 
 describe("Cloudflare Worker privacy configuration", () => {
+  it("selects a dedicated Preview D1 id instead of reusing the Production id", () => {
+    expect(cloudflareConfig).toMatch(/defineConfig\(\(\{\s*mode,\s*isPreview\s*\}\)/);
+    expect(cloudflareConfig).toMatch(/isPreview\s*\?\s*process\.env\.FRASO_PREVIEW_D1_DATABASE_ID\s*:\s*process\.env\.FRASO_D1_DATABASE_ID/);
+  });
+
   it("keeps request query strings redacted from observability logs", () => {
     expect(cloudflareConfig).toMatch(/redactQueryString:\s*true/);
     expect(cloudflareConfig).toMatch(/logs:\s*\{[\s\S]*enabled:\s*true/);
