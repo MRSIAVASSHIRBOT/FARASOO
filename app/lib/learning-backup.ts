@@ -534,11 +534,11 @@ export function parseLearningBackup(serialized: string): LearningBackup {
   if (
     parsed.format !== LEARNING_BACKUP_FORMAT ||
     typeof parsed.version !== "number" ||
-    ![
-      LEGACY_LEARNING_BACKUP_VERSION,
-      PREVIOUS_LEARNING_BACKUP_VERSION,
-      LEARNING_BACKUP_VERSION,
-    ].includes(parsed.version as number) ||
+    (
+      parsed.version !== LEGACY_LEARNING_BACKUP_VERSION &&
+      parsed.version !== PREVIOUS_LEARNING_BACKUP_VERSION &&
+      parsed.version !== LEARNING_BACKUP_VERSION
+    ) ||
     !isValidDate(parsed.exportedAt) ||
     !Array.isArray(parsed.lessonProgress) ||
     !Array.isArray(parsed.practiceProgress) ||
