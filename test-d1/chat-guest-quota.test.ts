@@ -315,6 +315,41 @@ describe("D1 daily Guest quota reservations", () => {
     await next.release();
   });
 
+  it("rejects output usage above the reservation ceiling at the D1 trigger boundary", async () => {
+    const session = await newSession();
+    const manager = quotaManager(
+      {
+        maxRequestsPerUtcDay: 2,
+        maxInputCharactersPerUtcDay: 500,
+        maxOutputTokensPerUtcDay: 50,
+      },
+      { now: () => baseNow },
+    );
+    const reservation = await successfulReservation(manager, session.sessionDigest, 10, 8);
+    const row = await db
+      .prepare(
+        `SELECT reservation_id
+         FROM chat_guest_quota_reservations
+         WHERE session_digest = ? AND state = 'reserved'`,
+      )
+      .bind(session.sessionDigest)
+      .first<{ reservation_id: string }>();
+
+    expect(row).not.toBeNull();
+    await expect(
+      db
+        .prepare(
+          `UPDATE chat_guest_quota_reservations
+           SET state = 'committed', actual_output_tokens = ?, updated_at = ?
+           WHERE reservation_id = ? AND state = 'reserved'`,
+        )
+        .bind(9, new Date(baseNow + 1_000).toISOString(), row!.reservation_id)
+        .run(),
+    ).rejects.toThrow(/chat_quota_output_overrun/);
+
+    await reservation.release();
+  });
+
   it("charges the reserved output ceiling when provider token usage is unavailable", async () => {
     const session = await newSession();
     const manager = quotaManager(
