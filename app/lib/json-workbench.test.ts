@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { inspectJsonInput, MAX_JSON_INPUT_BYTES, serializeJsonValue } from "./json-workbench";
 
+function errorCode(input: string): string | null {
+  const result = inspectJsonInput(input);
+  return result.ok ? null : result.code;
+}
+
 describe("local JSON workbench", () => {
   it("parses valid JSON and measures values and depth", () => {
     const result = inspectJsonInput('{"name":"FARASOO","active":true,"items":[1,2]}');
@@ -11,14 +16,14 @@ describe("local JSON workbench", () => {
     }
   });
   it("rejects empty, malformed and oversized input before parsing", () => {
-    expect(inspectJsonInput(" ").code).toBe("empty_input");
-    expect(inspectJsonInput("{bad json").code).toBe("invalid_json");
-    expect(inspectJsonInput(" ".repeat(MAX_JSON_INPUT_BYTES + 1)).code).toBe("input_too_large");
+    expect(errorCode(" ")).toBe("empty_input");
+    expect(errorCode("{bad json")).toBe("invalid_json");
+    expect(errorCode(" ".repeat(MAX_JSON_INPUT_BYTES + 1))).toBe("input_too_large");
   });
   it("enforces depth and node limits", () => {
     const deep = "[".repeat(65) + "0" + "]".repeat(65);
-    expect(inspectJsonInput(deep).code).toBe("too_deep");
-    expect(inspectJsonInput(JSON.stringify(Array(10_000).fill(0))).code).toBe("too_many_nodes");
+    expect(errorCode(deep)).toBe("too_deep");
+    expect(errorCode(JSON.stringify(Array(10_000).fill(0)))).toBe("too_many_nodes");
   });
   it("formats and compacts without storing the input", () => {
     const parsed = inspectJsonInput('{"a":1,"b":[true,false]}');
