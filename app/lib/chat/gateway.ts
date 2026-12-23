@@ -259,7 +259,9 @@ export class ChatGateway {
         throw new Error("Invalid quota reservation result.");
       }
       reservationResult = result;
-    } catch {
+    } catch (error) {
+      // Preserve typed session/quota errors. Unknown storage failures stay closed.
+      if (error instanceof ChatGatewayError) throw error;
       throw new ChatGatewayError(
         "gateway_not_configured",
         "سامانهٔ کنترل سهمیه در دسترس نیست؛ درخواست اجرا نشد.",
