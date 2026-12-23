@@ -14,12 +14,17 @@ function makeContext(env: Record<string, unknown> = {}) {
   return context;
 }
 
-function postRequest(path: string, origin = "https://farasoo.example") {
+function postRequest(
+  path: string,
+  origin = "https://farasoo.example",
+  extraHeaders: Record<string, string> = {},
+) {
   return new Request("https://farasoo.example" + path, {
     method: "POST",
     headers: {
       Origin: origin,
       "Sec-Fetch-Site": origin === "https://farasoo.example" ? "same-origin" : "cross-site",
+      ...extraHeaders,
     },
   });
 }
@@ -37,6 +42,40 @@ describe("FARASOO Chat API resource routes", () => {
     expect(await response.json()).toMatchObject({
       error: { code: "gateway_not_configured" },
     });
+  });
+
+  it("reuses an existing valid Guest cookie without creating another D1 session", async () => {
+    const queries: string[] = [];
+    const db = {
+      prepare(query: string) {
+        queries.push(query);
+        return {
+          bind(...values: string[]) {
+            return {
+              async first() {
+                return { session_digest: values[0] };
+              },
+            };
+          },
+        };
+      },
+    };
+
+    const token = "A".repeat(43);
+    const response = await createGuestSession({
+      request: postRequest("/api/chat/v1/guest-session", "https://farasoo.example", {
+        Cookie: `__Host-farasoo_chat_guest=${token}`,
+      }),
+      context: makeContext({
+        CHAT_GUEST_SESSIONS_ENABLED: "true",
+        DB: db,
+      }),
+    } as never);
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("Set-Cookie")).toBeNull();
+    expect(queries).toHaveLength(1);
+    expect(queries[0]).toMatch(/SELECT session_digest/);
   });
 
   it("rejects cross-origin Guest session requests before feature-gate evaluation", async () => {
