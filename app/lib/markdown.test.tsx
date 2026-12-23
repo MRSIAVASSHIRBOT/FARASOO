@@ -16,6 +16,9 @@ describe("safe Markdown rendering for published lessons", () => {
     const markup = renderToStaticMarkup(<MarkdownContent source={source} />);
 
     expect(markup).toContain("<pre><code>print(&quot;Fraso&quot;)</code></pre>");
+    expect(markup).toContain("python");
+    expect(markup).toContain("کپی کد");
+    expect(markup).toContain('aria-live="polite"');
     expect(markup).toContain('href="https://docs.python.org/3/tutorial/"');
     expect(markup).toContain('target="_blank"');
     expect(markup).toContain('rel="noopener noreferrer"');
