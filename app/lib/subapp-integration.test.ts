@@ -105,6 +105,34 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(contactPage).toContain("@MR_SIAVASH_EL_AI_BOT");
   });
 
+  it("serves engineering and lab references through native FARASOO routes", async () => {
+    const [routes, shell, topicData, sharedPage, aiPage, softwarePage, securityPage, labPage] = await Promise.all([
+      readFile(new URL("../routes.ts", import.meta.url), "utf8"),
+      readFile(new URL("../components/site-shell.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./engineering-topics.ts", import.meta.url), "utf8"),
+      readFile(new URL("../components/engineering-topic-page.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/ai-engineering.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/software-engineering.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/cybersecurity.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/lab.tsx", import.meta.url), "utf8"),
+    ]);
+    const pages = [
+      ["ai-engineering", "مهندسی هوش مصنوعی", aiPage],
+      ["software-engineering", "مهندسی نرم‌افزار", softwarePage],
+      ["cybersecurity", "امنیت دفاعی", securityPage],
+      ["lab", "آزمایشگاه فنی", labPage],
+    ];
+    for (const [path, label, page] of pages) {
+      expect(routes).toContain(`route("${path}", "routes/${path}.tsx")`);
+      expect(shell).toContain(`to: "/${path}", label: "${label}"`);
+      expect(page).toContain("EngineeringTopicPage");
+    }
+    expect(topicData).toContain("E-01 · LOCAL DATA");
+    expect(topicData).toContain("Threat Model");
+    expect(sharedPage).toContain("section.table");
+    expect(sharedPage).toContain("topic.references.map");
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
@@ -144,11 +172,11 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(sitemap).toContain(`<loc>${productionOrigin}/projects</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/knowledge</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/research</loc>`);
-    expect(sitemap).toContain(`<loc>${productionOrigin}/contact</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/contact</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/ai-engineering</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/software-engineering</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/cybersecurity</loc>`);\n    expect(sitemap).toContain(`<loc>${productionOrigin}/lab</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/projects.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/knowledge.html</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/research.html</loc>`);
-    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/contact.html</loc>`);\n    for (const oldPath of ["ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html"]) {\n      expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/${oldPath}</loc>`);\n    }
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
     expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);
