@@ -83,6 +83,7 @@ describe("learning backup", () => {
       "fraso-journey:v1:last-lesson": visitRecord("conditions-loops"),
       "mrsiavash-progress-python": JSON.stringify(["setup", "data"]),
       "mrsiavash-progress-web": JSON.stringify(["html"]),
+      "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 5, done: [0, 1, 4] }),
       "unrelated-setting": "dark",
     });
 
@@ -105,6 +106,7 @@ describe("learning backup", () => {
       { trackId: "python", completedLessonIds: ["setup", "data"] },
       { trackId: "web", completedLessonIds: ["html"] },
     ]);
+    expect(backup.legacyPythonCourse).toEqual({ current: 5, done: [0, 1, 4] });
     expect(backup.lastLessonVisit?.lessonSlug).toBe("conditions-loops");
     expect(serialized).not.toContain("dark");
   });
@@ -121,6 +123,7 @@ describe("learning backup", () => {
     expect(empty.practiceProgress).toEqual([]);
     expect(empty.assessmentResults).toEqual([]);
     expect(empty.legacyChecklists).toEqual([]);
+    expect(empty.legacyPythonCourse).toBeNull();
     expect(empty.lastLessonVisit).toBeNull();
   });
 
@@ -130,7 +133,7 @@ describe("learning backup", () => {
     expect(() => parseLearningBackup(" ".repeat(MAX_LEARNING_BACKUP_LENGTH + 1))).toThrow(/too large/);
 
     const valid = JSON.parse(createLearningBackup(createStorage()));
-    expect(() => parseLearningBackup(JSON.stringify({ ...valid, version: 3 }))).toThrow(/Unsupported/);
+    expect(() => parseLearningBackup(JSON.stringify({ ...valid, version: 4 }))).toThrow(/Unsupported/);
     expect(() => parseLearningBackup(JSON.stringify({
       ...valid,
       lessonProgress: [
@@ -220,6 +223,47 @@ describe("learning backup", () => {
     const parsed = parseLearningBackup(JSON.stringify(legacy));
     expect(parsed.version).toBe(LEARNING_BACKUP_VERSION);
     expect(parsed.legacyChecklists).toEqual([]);
+  });
+
+  it("imports version-2 backups without the Python course field", () => {
+    const previous = JSON.parse(createLearningBackup(createStorage()));
+    previous.version = PREVIOUS_LEARNING_BACKUP_VERSION;
+    delete previous.legacyPythonCourse;
+    const parsed = parseLearningBackup(JSON.stringify(previous));
+    expect(parsed.version).toBe(LEARNING_BACKUP_VERSION);
+    expect(parsed.legacyPythonCourse).toBeNull();
+  });
+
+  it("rejects malformed or duplicate legacy Python course progress", () => {
+    const valid = JSON.parse(createLearningBackup(createStorage()));
+    for (const legacyPythonCourse of [
+      { current: 12, done: [] },
+      { current: 0, done: [12] },
+      { current: 0, done: [1, 1] },
+      { current: 0, done: "not-an-array" },
+    ]) {
+      expect(() => parseLearningBackup(JSON.stringify({
+        ...valid, legacyPythonCourse,
+      }))).toThrow(/legacy Python course progress/);
+    }
+    const storage = createStorage({
+      "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 2, current: 0, done: [] }),
+    });
+    expect(() => createLearningBackup(storage)).toThrow(/unsupported version/);
+  });
+
+  it("merges legacy Python course completions and preserves the current local lesson", () => {
+    const storage = createStorage({
+      "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 2, done: [0, 1] }),
+    });
+    const source = createStorage({
+      "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 8, done: [1, 3, 5] }),
+    });
+    const summary = restoreLearningBackup(storage, createLearningBackup(source));
+    expect(JSON.parse(storage.getItem("mr-siavash-ai.python-course.v1") ?? "{}"))
+      .toEqual({ v: 1, current: 2, done: [0, 1, 3, 5] });
+    expect(summary.legacyPythonCourseLessons).toBe(3);
+    expect(summary.updatedRecords).toBe(1);
   });
 
   it("rejects unknown tracks, unknown lesson IDs, and duplicate legacy checklist records", () => {
