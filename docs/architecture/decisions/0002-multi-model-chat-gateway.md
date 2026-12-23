@@ -63,7 +63,7 @@ Cloud model credentials are configured only in the server-side secret store for 
 
 The first version is not a browser BYOK vault. It does not accept a provider API key from the visitor. Any future user-managed credential feature requires a separate threat model, consent flow, storage design, provider eligibility review, and explicit decision.
 
-A cloud-provider adapter is not selected by this ADR. The initial provider set must be chosen by a documented evaluation of API compatibility, privacy/data handling, availability, cost controls, terms, and operational support. Existing provider bindings in other Workers do not count as an approved FARASOO integration.
+A cloud-provider adapter is not selected by this ADR. The initial provider set must be chosen by a documented evaluation of API compatibility, privacy/data handling, availability, cost controls, terms, operational support, and eligibility for the intended audience (including applicable age and guardian requirements). Do not expose a provider to an audience it is not permitted to serve. Existing provider bindings in other Workers do not count as an approved FARASOO integration.
 
 ### 6. Preserve Guest-first use and defer cloud accounts
 
