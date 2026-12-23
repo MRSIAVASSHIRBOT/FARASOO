@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+import {
+  createLearningBackup,
+  LEARNING_BACKUP_FORMAT,
+  LearningBackupRestoreError,
+  MAX_LEARNING_BACKUP_FILE_BYTES,
+  MAX_LEARNING_BACKUP_LENGTH,
+  parseLearningBackup,
+  restoreLearningBackup,
+} from "./learning-backup";
+
+function createStorage(initial: Record<string, string> = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    get length() {
+      return values.size;
+    },
+    key(index: number) {
+      return [...values.keys()][index] ?? null;
+    },
+    getItem(key: string) {
+      return values.get(key) ?? null;
+    },
+    setItem(key: string, value: string) {
+      values.set(key, value);
+    },
+    removeItem(key: string) {
+      values.delete(key);
+    },
+    values,
+  };
+}
+
+function lessonRecord(ids: string[], updatedAt = "2026-12-20T10:00:00.000Z") {
+  return JSON.stringify({ version: 1, completedLessonIds: ids, updatedAt });
+}
+
+function practiceRecord(
+  draft: string,
+  checkedCriteria: number[],
+  updatedAt = "2026-12-20T10:00:00.000Z",
+) {
+  return JSON.stringify({ version: 1, draft, checkedCriteria, updatedAt });
+}
+
+function assessmentRecord(
+  percentage: number,
+  completedAt = "2026-12-20T10:00:00.000Z",
+) {
+  const total = 5;
+  const correct = Math.round((percentage / 100) * total);
+  const normalizedPercentage = Math.round((correct / total) * 100);
+  return JSON.stringify({
+    version: 1,
+    total,
+    answered: total,
+    correct,
+    percentage: normalizedPercentage,
+    passed: normalizedPercentage >= 70,
+    completedAt,
+  });
+}
+
+function visitRecord(lessonSlug: string, visitedAt = "2026-12-20T10:00:00.000Z") {
+  return JSON.stringify({
+    version: 1,
+    courseSlug: "software",
+    lessonSlug,
+    courseTitle: "مهندسی نرم‌افزار و Python",
+    lessonTitle: "درس نمونه",
+    visitedAt,
+  });
+}
+
+describe("learning backup", () => {
+  it("exports and parses all supported local learning stores", () => {
+    const storage = createStorage({
+      "fraso-learning:v1:software": lessonRecord(["lesson-1", "lesson-2"]),
+      "fraso-practice:v1:py-01": practiceRecord("print('hello')", [0]),
+      "fraso-assessment:v1:software": assessmentRecord(80),
+      "fraso-journey:v1:last-lesson": visitRecord("conditions-loops"),
+      "unrelated-setting": "dark",
+    });
+
+    const serialized = createLearningBackup(storage, "2026-12-24T00:00:00.000Z");
+    const backup = parseLearningBackup(serialized);
+
+    expect(JSON.parse(serialized)).toMatchObject({
+      format: LEARNING_BACKUP_FORMAT,
+      version: 1,
+      exportedAt: "2026-12-24T00:00:00.000Z",
+    });
+    expect(backup.lessonProgress).toEqual([{
+      courseSlug: "software",
+      completedLessonIds: ["lesson-1", "lesson-2"],
+      updatedAt: "2026-12-20T10:00:00.000Z",
+    }]);
+    expect(backup.practiceProgress[0].draft).toBe("print('hello')");
+    expect(backup.assessmentResults[0].percentage).toBe(80);
+    expect(backup.lastLessonVisit?.lessonSlug).toBe("conditions-loops");
+    expect(serialized).not.toContain("dark");
+  });
+
+  it("round-trips Unicode drafts and accepts an empty learning profile", () => {
+    const storage = createStorage({
+      "fraso-practice:v1:py-01": practiceRecord("ایدهٔ تازه ✨\nprint('سلام')", []),
+    });
+    const parsed = parseLearningBackup(createLearningBackup(storage));
+    expect(parsed.practiceProgress[0].draft).toContain("ایدهٔ تازه ✨");
+
+    const empty = parseLearningBackup(createLearningBackup(createStorage()));
+    expect(empty.lessonProgress).toEqual([]);
+    expect(empty.practiceProgress).toEqual([]);
+    expect(empty.assessmentResults).toEqual([]);
+    expect(empty.lastLessonVisit).toBeNull();
+  });
+
+  it("rejects malformed, unrelated, unsupported, oversized, and duplicate backups", () => {
+    expect(() => parseLearningBackup("{")).toThrow(/valid JSON/);
+    expect(() => parseLearningBackup(JSON.stringify({ notes: "unrelated" }))).toThrow(/Unsupported/);
+    expect(() => parseLearningBackup(" ".repeat(MAX_LEARNING_BACKUP_LENGTH + 1))).toThrow(/too large/);
+
+    const valid = JSON.parse(createLearningBackup(createStorage()));
+    expect(() => parseLearningBackup(JSON.stringify({ ...valid, version: 2 }))).toThrow(/Unsupported/);
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      lessonProgress: [
+        { courseSlug: "software", completedLessonIds: [], updatedAt: "2026-12-20T10:00:00.000Z" },
+        { courseSlug: "software", completedLessonIds: [], updatedAt: "2026-12-20T10:00:00.000Z" },
+      ],
+    }))).toThrow(/duplicate/);
+  });
+
+  it("rejects invalid lesson, practice, assessment, and navigation records", () => {
+    const valid = JSON.parse(createLearningBackup(createStorage()));
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      lessonProgress: [{ courseSlug: "../private", completedLessonIds: [], updatedAt: "2026-12-20T10:00:00.000Z" }],
+    }))).toThrow(/lesson record/);
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      practiceProgress: [{ exerciseId: "py-01", draft: "x", checkedCriteria: [0, 0], updatedAt: "2026-12-20T10:00:00.000Z" }],
+    }))).toThrow(/practice record/);
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      assessmentResults: [{
+        courseSlug: "software", total: 5, answered: 5, correct: 5,
+        percentage: 80, passed: true, completedAt: "2026-12-20T10:00:00.000Z",
+      }],
+    }))).toThrow(/assessment record/);
+    expect(() => parseLearningBackup(JSON.stringify({
+      ...valid,
+      lastLessonVisit: { courseSlug: "software", lessonSlug: "../private", courseTitle: "Course", lessonTitle: "Lesson", visitedAt: "2026-12-20T10:00:00.000Z" },
+    }))).toThrow(/lesson visit/);
+  });
+
+  it("refuses to create a backup when an existing local record is malformed", () => {
+    const storage = createStorage({
+      "fraso-learning:v1:software": "{",
+    });
+    expect(() => createLearningBackup(storage)).toThrow(/invalid JSON/);
+  });
+
+  it("merges lesson markers and keeps the newest practice, assessment, and last-visit records", () => {
+    const storage = createStorage({
+      "fraso-learning:v1:software": lessonRecord(["lesson-1", "lesson-2"], "2026-12-21T10:00:00.000Z"),
+      "fraso-practice:v1:py-01": practiceRecord("newer local draft", [1], "2026-12-23T10:00:00.000Z"),
+      "fraso-assessment:v1:software": assessmentRecord(80, "2026-12-23T10:00:00.000Z"),
+      "fraso-journey:v1:last-lesson": visitRecord("newer-lesson", "2026-12-23T10:00:00.000Z"),
+      "unrelated-setting": "light",
+    });
+    const source = createStorage({
+      "fraso-learning:v1:software": lessonRecord(["lesson-2", "lesson-3"], "2026-12-22T10:00:00.000Z"),
+      "fraso-practice:v1:py-01": practiceRecord("older external draft", [0], "2026-12-22T10:00:00.000Z"),
+      "fraso-practice:v1:py-02": practiceRecord("new exercise draft", [], "2026-12-22T10:00:00.000Z"),
+      "fraso-assessment:v1:software": assessmentRecord(100, "2026-12-22T10:00:00.000Z"),
+      "fraso-journey:v1:last-lesson": visitRecord("older-lesson", "2026-12-22T10:00:00.000Z"),
+    });
+
+    const summary = restoreLearningBackup(storage, createLearningBackup(source));
+
+    expect(JSON.parse(storage.getItem("fraso-learning:v1:software") ?? "{}").completedLessonIds)
+      .toEqual(["lesson-1", "lesson-2", "lesson-3"]);
+    expect(JSON.parse(storage.getItem("fraso-practice:v1:py-01") ?? "{}").draft).toBe("newer local draft");
+    expect(JSON.parse(storage.getItem("fraso-practice:v1:py-02") ?? "{}").draft).toBe("new exercise draft");
+    expect(JSON.parse(storage.getItem("fraso-assessment:v1:software") ?? "{}").percentage).toBe(80);
+    expect(JSON.parse(storage.getItem("fraso-journey:v1:last-lesson") ?? "{}").lessonSlug).toBe("newer-lesson");
+    expect(storage.getItem("unrelated-setting")).toBe("light");
+    expect(summary).toMatchObject({
+      lessonCourses: 1,
+      practiceExercises: 2,
+      assessmentResults: 1,
+      lastLessonVisit: false,
+      updatedRecords: 2,
+    });
+  });
+
+  it("adds missing records and imports a newer last-lesson visit", () => {
+    const storage = createStorage();
+    const source = createStorage({
+      "fraso-learning:v1:software": lessonRecord(["lesson-1"]),
+      "fraso-journey:v1:last-lesson": visitRecord("conditions-loops"),
+    });
+    const summary = restoreLearningBackup(storage, createLearningBackup(source));
+    expect(storage.getItem("fraso-learning:v1:software")).not.toBeNull();
+    expect(storage.getItem("fraso-journey:v1:last-lesson")).not.toBeNull();
+    expect(summary.updatedRecords).toBe(2);
+    expect(summary.lastLessonVisit).toBe(true);
+  });
+
+  it("aborts before writing when the current local learning data is malformed", () => {
+    const storage = createStorage({
+      "fraso-learning:v1:software": "{",
+    });
+    const source = createStorage({
+      "fraso-practice:v1:py-01": practiceRecord("imported", []),
+    });
+    expect(() => restoreLearningBackup(storage, createLearningBackup(source))).toThrow(/invalid JSON/);
+    expect(storage.getItem("fraso-practice:v1:py-01")).toBeNull();
+  });
+
+  it("rolls back previously written records when a storage write fails", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      get length() { return values.size; },
+      key(index: number) { return [...values.keys()][index] ?? null; },
+      getItem(key: string) { return values.get(key) ?? null; },
+      setItem(key: string, value: string) {
+        if (key === "fraso-practice:v1:py-02") throw new Error("quota");
+        values.set(key, value);
+      },
+      removeItem(key: string) { values.delete(key); },
+    };
+    const source = createStorage({
+      "fraso-learning:v1:software": lessonRecord(["lesson-1"]),
+      "fraso-practice:v1:py-01": practiceRecord("one", []),
+      "fraso-practice:v1:py-02": practiceRecord("two", []),
+    });
+
+    expect(() => restoreLearningBackup(storage, createLearningBackup(source))).toThrow(
+      LearningBackupRestoreError,
+    );
+    expect(values.size).toBe(0);
+  });
+
+
+  it("rejects a merged profile above the aggregate practice-data limit before writing", () => {
+    const currentEntries: Record<string, string> = {};
+    const backupEntries: Record<string, string> = {};
+    for (let index = 0; index < 10; index += 1) {
+      currentEntries[`fraso-practice:v1:local-${index}`] = practiceRecord("c".repeat(90_000), []);
+      backupEntries[`fraso-practice:v1:remote-${index}`] = practiceRecord("b".repeat(90_000), []);
+    }
+    const storage = createStorage(currentEntries);
+    const source = createStorage(backupEntries);
+
+    expect(() => restoreLearningBackup(storage, createLearningBackup(source))).toThrow(/Merged practice progress/);
+    expect(storage.getItem("fraso-practice:v1:remote-0")).toBeNull();
+    expect(storage.length).toBe(10);
+  });
+
+  it("exposes the backup file byte limit for the UI file picker", () => {
+    expect(MAX_LEARNING_BACKUP_FILE_BYTES).toBeGreaterThan(MAX_LEARNING_BACKUP_LENGTH);
+  });
+});

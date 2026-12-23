@@ -6,7 +6,10 @@ import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedCourseBySlug } from "../lib/academy-repository";
 import { getLearningPathDetails } from "../lib/content";
-import { loadCompletedLessonIds } from "../lib/learning-progress";
+import { courseAssessments } from "../lib/assessments";
+import { getExercisesForCourse } from "../lib/practical-exercises";
+import { loadCourseLearningSnapshot } from "../lib/learning-dashboard";
+import type { CourseLearningSnapshot } from "../lib/learning-dashboard";
 const InteractivePythonClass = lazy(async () => {
   const module = await import("../components/interactive-python-class");
   return { default: module.InteractivePythonClass };
@@ -35,17 +38,40 @@ const standaloneCourses = {
   },
 } as const;
 
+function getLearningProgressCatalog(courseSlug: string) {
+  const courseId = courseSlug === "software" || courseSlug === "ai" || courseSlug === "systems"
+    ? courseSlug
+    : null;
+  return {
+    practiceExerciseSources: courseId
+      ? getExercisesForCourse(courseId).map((exercise) => ({
+          id: exercise.id,
+          rubricCount: exercise.rubric.length,
+        }))
+      : [],
+    assessmentQuestionCount: courseId ? courseAssessments[courseId].questions.length : 0,
+  };
+}
+
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const slug = params.courseId ?? "";
 
   if (Object.hasOwn(standaloneCourses, slug)) {
-    return { path: standaloneCourses[slug as keyof typeof standaloneCourses], contentSource: "standalone" as const };
+    return {
+      path: standaloneCourses[slug as keyof typeof standaloneCourses],
+      contentSource: "standalone" as const,
+      ...getLearningProgressCatalog(slug),
+    };
   }
 
   if (env.DB) {
     const path = await getPublishedCourseBySlug(env.DB, slug);
-    if (path) return { path, contentSource: "database" as const };
+    if (path) return {
+      path,
+      contentSource: "database" as const,
+      ...getLearningProgressCatalog(slug),
+    };
     if (slug !== "ai") throw new Response("مسیر آموزشی پیدا نشد", { status: 404 });
   }
 
@@ -76,6 +102,8 @@ export async function loader({ params, context }: Route.LoaderArgs) {
         })),
       })),
     },
+    contentSource: "fallback" as const,
+    ...getLearningProgressCatalog(slug),
   };
 }
 
@@ -95,30 +123,62 @@ export default function AcademyDetail({ loaderData }: Route.ComponentProps) {
     module.lessons.filter((lesson) => lesson.available).map((lesson) => lesson.id),
   );
   const availableLessonKey = availableLessonIds.join("|");
-  const [completedLessons, setCompletedLessons] = useState(0);
+  const practiceExerciseSources = loaderData.practiceExerciseSources ?? [];
+  const practiceExerciseKey = practiceExerciseSources
+    .map((exercise) => exercise.id + ":" + exercise.rubricCount)
+    .join("|");
+  const assessmentQuestionCount = loaderData.assessmentQuestionCount ?? 0;
+  const [learningSnapshot, setLearningSnapshot] = useState<CourseLearningSnapshot | null>(null);
 
   useEffect(() => {
     try {
-      setCompletedLessons(
-        loadCompletedLessonIds(window.localStorage, path.slug, availableLessonIds).length,
-      );
+      setLearningSnapshot(loadCourseLearningSnapshot(window.localStorage, {
+        courseSlug: path.slug,
+        availableLessonIds,
+        exercises: practiceExerciseSources,
+        assessmentQuestionCount,
+      }));
     } catch {
-      setCompletedLessons(0);
+      setLearningSnapshot(null);
     }
-  }, [path.slug, availableLessonKey]);
+  }, [path.slug, availableLessonKey, practiceExerciseKey, assessmentQuestionCount]);
 
+  const completedLessons = learningSnapshot?.completedLessons ?? 0;
+  const startedExercises = learningSnapshot?.startedExercises ?? 0;
+  const latestAssessment = learningSnapshot?.latestAssessment ?? null;
   const progressPercentage = availableLessonIds.length === 0
     ? 0
     : Math.round((completedLessons / availableLessonIds.length) * 100);
 
   return <div className="page-wrap academy-detail-page">
     <nav className="article-breadcrumb"><Link to="/academy">آکادمی</Link><span>/</span><span>{path.title}</span></nav>
-    <header className="page-hero academy-detail-hero"><span className="eyebrow">FRASO ACADEMY / LEARNING PATH</span><div className="academy-detail-kicker"><span>{path.level}</span><span>{path.lessons} درس در سرفصل</span></div><h1>{path.title}</h1><div className="academy-detail-actions">{contentSource !== "standalone" && <Link className="button button-outline" to={`/academy/${path.slug}/assessment`}>ارزیابی مفهومی مسیر ↗</Link>}{path.slug === "software" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/studytrack" target="_blank" rel="noopener noreferrer">پروژهٔ پایانی StudyTrack ↗</a>}{path.slug === "ai" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/iris-capstone" target="_blank" rel="noopener noreferrer">آزمایشگاه عملی Iris ↗</a>}{path.slug === "systems" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/systems-lab" target="_blank" rel="noopener noreferrer">آزمایشگاه آفلاین شبکه ↗</a>}{contentSource !== "standalone" && <Link className="button button-primary" to={`/academy/${path.slug}/practice`}>ورود به آزمایشگاه عملی ↗</Link>}</div><p className="page-lead">{path.overview}</p>{availableLessonIds.length > 0 && <section className="academy-progress-panel" aria-label="پیشرفت این مسیر">
-      <div className="academy-progress-heading"><span>پیشرفت یادگیری در این مرورگر</span><strong>{completedLessons} از {availableLessonIds.length} درس</strong></div>
-      <div className="academy-progress-track" role="progressbar" aria-label="درصد تکمیل درس‌های منتشرشده" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercentage}>
-        <span style={{ width: progressPercentage + "%" }} />
+    <header className="page-hero academy-detail-hero"><span className="eyebrow">FRASO ACADEMY / LEARNING PATH</span><div className="academy-detail-kicker"><span>{path.level}</span><span>{path.lessons} درس در سرفصل</span></div><h1>{path.title}</h1><div className="academy-detail-actions">{contentSource !== "standalone" && <Link className="button button-outline" to={`/academy/${path.slug}/assessment`}>ارزیابی مفهومی مسیر ↗</Link>}{path.slug === "software" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/studytrack" target="_blank" rel="noopener noreferrer">پروژهٔ پایانی StudyTrack ↗</a>}{path.slug === "ai" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/iris-capstone" target="_blank" rel="noopener noreferrer">آزمایشگاه عملی Iris ↗</a>}{path.slug === "systems" && <a className="button button-outline" href="https://github.com/MRSIAVASSHIRBOT/FARASOO/tree/main/projects/systems-lab" target="_blank" rel="noopener noreferrer">آزمایشگاه آفلاین شبکه ↗</a>}{contentSource !== "standalone" && <Link className="button button-primary" to={`/academy/${path.slug}/practice`}>ورود به آزمایشگاه عملی ↗</Link>}</div><p className="page-lead">{path.overview}</p>{(availableLessonIds.length > 0 || practiceExerciseSources.length > 0 || assessmentQuestionCount > 0) && <section className="academy-progress-panel academy-learning-dashboard" aria-label="نمای کلی پیشرفت یادگیری">
+      <div className="academy-progress-heading"><span>نمای کلی یادگیری در این مرورگر</span><span className="academy-dashboard-local-label">ذخیرهٔ محلی</span></div>
+      {availableLessonIds.length > 0 && <>
+        <div className="academy-progress-heading academy-dashboard-lesson-heading"><span>درس‌های تکمیل‌شده با علامت خودت</span><strong>{learningSnapshot ? `${completedLessons} از ${availableLessonIds.length}` : "—"}</strong></div>
+        <div className="academy-progress-track" role="progressbar" aria-label="درصد درس‌های علامت‌گذاری‌شده" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercentage}>
+          <span style={{ width: progressPercentage + "%" }} />
+        </div>
+      </>}
+      <div className="academy-learning-signals">
+        {practiceExerciseSources.length > 0 && <div className="academy-learning-signal">
+          <span>تمرین‌های آغازشده</span>
+          <strong>{learningSnapshot ? `${startedExercises} از ${practiceExerciseSources.length}` : "—"}</strong>
+          <small>دارای پیش‌نویس یا معیار خودارزیابی</small>
+        </div>}
+        {assessmentQuestionCount > 0 && <div className="academy-learning-signal">
+          <span>آخرین ارزیابی مفهومی</span>
+          <strong>{learningSnapshot
+            ? (latestAssessment ? `${latestAssessment.percentage.toLocaleString("fa-IR")}٪` : "ثبت نشده")
+            : "—"}</strong>
+          <small>{!learningSnapshot
+            ? "وضعیت ذخیره‌سازی این مرورگر قابل خواندن نیست."
+            : latestAssessment
+              ? (latestAssessment.passed ? "حد نصاب پیشنهادی کسب شده" : "نیازمند مرور و تلاش دوباره")
+              : "هنوز نتیجه‌ای در این مرورگر ذخیره نشده است"}</small>
+        </div>}
       </div>
-      <p>این نشانگر فقط از درس‌های منتشرشده و علامت‌های ثبت‌شده در همین مرورگر محاسبه می‌شود؛ پیشرفت حساب کاربری یا تأیید مهارت نیست.</p>
+      <p>این خلاصه فقط در همین مرورگر ذخیره می‌شود. تکمیل درس و خودارزیابی تمرین، اظهار خود یادگیرنده‌اند؛ نتیجهٔ آزمون نیز محلی است و گواهی مهارت یا پیشرفت حساب کاربری محسوب نمی‌شود.</p>
     </section>}</header>
     {embeddedCourses[path.slug as keyof typeof embeddedCourses] && <section className="academy-embedded-course" aria-label={embeddedCourses[path.slug as keyof typeof embeddedCourses].title}>
       <div className="academy-embedded-course-heading"><div><span className="eyebrow">INTERACTIVE COURSE / FRASO ACADEMY</span><h2>{embeddedCourses[path.slug as keyof typeof embeddedCourses].title}</h2><p>{embeddedCourses[path.slug as keyof typeof embeddedCourses].description}</p></div><span className="academy-course-isolation-note">اجرای تعاملی در محیط جداگانه و محدودشده</span></div>
