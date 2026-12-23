@@ -58,7 +58,7 @@ describe("SiteShell accessibility contracts", () => {
     );
 
     expect(markup).toContain('aria-label="حالت روشن"');
-    expect(markup).toContain('class="mode-toggle"');
+    expect(markup).toContain('class="icon-button mode-toggle"');
     expect(markup).not.toContain("theme-picker");
     expect(markup).not.toContain("theme-options");
     expect(markup).not.toContain("انتخاب رنگ و سبک نمایش");

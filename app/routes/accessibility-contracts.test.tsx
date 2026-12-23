@@ -17,8 +17,11 @@ describe("public page accessibility contracts", () => {
     );
 
     expect(markup).toContain(
-      'class="hero-art" role="img" aria-label="نمای گرافیکی انتزاعی فراسو"',
+      'class="hero-art" role="img" aria-label="نماد مینیمال افق در فراسو"',
     );
+    expect(markup).toContain('class="hero-art-symbol"');
+    expect(markup).toContain('class="horizon-arc"');
+    expect(markup).not.toContain('class="orbit orbit-one"');
   });
 
   it("announces assessment progress and keeps questions grouped with named radio options", () => {
