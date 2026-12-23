@@ -4,6 +4,7 @@ import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { listPublishedCourses } from "../lib/academy-repository";
 import { learningPaths } from "../lib/content";
+import { LearningBackupPanel } from "../components/learning-backup-panel";
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
@@ -51,6 +52,7 @@ export default function Academy({ loaderData }: Route.ComponentProps) {
     </section>
     <section className="learning-method"><span className="eyebrow">THE LEARNING LOOP</span><h2>چرخهٔ یادگیری <em>فراسو</em></h2><div className="method-steps"><div><b>01</b><strong>مفهوم</strong><span>درک ایدهٔ اصلی</span></div><i>←</i><div><b>02</b><strong>تمرین</strong><span>حل مسئلهٔ کوچک</span></div><i>←</i><div><b>03</b><strong>پروژه</strong><span>ساخت خروجی واقعی</span></div><i>←</i><div><b>04</b><strong>بازبینی</strong><span>اصلاح و مستندسازی</span></div></div></section>
     <section className="academy-note"><span className="note-icon">✳</span><div><h3>محتوا باید کیفیت داشته باشد، نه فقط تعداد.</h3><p>سرفصل‌های هر مسیر را باز کن و پیش‌نیازها، ماژول‌ها و خروجی مورد انتظار را ببین. درس‌های کوتاه این مسیرها اکنون منتشر شده‌اند. هر درس با هدف یادگیری، توضیح مفهومی، تمرین و معیار تسلط پیش می‌رود؛ محتوا نیز با مثال‌ها، منابع و بازبینی‌های تکمیلی به‌مرور گسترش پیدا می‌کند.</p></div></section>
+    <LearningBackupPanel />
     {!hasDatabase && <p className="academy-data-note">نمایش فعلی از نقشهٔ محتوایی پروژه است؛ پس از اتصال D1، فهرست منتشرشده از پایگاه‌داده خوانده خواهد شد.</p>}
   </div>;
 }
