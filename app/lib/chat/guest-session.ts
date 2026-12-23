@@ -64,6 +64,9 @@ export async function createGuestSession(
     throw new RangeError("Guest session time configuration is invalid.");
   }
 
+  const createdAt = new Date(now).toISOString();
+  await pruneExpiredGuestSessions(db, now);
+
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const token = toBase64Url(bytes);
   const sessionDigest = await digestToken(token);
@@ -111,6 +114,66 @@ export async function resolveGuestSession(
     .first<{ session_digest: string }>();
 
   return row?.session_digest ?? null;
+}
+
+/**
+ * Removes expired reservations and expired sessions in bounded batches.
+ * Sessions with still-active reservations are preserved until those
+ * reservations expire, so cleanup cannot erase an in-flight quota claim.
+ */
+export async function pruneExpiredGuestSessions(
+  db: ChatD1Database,
+  now = Date.now(),
+  limit = 100,
+): Promise<number> {
+  if (
+    !Number.isSafeInteger(now) ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 500
+  ) {
+    throw new RangeError("Guest session cleanup configuration is invalid.");
+  }
+
+  const nowIso = new Date(now).toISOString();
+
+  await db
+    .prepare(
+      `UPDATE chat_guest_quota_reservations
+       SET state = 'released', updated_at = ?
+       WHERE reservation_id IN (
+         SELECT reservation_id
+         FROM chat_guest_quota_reservations
+         WHERE state = 'reserved' AND expires_at <= ?
+         ORDER BY expires_at ASC
+         LIMIT ?
+       )`,
+    )
+    .bind(nowIso, nowIso, limit)
+    .run();
+
+  const result = await db
+    .prepare(
+      `DELETE FROM chat_guest_sessions
+       WHERE session_digest IN (
+         SELECT sessions.session_digest
+         FROM chat_guest_sessions AS sessions
+         WHERE sessions.expires_at <= ?
+           AND NOT EXISTS (
+             SELECT 1
+             FROM chat_guest_quota_reservations AS reservations
+             WHERE reservations.session_digest = sessions.session_digest
+               AND reservations.state = 'reserved'
+               AND reservations.expires_at > ?
+           )
+         ORDER BY sessions.expires_at ASC
+         LIMIT ?
+       )`,
+    )
+    .bind(nowIso, nowIso, limit)
+    .run();
+
+  return result.meta?.changes ?? 0;
 }
 
 export async function revokeGuestSession(
