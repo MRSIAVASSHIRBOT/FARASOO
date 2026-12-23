@@ -67,6 +67,8 @@ describe("course learning dashboard", () => {
   it("treats storage failures as an empty local snapshot without throwing", () => {
     const unavailable = {
       getItem: () => { throw new Error("blocked"); },
+      setItem: () => { throw new Error("quota"); },
+      removeItem: () => { throw new Error("blocked"); },
     };
     expect(() => loadCourseLearningSnapshot(unavailable, {
       courseSlug: "software",
