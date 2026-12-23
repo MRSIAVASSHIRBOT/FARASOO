@@ -65,7 +65,8 @@ export function validateChatRequest(value: unknown): ChatRequest {
     throw invalidRequest("ساختار درخواست یا فیلدهای آن معتبر نیست.");
   }
 
-  if (!isBoundedIdentifier(value.model_id, 64)) {
+  const modelId = value.model_id;
+  if (!isBoundedIdentifier(modelId, 64)) {
     throw invalidRequest("شناسهٔ مدل معتبر نیست.");
   }
 
@@ -153,10 +154,12 @@ export function validateChatRequest(value: unknown): ChatRequest {
     });
   }
 
+  const providerId = consent.provider_id;
+  const disclosureVersion = consent.disclosure_version;
   if (
     consent.accepted !== true ||
-    !isBoundedIdentifier(consent.provider_id) ||
-    !isBoundedIdentifier(consent.disclosure_version)
+    !isBoundedIdentifier(providerId) ||
+    !isBoundedIdentifier(disclosureVersion)
   ) {
     throw new ChatGatewayError("consent_required", "تأیید پردازش ابری کامل نیست.", {
       status: 400,
@@ -165,7 +168,7 @@ export function validateChatRequest(value: unknown): ChatRequest {
   }
 
   return {
-    model_id: value.model_id,
+    model_id: modelId,
     messages,
     stream: value.stream === true,
     ...(value.max_output_tokens === undefined
@@ -174,8 +177,8 @@ export function validateChatRequest(value: unknown): ChatRequest {
     locale,
     cloud_data_consent: {
       accepted: true,
-      provider_id: consent.provider_id,
-      disclosure_version: consent.disclosure_version,
+      provider_id: providerId,
+      disclosure_version: disclosureVersion,
     },
   };
 }
