@@ -189,10 +189,12 @@ describe("classic integrated FARASOO sub-application", () => {
       readFile(new URL("./legacy-learning-progress.ts", import.meta.url), "utf8"),
     ]);
     expect(learnPage).toContain('"mrsiavash-progress-" + track');
-    expect(backupLibrary).toContain('LEARNING_BACKUP_VERSION = 2');
+    expect(backupLibrary).toContain('LEARNING_BACKUP_VERSION = 3');
     expect(backupLibrary).toContain('LEGACY_LEARNING_BACKUP_VERSION = 1');
     expect(backupLibrary).toContain('LEGACY_CHECKLIST_KEY_PREFIX = "mrsiavash-progress-"');
     expect(backupLibrary).toContain("parseBackupLegacyChecklist");
+    expect(backupLibrary).toContain("LEGACY_PYTHON_COURSE_KEY");
+    expect(backupLibrary).toContain("legacyPythonCourse: readLegacyPythonCourseProgress(storage)");
     expect(backupLibrary).toContain("Merged legacy checklist progress");
     expect(backupPanel).toContain("legacyChecklistTracks");
     expect(checklistIds).toContain('"security-ai"');
