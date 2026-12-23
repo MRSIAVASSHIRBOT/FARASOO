@@ -3,7 +3,7 @@ import type { Route } from "./+types/news-detail";
 import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedArticleBySlug } from "../lib/editorial-repository";
-import { buildTelegramArticleChatUrl } from "../lib/content";
+import { buildTelegramArticleChatUrl, curatedArticles } from "../lib/content";
 import { getArticleBySlug } from "../lib/content";
 
 export async function loader({ params, context, request }: Route.LoaderArgs) {
