@@ -33,6 +33,8 @@ const navGroups: { title: string; items: NavigationItem[] }[] = [
     title: "فراسو و راهنما",
     items: [
       navItems[7],
+      { to: "/identity", label: "پروفایل دیجیتال" },
+      { to: "/site-map", label: "نقشهٔ سایت" },
       { to: "/contact", label: "ارتباط" },
       { to: "/privacy", label: "حریم خصوصی" },
       { to: "/terms", label: "شرایط استفاده" },
@@ -262,6 +264,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span>
         <div className="footer-legal-links">
           <Link to="/telegram">ربات تلگرام</Link>
+          <Link to="/site-map">نقشهٔ سایت</Link>
           <Link to="/privacy">حریم خصوصی</Link>
           <Link to="/terms">شرایط استفاده</Link>
           <Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link>
