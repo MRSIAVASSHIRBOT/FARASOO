@@ -31,3 +31,7 @@ jobs:
         run: npm ci
       - name: Build, typecheck and test
         run: npm run check
+      - name: Validate Cloudflare Preview command (dry run)
+        run: npx cf previews deploy --preview-name farasoo-chat-gateway-v1 --dry-run
+        env:
+          CF_SEND_TELEMETRY: "false"
