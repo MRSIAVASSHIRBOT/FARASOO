@@ -118,13 +118,14 @@ The UI must identify the selected provider and explain that the submitted conver
 
 #### Initial Guest-session and quota persistence decision
 
-The first source implementation uses the existing root FARASOO D1 binding rather than creating a second database. The additive migration `migrations/0017_chat_guest_sessions_and_quota.sql` is applied only to the isolated `fraso-preview-db`. It has not been applied to Production. `cloudflare.config.ts` selects `FRASO_PREVIEW_D1_DATABASE_ID` when `isPreview` is true and never falls back to the Production database ID.
+The first source implementation uses the existing root FARASOO D1 binding rather than creating a second database. Migration `0017_chat_guest_sessions_and_quota.sql` is applied only to the isolated `fraso-preview-db`; it has not been applied to Production. Migration `0018_chat_provider_quota_windows.sql` is source-only pending Preview validation. `cloudflare.config.ts` selects `FRASO_PREVIEW_D1_DATABASE_ID` when `isPreview` is true and never falls back to the Production database ID.
 
 - Guest cookies contain a random 256-bit opaque token, use the `__Host-` prefix with Secure/HttpOnly/SameSite=Lax/Path=/, and have a configurable short lifetime. Only the SHA-256 digest is stored in D1.
-- The initial daily quota bucket is keyed by Guest-session digest and UTC date and is shared across the selected models. It counts requests, input characters, and output tokens; it stores no prompts or responses.
-- A reservation INSERT is guarded by SQL triggers that check the session and remaining quota in the same statement that creates the reservation. Triggered state transitions move counters from reserved to used or release them.
-- Daily limits are injected as server configuration and remain deliberately unset. This source foundation is not a production quota policy.
-- Provider-wide spend caps, provider-specific throttles, and broader abuse-rate controls remain separate requirements. A Guest cookie is not a unique-person identity and can be reset; do not add persistent device fingerprinting as a workaround.
+- The per-Guest daily quota bucket is keyed by Guest-session digest and UTC date, shared across models, and tracks requests, input characters, and output tokens. It stores no prompts or responses.
+- Migration 0018 adds a second window keyed by Provider ID and UTC date. It tracks aggregate requests, input characters, and output tokens across all Guest sessions using that Provider, so clearing a Guest cookie does not reset the shared Provider usage ceiling.
+- One guarded reservation INSERT and SQL triggers check both windows atomically. Reservation transitions move both sets of counters from reserved to used or release them.
+- Guest and Provider limits are injected server-side policy. They remain deliberately unset until a Provider is approved; this source foundation is not an active production quota policy.
+- Token/request ceilings are not monetary spend caps. Provider-specific dollar budgets, rate-card calculations, and broader abuse-rate controls remain separate requirements. A Guest cookie is not a unique-person identity and can be reset; do not add persistent device fingerprinting as a workaround.
 
 Do not use a read-then-write quota check. D1 must perform the quota predicate and reservation atomically in the guarded INSERT/trigger path. The source module remains disconnected from Worker routes until Preview validation and the remaining privacy, origin, and operational controls are complete.
 
@@ -159,7 +160,7 @@ Trade-offs:
 4. Evaluate candidate cloud providers and select an initial set; record the choice and data-processing disclosures.
 5. Implement the first cloud adapter with server-side secrets and bounded timeouts.
 6. Implement JSON and SSE response normalization, cancellation, safe errors, and usage reporting.
-7. The isolated Guest-session and D1 quota-reservation source foundation is present; route wiring, exact limit policy, provider-wide budgets, and Preview acceptance remain outstanding.
+7. Guest-session and shared Provider D1 quota-reservation source foundations are present; exact limit policy, monetary spend caps, route wiring, and Preview acceptance remain outstanding.
 8. Add Chat UI and local-only conversation history.
 9. Add Local Bridge in a separately reviewed phase.
 10. Add optional account sync only after ADR-0001 launch gates pass.
