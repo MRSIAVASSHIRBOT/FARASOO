@@ -1,0 +1,52 @@
+# Chat Gateway Preview Environment
+
+- **Status:** Preview D1 is isolated and Migration 0017 is applied. Preview Worker deployment has not been run. Chat feature gates remain closed.
+- **Scope:** FARASOO Chat Gateway feature branch only.
+- **Last verified:** 2026-12-24.
+
+## Resource isolation
+
+The Cloudflare project configuration selects the D1 database using the `isPreview` context:
+
+- Preview builds read only `FRASO_PREVIEW_D1_DATABASE_ID`.
+- Non-preview builds read `FRASO_D1_DATABASE_ID`.
+- Local `development` and `test` modes use local D1.
+- If the Preview ID is missing, the Preview receives no D1 binding. It must not fall back to the Production ID.
+
+The intended Preview database is `fraso-preview-db`. Migration `0017_chat_guest_sessions_and_quota.sql` has been applied there and recorded in `d1_migrations`. Its three Chat tables and quota triggers are present. Production has no Migration 0017 ledger entry and no Chat tables.
+
+Set `FRASO_PREVIEW_D1_DATABASE_ID` in the trusted deployment environment to the UUID of `fraso-preview-db`. Do not put that value in source code or a public workflow file.
+
+## Feature gates
+
+The Preview configuration does not turn on the Chat routes. Until a separate security review approves an integration test:
+
+- Do not set `CHAT_GUEST_SESSIONS_ENABLED=true`.
+- Do not set `CHAT_API_ENABLED=true`.
+- No Provider adapter or credentials are configured.
+- The completion route remains unavailable and returns `503 gateway_not_configured`.
+
+The absence of a D1 binding must also leave the Guest-session route fail-closed.
+
+## Validation
+
+The normal verification pipeline runs:
+
+```sh
+npm run check
+npx cf previews deploy --preview-name farasoo-chat-gateway-v1 --dry-run
+```
+
+The second command validates the Preview command arguments without building or uploading a Preview. It is not a deployment or a live HTTP test.
+
+## Actual Preview deployment
+
+A real Preview deployment requires Cloudflare authentication and the Preview D1 environment variable. The command is:
+
+```sh
+npx cf previews deploy --preview-name farasoo-chat-gateway-v1
+```
+
+This creates an addressable Worker Preview. Treat its URL as externally reachable unless an access-control policy is verified. Do not deploy it automatically from ordinary branch pushes. Before deploying, verify the intended Preview D1 ID, keep Chat feature gates closed, and review whether the branch content is suitable for external exposure.
+
+A Preview deployment is not a Production deployment. Do not use `cf deploy`, apply Migration 0017 to Production, or set Production secrets as part of this procedure.
