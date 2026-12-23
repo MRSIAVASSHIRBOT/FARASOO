@@ -56,7 +56,9 @@ export class ChatModelRegistry {
         capabilities: {
           text: true,
           multi_turn: true,
-          streaming: model.capabilities.streaming,
+          // Streaming is not implemented by this foundation yet. Never
+          // advertise a capability that the current Gateway cannot serve.
+          streaming: false,
         },
         limits: {
           max_output_tokens: model.limits.maxOutputTokens,
