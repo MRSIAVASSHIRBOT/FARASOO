@@ -39,6 +39,6 @@ export const SITEMAP_STATIC_PUBLIC_PATHS = [
   "/kali-linux", "/projects", "/knowledge", "/research", "/contact", "/ai-engineering", "/software-engineering", "/cybersecurity", "/lab", "/identity", "/site-map", "/learn", "/tools", "/json-workbench", "/subtitle-studio", "/about", "/privacy", "/terms", "/telegram",
   "/mr-siavash-ai/academy.html", "/mr-siavash-ai/python.html",
   "/mr-siavash-ai/privacy.html", "/mr-siavash-ai/content.html",
-  "/mr-siavash-ai/kali-linux", "/mr-siavash-ai/news/",
-  "/mr-siavash-ai/news/gpt-live-1-2-full-duplex-video.html",
+  "/mr-siavash-ai/kali-linux",
+  ,
 ] as const;
