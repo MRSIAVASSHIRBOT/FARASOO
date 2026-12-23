@@ -1,4 +1,6 @@
-export const PYTHON_FOUNDATION_PROGRESS_KEY = "mr-siavash-ai.python-course.v1" as const;
+import { LEGACY_PYTHON_COURSE_KEY } from "./legacy-learning-progress";
+
+export const PYTHON_FOUNDATION_PROGRESS_KEY = LEGACY_PYTHON_COURSE_KEY;
 
 export type PythonFoundationLesson = {
   title: string;
