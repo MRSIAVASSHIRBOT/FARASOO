@@ -15,6 +15,10 @@ const STORAGE_KEY = "fraso-journey:v1:last-lesson";
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_TITLE_LENGTH = 160;
 
+function isValidSlug(value: unknown): value is string {
+  return typeof value === "string" && SLUG_PATTERN.test(value);
+}
+
 function isValidTitle(value: unknown): value is string {
   return typeof value === "string" &&
     value.trim().length > 0 &&
@@ -31,10 +35,8 @@ function parseLastLessonVisit(raw: string | null): LastLessonVisit | null {
     const record = value as Record<string, unknown>;
     if (
       record.version !== 1 ||
-      typeof record.courseSlug !== "string" ||
-      !SLUG_PATTERN.test(record.courseSlug) ||
-      typeof record.lessonSlug !== "string" ||
-      !SLUG_PATTERN.test(record.lessonSlug) ||
+      !isValidSlug(record.courseSlug) ||
+      !isValidSlug(record.lessonSlug) ||
       !isValidTitle(record.courseTitle) ||
       !isValidTitle(record.lessonTitle) ||
       typeof record.visitedAt !== "string" ||
@@ -64,8 +66,8 @@ export function recordLastLessonVisit(
   visit: PublishedLessonPath & { courseTitle: string; lessonTitle: string },
 ): boolean {
   if (
-    !SLUG_PATTERN.test(visit.courseSlug) ||
-    !SLUG_PATTERN.test(visit.lessonSlug) ||
+    !isValidSlug(visit.courseSlug) ||
+    !isValidSlug(visit.lessonSlug) ||
     !isValidTitle(visit.courseTitle) ||
     !isValidTitle(visit.lessonTitle)
   ) {

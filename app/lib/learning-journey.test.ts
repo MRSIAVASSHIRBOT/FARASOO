@@ -36,6 +36,24 @@ describe("local learning journey", () => {
     expect(Number.isFinite(Date.parse(restored?.visitedAt ?? ""))).toBe(true);
   });
 
+  it("updates the bookmark when a later lesson is visited", () => {
+    const storage = createStorage();
+    recordLastLessonVisit(storage, {
+      courseSlug: "software",
+      lessonSlug: "conditions-loops",
+      courseTitle: "نرم‌افزار",
+      lessonTitle: "شرط و تکرار",
+    });
+    recordLastLessonVisit(storage, {
+      courseSlug: "ai",
+      lessonSlug: "language-models",
+      courseTitle: "هوش مصنوعی",
+      lessonTitle: "مدل‌های زبانی",
+    });
+
+    expect(loadLastLessonVisit(storage, publishedLessons)?.lessonSlug).toBe("language-models");
+  });
+
   it("ignores a saved lesson that is no longer published", () => {
     const storage = createStorage();
     recordLastLessonVisit(storage, {
@@ -83,6 +101,12 @@ describe("local learning journey", () => {
       courseTitle: "نرم‌افزار",
       lessonTitle: "شرط و تکرار",
     })).toBe(false);
+    expect(recordLastLessonVisit(storage, {
+      courseSlug: undefined,
+      lessonSlug: "conditions-loops",
+      courseTitle: "نرم‌افزار",
+      lessonTitle: "شرط و تکرار",
+    } as unknown as Parameters<typeof recordLastLessonVisit>[1])).toBe(false);
     expect(recordLastLessonVisit(storage, {
       courseSlug: "software",
       lessonSlug: "conditions-loops",
