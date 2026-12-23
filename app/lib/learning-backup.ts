@@ -1,5 +1,6 @@
 export const LEARNING_BACKUP_FORMAT = "fraso-learning-backup" as const;
-export const LEARNING_BACKUP_VERSION = 1 as const;
+export const LEARNING_BACKUP_VERSION = 2 as const;
+export const LEGACY_LEARNING_BACKUP_VERSION = 1 as const;
 export const MAX_LEARNING_BACKUP_LENGTH = 2_500_000;
 export const MAX_LEARNING_BACKUP_FILE_BYTES = 7_500_000;
 
