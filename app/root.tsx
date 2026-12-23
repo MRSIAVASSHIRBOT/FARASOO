@@ -10,7 +10,8 @@ import {
 import type { Route } from "./+types/root";
 import { SiteShell } from "./components/site-shell";
 import { createWebsiteStructuredData, SITE_CONFIG } from "./lib/site-config";
-import "@fontsource-variable/vazirmatn";
+import vazirmatnArabicFont from "@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url";
+import "./fonts.css";
 import "./app.css";
 
 
@@ -21,7 +22,7 @@ export const meta: Route.MetaFunction = ({ location }) => {
   return [
     { title: "فراسو | یادگیری، ساختن، اندیشیدن" },
     { name: "description", content: SITE_CONFIG.description },
-    { name: "theme-color", content: "#102b31" },
+    { name: "theme-color", content: "#0d1719" },
     { property: "og:site_name", content: SITE_CONFIG.name },
     { property: "og:locale", content: SITE_CONFIG.locale },
     { property: "og:title", content: "فراسو | یادگیری، ساختن، اندیشیدن" },
@@ -36,6 +37,13 @@ export const meta: Route.MetaFunction = ({ location }) => {
 };
 
 export const links: Route.LinksFunction = () => [
+  {
+    rel: "preload",
+    href: vazirmatnArabicFont,
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  },
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];
 
