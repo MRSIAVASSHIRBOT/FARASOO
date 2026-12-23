@@ -10,6 +10,7 @@ const navItems: NavigationItem[] = [
   { to: "/academy", label: "آکادمی", end: false },
   { to: "/news", label: "خبر و مقاله", end: false },
   { to: "/workspace", label: "فضای کار", end: false },
+  { to: "/chat", label: "گفت‌وگوی هوش مصنوعی", end: false },
   { to: "/search", label: "جست‌وجو", end: false },
   { to: "/about", label: "درباره", end: false },
   { to: "/mr-siavash-ai/projects.html", label: "پروژه‌ها", external: true },
@@ -18,12 +19,12 @@ const navItems: NavigationItem[] = [
 
 const navGroups: { title: string; items: NavigationItem[] }[] = [
   { title: "مسیرهای اصلی", items: [navItems[0], navItems[2], navItems[1], navItems[3]] },
-  { title: "محیط‌ها و ابزارها", items: [navItems[4], navItems[5], navItems[8]] },
+  { title: "محیط‌ها و ابزارها", items: [navItems[4], navItems[5], navItems[6], navItems[9]] },
   {
     title: "فراسو و راهنما",
     items: [
-      navItems[6],
       navItems[7],
+      navItems[8],
       { to: "/privacy", label: "حریم خصوصی" },
       { to: "/terms", label: "شرایط استفاده" },
     ],
