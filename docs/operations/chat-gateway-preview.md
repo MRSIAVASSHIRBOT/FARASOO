@@ -41,6 +41,8 @@ The second command validates the Preview command arguments without building or u
 
 ## Actual Preview deployment
 
+A manual-only GitHub Actions workflow is available at `.github/workflows/chat-preview-manual.yml`. It runs only when manually dispatched on the Chat feature branch and the operator selects `DEPLOY_PREVIEW`. It requires the GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `FRASO_PREVIEW_D1_DATABASE_ID`, runs the full verification, checks the Preview command, and then deploys only a Worker Preview. Ordinary pushes and the standard Verify workflow do not deploy.
+
 A real Preview deployment requires Cloudflare authentication and the Preview D1 environment variable. The command is:
 
 ```sh
