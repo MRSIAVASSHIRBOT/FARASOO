@@ -213,7 +213,7 @@ export default function SubtitleStudio() {
       link.href = url;
       link.download = "subtitles." + format;
       link.hidden = true;
-      document.body.append(link);
+      document.body.appendChild(link);
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
