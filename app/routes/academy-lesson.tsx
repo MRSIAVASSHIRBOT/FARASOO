@@ -6,6 +6,7 @@ import { cloudflareContext } from "../lib/cloudflare-context";
 import { getPublishedLessonBySlug } from "../lib/academy-repository";
 import { MarkdownContent } from "../lib/markdown";
 import { isLessonCompleted, setLessonCompletion } from "../lib/learning-progress";
+import { recordLastLessonVisit } from "../lib/learning-journey";
 
 export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
@@ -40,6 +41,12 @@ export default function AcademyLesson({ loaderData }: Route.ComponentProps) {
 
   useEffect(() => {
     try {
+      recordLastLessonVisit(window.localStorage, {
+        courseSlug: lesson.courseSlug,
+        lessonSlug: lesson.slug,
+        courseTitle: lesson.courseTitle,
+        lessonTitle: lesson.title,
+      });
       setCompleted(isLessonCompleted(window.localStorage, lesson.courseSlug, lesson.id));
     } catch {
       setProgressMessage("ذخیره‌سازی محلی این مرورگر در دسترس نیست.");
