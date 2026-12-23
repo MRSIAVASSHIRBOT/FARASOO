@@ -14,6 +14,7 @@ export const siteDirectorySections: SiteDirectorySection[] = [
       { label: "رزومه", href: "/resume", description: "نمایه و مسیر حرفه‌ای." },
       { label: "مسیرهای یادگیری", href: "/learn", description: "چک‌لیست‌های شخصی و پیشرفت محلی." },
       { label: "آکادمی", href: "/academy", description: "دوره‌ها، درس‌ها و مسیر یادگیری." },
+      { label: "Python از صفر", href: "/academy/python", description: "۱۲ درس مقدماتی و تمرین‌های پروژه‌محور." },
       { label: "پروژه‌ها", href: "/projects", description: "چهار محصول اصلی اکوسیستم." },
       { label: "دانش‌نامه", href: "/knowledge", description: "راهنماهای کوتاه و کاربردی." },
       { label: "خبر و مقاله", href: "/news", description: "مطالب و یادداشت‌های منتشرشده." },
