@@ -1,6 +1,6 @@
 # FARASOO Chat API Contract v1
 
-- **Status:** Draft contract; route handlers are registered on the feature branch but fail closed by default. Guest-session and model-catalogue routes have separate opt-in runtime gates; completion remains unavailable until an approved Provider and quota policy are wired. Migration `0017` has been applied and exercised on the isolated `fraso-preview-db` only. Migration `0018` is source-only pending Preview validation. Neither has been applied to Production. No route is enabled in the current Worker configuration.
+- **Status:** Draft contract; route handlers are registered on the feature branch but fail closed by default. Guest-session and model-catalogue routes have separate opt-in runtime gates; completion remains unavailable until an approved Provider and quota policy are wired. Migrations `0017` and `0018` have been applied and exercised on the isolated `fraso-preview-db` only. Neither has been applied to Production. No route is enabled in the current Worker configuration.
 - **Version:** `1.0`
 - **Date:** 2026-12-23
 - **Product scope:** Text-only multi-model chat.
@@ -276,9 +276,10 @@ For a streaming request, errors detected before response headers use the normal 
 - Reserve quota/budget before the upstream call. If reservation fails, do not call the provider.
 - The source foundation stores a per-Guest-session, per-UTC-day quota bucket in the existing root D1 database. The bucket is shared across model selections and counts requests, input characters, and output tokens.
 - Migration `0017_chat_guest_sessions_and_quota.sql` creates Guest-session digests and per-session quota/reservation metadata. It stores no conversation content. It is applied only to the isolated `fraso-preview-db`; Production has no `0017` ledger entry or Chat tables.
-- Migration `0018_chat_provider_quota_windows.sql` adds shared per-Provider, per-UTC-day request/input/output-token windows. It is source-only pending Preview validation and has not been applied to either Preview or Production.
+- Migration `0018_chat_provider_quota_windows.sql` adds shared per-Provider, per-UTC-day request/input/output-token windows. It is applied only to `fraso-preview-db`; Production has no `0018` ledger entry or Provider quota table.
 - A single guarded reservation INSERT checks the active Guest session, its per-session limits, and the selected Provider's shared daily limits. SQL triggers reserve both windows atomically; commit/release transitions settle both. Do not implement quota as a separate SELECT followed by UPDATE.
 - Provider quota policy is server-owned and keyed by provider ID. A missing Provider policy fails closed. Numeric Guest and Provider limits remain unset; no free-tier or premium policy is activated.
+- Preview D1 validation exercised cross-Guest Provider quota denial before and after commit, independent budgets for distinct Providers, fail-closed behavior for an unconfigured Provider, and release of reserved Provider capacity on Guest-session cascade deletion. All synthetic sessions, reservations, and Provider windows were removed after the checks.
 - These usage ceilings are not a monetary spend cap. Provider-specific dollar budgets, rate-card calculations, and broader abuse-rate controls remain separate requirements before a real Provider is connected.
 - Do not assume a guest is a unique human based on a cookie, IP address, or browser attribute. Do not create a persistent device fingerprint.
 - Once the Provider adapter has been invoked, an error or invalid response may still represent billable upstream work. Conservatively commit the reserved request/input allowance and the full reserved output-token ceiling with usage marked `unavailable`; do not release that reservation merely because the response failed.
