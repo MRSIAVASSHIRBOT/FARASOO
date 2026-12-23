@@ -1,14 +1,14 @@
 {
-  "name": "MR_SIAVASH_AI | آموزش پروژه‌محور",
-  "short_name": "MR_SIAVASH_AI",
-  "description": "مسیرهای فارسی برای یادگیری برنامه‌نویسی، هوش مصنوعی و امنیت دفاعی با تمرین و پروژه.",
+  "name": "FARASOO | آموزش پروژه‌محور",
+  "short_name": "FARASOO",
+  "description": "فراسو؛ یادگیری پروژه‌محور، پروژه‌های نرم‌افزاری و محتوای فناوری.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111820",
-  "theme_color": "#111820",
+  "background_color": "#111316",
+  "theme_color": "#111316",
   "icons": [
     {
       "src": "./favicon.svg",

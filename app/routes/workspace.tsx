@@ -418,7 +418,7 @@ export default function Workspace() {
           <div className="ai-status-top"><span className="ai-orb">✳</span><span className="connection-badge"><i /> اتصال در انتظار تنظیم</span></div>
           <span className="eyebrow">AI ENGINE</span>
           <h3>همکاری هوشمند، با اتصال واقعی.</h3>
-          <p>موتور AI هنوز به سرویس امن متصل نشده است. پس از اتصال سمت سرور به HUB_AI یا ارائه‌دهندهٔ منتخب، این بخش فعال می‌شود.</p>
+          <p>موتور AI هنوز به سرویس امن متصل نشده است. پس از اتصال سمت سرور به KHERADVAR یا ارائه‌دهندهٔ منتخب، این بخش فعال می‌شود.</p>
           <button className="button button-disabled" type="button" disabled>گفت‌وگو با AI — غیرفعال</button>
         </div>
         <div className="quick-prompts">

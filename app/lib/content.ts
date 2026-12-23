@@ -43,9 +43,10 @@ export const learningPaths = [
 ];
 
 export const projectShowcase = [
-  { number: "01", title: "سامانه‌های هوشمند", description: "طراحی معماری برای ابزارهای هوشمند، گردش‌کارها و عامل‌های نرم‌افزاری.", tag: "AI SYSTEMS" },
-  { number: "02", title: "مهندسی محصول دیجیتال", description: "تبدیل ایده به تجربهٔ کاربری روشن، قابل‌استفاده و قابل‌آزمون.", tag: "PRODUCT ENGINEERING" },
-  { number: "03", title: "زیرساخت و اتوماسیون", description: "ساخت ابزارهای توسعه، یکپارچه‌سازی سرویس‌ها و فرایندهای قابل‌اعتماد.", tag: "SYSTEMS" },
+  { number: "01", title: "FARASOO", description: "پلتفرم عمومی یادگیری، آکادمی پروژه‌محور و تحریریهٔ فناوری.", tag: "WEB · LEARNING", repository: "https://github.com/MRSIAVASSHIRBOT/FARASOO" },
+  { number: "02", title: "SIA", description: "همراه محلی Windows و Android با کنترل مالک و مرزهای دسترسی دستگاه.", tag: "DEVICE COMPANION", repository: "https://github.com/MRSIAVASSHIRBOT/SIA" },
+  { number: "03", title: "DANIK", description: "دستیار تلگرام و لایهٔ تعامل، فرمان‌ها، گفتگوها و Mini App.", tag: "TELEGRAM", repository: "https://github.com/MRSIAVASSHIRBOT/DANIK" },
+  { number: "04", title: "KHERADVAR", description: "هستهٔ هماهنگی، حافظه، دانش، سیاست‌ها و گردش‌کارهای اکوسیستم.", tag: "CONTROL PLANE", repository: "https://github.com/MRSIAVASSHIRBOT/KHERADVAR" },
 ];
 
 export function getArticleBySlug(slug: string | undefined): Article | undefined {
@@ -64,7 +65,7 @@ export function buildTelegramTeaser(article: Article, baseUrl: string): string {
     "ادامهٔ مطلب: " + siteUrl,
     sourcesText,
     "",
-    "فراسو | MR_SIAVASH_AI",
+    "فراسو | آریا، همکار هوش مصنوعی",
   ].join("\n");
 }
 

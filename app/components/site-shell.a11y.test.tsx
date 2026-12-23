@@ -46,11 +46,19 @@ describe("SiteShell accessibility contracts", () => {
 
     expect(markup).toContain('class="skip-link" href="#main-content"');
     expect(markup).toContain('id="primary-navigation" class="primary-nav" aria-label="ناوبری اصلی"');
+    expect(markup).toContain('class="menu-toggle"');
+    expect(markup).toContain('aria-controls="site-nav-drawer"');
+    expect(markup).toContain('id="site-nav-drawer"');
+    expect(markup).toContain('role="dialog" aria-modal="true"');
+    expect(markup).toContain("مسیرهای اصلی");
+    expect(markup).toContain("محیط‌ها و ابزارها");
+    expect(markup).toContain("فراسو و راهنما");
+
     expect(markup).toContain('id="main-content" tabindex="-1" class="site-main"');
     expect(markup).toContain("محتوای آزمون");
   });
 
-  it("gives icon controls accessible names and exposes the theme toggle state", () => {
+  it("keeps a single accessible dark/light control and removes the extra theme menu", () => {
     const markup = renderToStaticMarkup(
       <MemoryRouter initialEntries={["/"]}>
         <SiteShell><h1>محتوای آزمون</h1></SiteShell>
@@ -58,73 +66,78 @@ describe("SiteShell accessibility contracts", () => {
     );
 
     expect(markup).toContain('aria-label="حالت روشن"');
-    expect(markup).toContain('aria-label="انتخاب رنگ و سبک نمایش"');
-    expect(markup).toContain('aria-expanded="false"');
-    expect(markup).toContain('aria-controls="theme-options"');
+    expect(markup).toContain('class="icon-button mode-toggle"');
+    expect(markup).not.toContain("theme-picker");
+    expect(markup).not.toContain("theme-options");
+    expect(markup).not.toContain("انتخاب رنگ و سبک نمایش");
   });
 });
 
 describe("Fraso responsive and color-accessibility safeguards", () => {
-  it("anchors the mobile theme picker inside the viewport and keeps its options scrollable", () => {
-    const correctionBlock = css.slice(css.lastIndexOf("/* Fraso mobile and visual-identity corrections"));
-    expect(correctionBlock).toMatch(/\.theme-picker\s*\{[^}]*position:\s*relative/s);
-    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*inset-inline-start:\s*auto/s);
-    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*inset-inline-end:\s*auto/s);
-    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*left:\s*0/s);
-    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*right:\s*auto/s);
-    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*max-width:\s*calc\(100vw - 28px\)/s);
-    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*max-height:\s*min\(72vh, 520px\)/s);
-    expect(correctionBlock).toMatch(/\.theme-menu\s*\{[^}]*overflow-y:\s*auto/s);
+  it("keeps the header above page content without expensive decorative blur layers", () => {
+    expect(css).toMatch(/\.site-header\s*\{[^}]*z-index:\s*30/s);
+    expect(css).toMatch(/\.site-main,\s*\.site-footer\s*\{[^}]*z-index:\s*1/s);
+    expect(css).toMatch(/\.ambient\s*\{[^}]*display:\s*none/s);
+    expect(css).toMatch(/backdrop-filter:\s*none\s*!important/);
   });
 
-  it("keeps the mobile primary navigation visible and horizontally scrollable", () => {
-    const correctionBlock = css.slice(css.lastIndexOf("/* Fraso quality corrections"));
-    expect(correctionBlock).toMatch(/\.site-header\s*\{[^}]*flex-wrap:\s*wrap/s);
-    expect(correctionBlock).toMatch(/\.primary-nav\s*\{[^}]*display:\s*flex/s);
-    expect(correctionBlock).toMatch(/\.primary-nav\s*\{[^}]*overflow-x:\s*auto/s);
-    expect(correctionBlock).toMatch(/\.primary-nav \.nav-link\s*\{[^}]*min-height:\s*44px/s);
+  it("keeps the redesigned hero visual static and avoids blurred orbit effects", () => {
+    expect(css).toMatch(/\.hero-art\s*\{[^}]*background:\s*var\(--panel\)/s);
+    expect(css).toMatch(/\.orbit,\s*\.art-grid,\s*\.art-note,\s*\.art-coordinate\s*\{[^}]*display:\s*none/s);
+    expect(css).toMatch(/\.hero-art-symbol\s*\{[^}]*max-width:\s*480px/s);
+  });
+
+  it("uses a grouped hamburger drawer on smaller screens and keeps the drawer keyboard-accessible", () => {
+    const correctionBlock = css.slice(css.lastIndexOf("/* FARASOO responsive hamburger navigation"));
+    expect(correctionBlock).toMatch(/@media \(max-width: 1060px\)/);
+    expect(correctionBlock).toMatch(/\.primary-nav\s*\{\s*display:\s*none !important/s);
+    expect(correctionBlock).toMatch(/\.menu-toggle\s*\{[^}]*display:\s*inline-flex/s);
+    expect(correctionBlock).toMatch(/\.site-nav-drawer\.is-open/);
+    expect(correctionBlock).toMatch(/\.site-nav-groups\s*\{[^}]*grid-template-columns/s);
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
     expect(css).toMatch(/:where\(a, button, input, textarea, select, \[tabindex\]\):focus-visible/);
   });
-
-  it("keeps light-mode text, muted labels, and all four theme accents at WCAG AA contrast", () => {
-    const light = ruleBody('html[data-mode="light"]');
-    const lightBackground = cssColor(light, "--bg");
-    const lightText = cssColor(light, "--text");
-    const lightMuted = cssColor(light, "--muted");
-    const lightFaint = cssColor(light, "--faint");
-    const lightInk = cssColor(light, "--accent-ink");
-
-    expect(contrastRatio(lightText, lightBackground)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(lightMuted, lightBackground)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(lightFaint, lightBackground)).toBeGreaterThanOrEqual(4.5);
-
-    for (const theme of ["lagoon", "grove", "clay", "iris"]) {
-      const themeTokens = ruleBody(`html[data-mode="light"][data-theme="${theme}"]`);
-      const accent = cssColor(themeTokens, "--accent");
-      const accent2 = cssColor(themeTokens, "--accent2");
-      expect(contrastRatio(accent, lightBackground), `${theme} accent on light surface`).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(accent2, lightBackground), `${theme} accent2 on light surface`).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(lightInk, accent), `${theme} text on accent`).toBeGreaterThanOrEqual(4.5);
+  it("removes the retired multi-palette picker and theme attributes from shipped CSS", () => {
+    for (const selector of [
+      ".theme-picker", ".theme-trigger", ".theme-dot", ".theme-menu",
+      ".theme-option", ".theme-swatch", ".theme-check", ".swatch-grove",
+      ".swatch-clay", ".swatch-iris",
+    ]) {
+      expect(css).not.toContain(selector);
     }
+    expect(css).not.toContain("data-theme=");
+    expect(css).not.toContain("data-atmosphere");
   });
 
-  it("keeps dark-mode text and theme accents readable", () => {
+  it("keeps the editorial coral accent and text readable in light mode", () => {
+    const light = ruleBody('html[data-mode="light"]');
+    const background = cssColor(light, "--bg");
+    const textColor = cssColor(light, "--text");
+    const muted = cssColor(light, "--muted");
+    const faint = cssColor(light, "--faint");
+    const accent = cssColor(light, "--accent");
+    const accentInk = cssColor(light, "--accent-ink");
+
+    expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(faint, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(accent, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(accentInk, accent)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps the single turquoise accent and text readable in dark mode", () => {
     const dark = ruleBody('html[data-mode="dark"]');
-    const darkBackground = cssColor(dark, "--bg");
-    const darkText = cssColor(dark, "--text");
-    const darkMuted = cssColor(dark, "--muted");
-    const darkFaint = cssColor(dark, "--faint");
-    const darkInk = cssColor(dark, "--accent-ink");
+    const background = cssColor(dark, "--bg");
+    const textColor = cssColor(dark, "--text");
+    const muted = cssColor(dark, "--muted");
+    const faint = cssColor(dark, "--faint");
+    const accent = cssColor(dark, "--accent");
+    const accentInk = cssColor(dark, "--accent-ink");
 
-    expect(contrastRatio(darkText, darkBackground)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(darkMuted, darkBackground)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(darkFaint, darkBackground)).toBeGreaterThanOrEqual(4.5);
-
-    for (const theme of ["lagoon", "grove", "clay", "iris"]) {
-      const themeTokens = ruleBody(`html[data-theme="${theme}"]`);
-      const accent = cssColor(themeTokens, "--accent");
-      expect(contrastRatio(darkInk, accent), `${theme} text on accent`).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(faint, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(accent, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(accentInk, accent)).toBeGreaterThanOrEqual(4.5);
   });
 });

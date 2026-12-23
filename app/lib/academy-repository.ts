@@ -232,3 +232,31 @@ export async function getPublishedLessonBySlug(
     readTime: Math.max(1, Math.ceil(wordCount / 200)) + " دقیقه",
   };
 }
+
+
+export type PublishedLessonPath = {
+  courseSlug: string;
+  lessonSlug: string;
+};
+
+/** Lists only lesson URLs whose course and lesson are public and whose body is non-empty. */
+export async function listPublishedLessonPaths(
+  db: EditorialD1,
+): Promise<PublishedLessonPath[]> {
+  const result = await db
+    .prepare(
+      "SELECT c.slug AS course_slug, l.slug AS lesson_slug " +
+        "FROM lessons AS l INNER JOIN courses AS c ON c.id = l.course_id " +
+        "WHERE c.status = 'published' AND l.status = 'published' " +
+        "AND length(trim(l.body_markdown)) > 0 " +
+        "ORDER BY c.sort_order ASC, l.sort_order ASC",
+    )
+    .all<{ course_slug: string; lesson_slug: string }>();
+
+  return result.results
+    .filter((row) =>
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.course_slug) &&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.lesson_slug),
+    )
+    .map((row) => ({ courseSlug: row.course_slug, lessonSlug: row.lesson_slug }));
+}

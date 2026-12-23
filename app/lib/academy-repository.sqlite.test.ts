@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   getPublishedCourseBySlug,
   listPublishedCourses,
+  listPublishedLessonPaths,
   type PublishedCourse,
 } from "./academy-repository";
 import type { EditorialD1 } from "./editorial-repository";
@@ -77,6 +78,18 @@ describe("academy repository against SQLite migrations", () => {
     });
     expect(course?.prerequisites).toContain("آشنایی مقدماتی با رایانه");
     expect(course?.outcomes).toContain("نوشتن برنامه‌های خوانا با Python");
+  });
+
+  it("lists only published lesson paths with non-empty bodies in published courses", async () => {
+    sqlite.prepare("UPDATE lessons SET status = 'published', body_markdown = ? WHERE id = ?")
+      .run("متن واقعی درس", "software-lesson-1");
+    sqlite.prepare("UPDATE lessons SET status = 'published', body_markdown = '' WHERE id = ?")
+      .run("software-lesson-2");
+    sqlite.prepare("UPDATE lessons SET status = 'draft', body_markdown = ? WHERE id = ?")
+      .run("محتوای پیش‌نویس", "software-lesson-3");
+
+    const paths = await listPublishedLessonPaths(createD1Adapter(sqlite));
+    expect(paths).toEqual([{ courseSlug: "software", lessonSlug: "problem-framing" }]);
   });
 
   it("does not return unpublished courses or malformed slugs", async () => {

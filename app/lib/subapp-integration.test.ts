@@ -1,12 +1,15 @@
 import { readFile, readdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { Script } from "node:vm";
+import { createSitemapXml, SITEMAP_STATIC_PUBLIC_PATHS } from "./sitemap";
+import { SITE_CONFIG } from "./site-config";
 
 const publicRoot = new URL("../../public/", import.meta.url);
 const subAppRoot = new URL("mr-siavash-ai/", publicRoot);
-const productionOrigin = "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev";
+const productionOrigin = SITE_CONFIG.origin;
 const oldOrigin = "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI";
 
-describe("hosted MR_SIAVASH_AI sub-application", () => {
+describe("classic integrated FARASOO sub-application", () => {
   it("ships every HTML page with a return link to the Fraso host", async () => {
     const paths = await readdir(subAppRoot, { recursive: true });
     const pages = paths.filter((path) => path.endsWith(".html"));
@@ -22,6 +25,38 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     }
   });
 
+  it("shows the current ecosystem names and preserves legacy technical identifiers", async () => {
+    const [projectsPage, identityPage, catalogText, manifestText, integrationScript, integrationCss] = await Promise.all([
+      readFile(new URL("projects.html", subAppRoot), "utf8"),
+      readFile(new URL("identity.html", subAppRoot), "utf8"),
+      readFile(new URL("project-catalog.json", subAppRoot), "utf8"),
+      readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"),
+      readFile(new URL("fraso-integration.js", subAppRoot), "utf8"),
+      readFile(new URL("fraso-integration.css", subAppRoot), "utf8"),
+    ]);
+    const catalog = JSON.parse(catalogText);
+    const manifest = JSON.parse(manifestText);
+    const names = catalog.projects.map((project: { name: string }) => project.name).sort();
+
+    expect(names).toEqual(["DANIK", "FARASOO", "KHERADVAR", "SIA"]);
+    for (const name of names) {
+      expect(projectsPage).toContain("<h3>" + name + "</h3>");
+      expect(identityPage).toContain("<h3>" + name + "</h3>");
+    }
+    expect(projectsPage).toContain("@MR_SIAVASH_EL_AI_BOT");
+    expect(catalog.projects.find((project: { id: string }) => project.id === "telegram")?.bot_username)
+      .toBe("@MR_SIAVASH_EL_AI_BOT");
+    expect(manifest.name).toContain("FARASOO");
+    expect(integrationScript).toContain("NodeFilter.SHOW_TEXT");
+    expect(integrationScript).toContain("MR_SIAVASH_EL_AI(?!_BOT)");
+    expect("@MR_SIAVASH_EL_AI_BOT".replace(/MR_SIAVASH_EL_AI(?!_BOT)/g, "DANIK")).toBe("@MR_SIAVASH_EL_AI_BOT");
+    expect("MR_SIAVASH_EL_AI".replace(/MR_SIAVASH_EL_AI(?!_BOT)/g, "DANIK")).toBe("DANIK");
+
+    expect(() => new Script(integrationScript, { filename: "fraso-integration.js" })).not.toThrow();
+    expect(integrationCss).toContain("--accent: #ff7959");
+    expect(integrationCss).toContain("--accent: #b83d27");
+  });
+
   it("uses the hosted origin for the home page canonical and social preview URLs", async () => {
     const page = await readFile(new URL("index.html", subAppRoot), "utf8");
     expect(page).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/">`);
@@ -33,7 +68,7 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
     const worker = await readFile(new URL("sw.js", subAppRoot), "utf8");
     const manifest = JSON.parse(await readFile(new URL("manifest.webmanifest", subAppRoot), "utf8"));
 
-    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v112"');
+    expect(worker).toContain('CACHE_NAME = CACHE_PREFIX + "v113"');
     expect(worker).toContain('"./fraso-integration.css"');
     expect(worker).toContain('"./fraso-integration.js"');
     expect(worker).toContain('"./news/"');
@@ -88,13 +123,13 @@ describe("hosted MR_SIAVASH_AI sub-application", () => {
   });
 
   it("publishes a unified sitemap for the host site and imported pages", async () => {
-    const [robots, sitemap] = await Promise.all([
-      readFile(new URL("robots.txt", publicRoot), "utf8"),
-      readFile(new URL("sitemap.xml", publicRoot), "utf8"),
-    ]);
+    const robots = await readFile(new URL("robots.txt", publicRoot), "utf8");
+    const sitemap = createSitemapXml(productionOrigin, SITEMAP_STATIC_PUBLIC_PATHS);
     expect(robots).toContain(`${productionOrigin}/sitemap.xml`);
-    expect(sitemap).toContain(`${productionOrigin}/`);
-    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/`);
-    expect(sitemap).toContain(`${productionOrigin}/mr-siavash-ai/kali-linux`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/search</loc>`);
   });
 });

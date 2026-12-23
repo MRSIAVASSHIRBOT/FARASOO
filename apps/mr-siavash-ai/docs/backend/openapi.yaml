@@ -1,0 +1,1812 @@
+openapi: 3.1.0
+info:
+  title: MR_SIAVASH_AI Platform API
+  version: 0.1.0
+  summary: API contract for the MR_SIAVASH_AI Cloudflare gateway.
+  description: |
+    API design contract and partial route contract. The production Worker serves health,
+    knowledge-fallback assistant, support ticket, and administrator routes; the isolated
+    preview runs current source. This document is not a complete inventory of deployed
+    routes. Verify environment status in cloudflare/gateway/README.md.
+servers:
+  - url: https://api.example.invalid/v1
+    description: Placeholder only; use cloudflare/gateway/README.md for verified environment URLs and deployment state.
+tags:
+  - name: System
+  - name: Modules
+  - name: Workspace
+  - name: Identity
+  - name: AI
+  - name: Support
+  - name: Admin
+  - name: Content
+  - name: Analytics
+paths:
+  /health/live:
+    get:
+      tags: [System]
+      operationId: getLiveness
+      summary: Check whether the Worker request process is responding
+      security: []
+      responses:
+        "200":
+          description: The Worker is responding; this does not assert database readiness.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Liveness"
+  /health/ready:
+    get:
+      tags: [System]
+      operationId: getReadiness
+      summary: Check database readiness and public support feature gates
+      security: []
+      responses:
+        "200":
+          description: Required D1 tables are ready. Public support may still be disabled if retention is not configured.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+        "503":
+          description: D1 is unavailable or a required migration is missing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+  /analytics/events:
+    post:
+      tags: [Analytics]
+      operationId: recordPrivacySafeAnalyticsAggregate
+      summary: Record one consented anonymous analytics event
+      description: |
+        Requires explicit opt-in consent on each event. The request accepts only
+        a fixed event enum and fixed route enum with no additional properties.
+        The payload is capped at 2 KiB. The Worker stores only a daily aggregate
+        counter keyed by date, event type, and route. It does not store user,
+        device, session, referrer, user-agent, raw IP, or free-text fields in the
+        analytics table. IP-derived rate-limit buckets are stored separately
+        using the existing short-lived hashed limiter.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrivacySafeAnalyticsEvent"
+      responses:
+        "202":
+          description: The aggregate counter was incremented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacySafeAnalyticsAccepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/analytics/daily:
+    get:
+      tags: [Analytics, Admin]
+      operationId: getPrivacySafeDailyAnalytics
+      summary: Read aggregated consented analytics
+      description: |
+        Access-protected read-only aggregate report. Supports a bounded 1–90 day
+        range and returns at most 6,750 fixed dimension rows. No identity or raw
+        event payload can be returned by this endpoint.
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 90, default: 30 }
+      responses:
+        "200":
+          description: Bounded daily aggregate records.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacySafeAnalyticsDaily"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /assistant/chat:
+    post:
+      tags: [AI]
+      operationId: createAssistantChatResponse
+      summary: Generate a knowledge-grounded assistant answer
+      description: |
+        Accepts one current question and optional untrusted prior history. The Worker
+        retains only prior user-role turns, clips each to 800 characters, and uses at
+        most the latest six. The complete UTF-8 JSON body is limited to 12 KiB.
+        A configured Workers AI provider may generate the answer; otherwise the
+        service returns verified knowledge. No consumer account or durable session
+        is created. The endpoint does not execute tools or actions.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantChatRequest"
+      responses:
+        "200":
+          description: Grounded model output or verified knowledge fallback.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantChatResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /assistant/chat/stream:
+    post:
+      tags: [AI]
+      operationId: createAssistantChatStream
+      summary: Stream a grounded assistant response as server-sent events
+      description: |
+        Uses the same bounded request envelope, source grounding, history filtering,
+        provider selection, and rate limit as JSON chat. A successful AI response is
+        emitted as server-sent events: meta, token, error, and done. The gateway caps
+        streamed text at 12,000 characters. If no verified source exists or streaming
+        is unavailable, it returns the bounded JSON fallback response. Provider-side
+        inference cannot be cancelled by the Workers AI binding; client disconnects
+        cancel the response reader where supported.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantChatRequest"
+      responses:
+        "200":
+          description: SSE stream for a grounded answer, or JSON fallback when streaming is unavailable.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: UTF-8 SSE frames containing meta, token, error and done events.
+                example: "event: meta\ndata: {\"mode\":\"ai_streaming\"}\n\nevent: token\ndata: {\"content\":\"Hello\"}\n\nevent: done\ndata: {\"request_id\":\"123e4567-e89b-42d3-a456-426614174000\"}\n\n"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantChatResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      operationId: getAdminDashboard
+      summary: Read aggregate support and retention metrics
+      description: |
+        Access-protected administrator endpoint. The Worker independently validates
+        the Cloudflare Access JWT. Returns aggregates only, not ticket bodies,
+        contact details, credentials or raw logs.
+      security:
+        - cloudflareAccess: []
+      responses:
+        "200":
+          description: Aggregate support and Gateway metrics.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [tickets, messages, rateLimits, audit, retention, request_id]
+                properties:
+                  tickets:
+                    type: object
+                    additionalProperties: false
+                    required: [total, open, in_progress, waiting_user, resolved]
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                      open: { type: integer, minimum: 0 }
+                      in_progress: { type: integer, minimum: 0 }
+                      waiting_user: { type: integer, minimum: 0 }
+                      resolved: { type: integer, minimum: 0 }
+                  messages:
+                    type: object
+                    additionalProperties: false
+                    required: [total]
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                  rateLimits:
+                    type: object
+                    additionalProperties: false
+                    required: [active]
+                    properties:
+                      active: { type: integer, minimum: 0 }
+                  audit:
+                    type: object
+                    additionalProperties: false
+                    required: [total]
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                  retention:
+                    type: object
+                    additionalProperties: false
+                    required: [days, lastCompletedAt]
+                    properties:
+                      days: { type: [integer, "null"], minimum: 1, maximum: 365 }
+                      lastCompletedAt: { type: [string, "null"], format: date-time }
+                  request_id: { type: string, format: uuid }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/services:
+    get:
+      tags: [Admin]
+      operationId: getAdminServiceStatus
+      summary: Read Gateway dependency and configuration status
+      description: |
+        Access-protected, read-only status for D1, schema readiness, Workers AI binding
+        presence and support-retention configuration. This response never exposes
+        Cloudflare binding values, API keys, tokens, or other secret material. The
+        Workers AI status means the binding exists; it is not an inference health check.
+      security:
+        - cloudflareAccess: []
+      responses:
+        "200":
+          description: Bounded status summary for the four Gateway services.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [services, request_id]
+                properties:
+                  services:
+                    type: array
+                    minItems: 4
+                    maxItems: 4
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, label, status]
+                      properties:
+                        id:
+                          type: string
+                          enum: [database, schema, workers_ai, support_retention]
+                        label:
+                          type: string
+                        status:
+                          type: string
+                          enum: [ready, unavailable, migration_required, configured, not_configured]
+                        retention_days:
+                          type: [integer, "null"]
+                          minimum: 30
+                          maximum: 365
+                  request_id:
+                    type: string
+                    format: uuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/audit-events:
+    get:
+      tags: [Admin]
+      operationId: listAdminAuditEvents
+      summary: List recent append-only administrator events
+      description: |
+        Access-protected, bounded keyset pagination. Round-trip next_cursor without
+        modifying it. The response contains controlled metadata only, never ticket
+        message bodies, bearer tokens or secret values.
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          description: Page size (default 30).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+        - in: query
+          name: cursor
+          description: Keyset cursor previously returned as next_cursor.
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        "200":
+          description: A bounded page of recent administrator audit events.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [events, count, has_more, next_cursor, request_id]
+                properties:
+                  events:
+                    type: array
+                    maxItems: 50
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, event_id, actor_email, action, target_type, target_id, outcome, summary, created_at]
+                      properties:
+                        id: { type: integer, minimum: 1 }
+                        event_id: { type: string, format: uuid }
+                        actor_email: { type: string, format: email, maxLength: 254 }
+                        action:
+                          type: string
+                          enum: [support.ticket.reply, support.ticket.status_changed]
+                        target_type: { type: string, const: support_ticket }
+                        target_id: { type: string, format: uuid }
+                        outcome: { type: string, const: success }
+                        summary: { type: string, minLength: 1, maxLength: 160 }
+                        created_at: { type: string, format: date-time }
+                  count: { type: integer, minimum: 0, maximum: 50 }
+                  has_more: { type: boolean }
+                  next_cursor: { type: [string, "null"], maxLength: 128 }
+                  request_id: { type: string, format: uuid }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /content:
+    get:
+      tags: [Content]
+      operationId: listPublishedContent
+      summary: List published content only
+      description: |
+        Public, rate-limited catalog. Draft, review, approved and archived entries
+        are excluded by the Worker query. Collection results omit the body.
+      security: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 30
+            default: 20
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [article, lesson, research-note, project-showcase, tool-guide]
+        - in: query
+          name: category
+          schema:
+            type: string
+            pattern: "^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$"
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 160
+      responses:
+        "200":
+          description: A bounded collection of published metadata; body fields are omitted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /content/{slug}:
+    parameters:
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: "^[a-z0-9](?:[a-z0-9-]{1,98}[a-z0-9])$"
+    get:
+      tags: [Content]
+      operationId: getPublishedContent
+      summary: Read one published content item
+      security: []
+      responses:
+        "200":
+          description: Published content and its text body.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  request_id:
+                    type: string
+                    format: uuid
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/content:
+    get:
+      tags: [Admin]
+      operationId: listAdminContent
+      summary: List editorial entries across workflow states
+      description: Access-protected editorial queue. Supports bounded filters and keyset pagination.
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [draft, review, approved, published, archived]
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [article, lesson, research-note, project-showcase, tool-guide]
+        - in: query
+          name: category
+          schema:
+            type: string
+            maxLength: 40
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 160
+      responses:
+        "200":
+          description: Bounded editorial queue; body text is omitted from list items.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      tags: [Admin]
+      operationId: createContentDraft
+      summary: Create a validated content draft
+      description: New entries are always created as draft. Direct publication is rejected.
+      security:
+        - cloudflareAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentCreate"
+      responses:
+        "201":
+          description: Draft, first revision and audit event created atomically.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          $ref: "#/components/responses/ContentPayloadTooLarge"
+        "409":
+          description: Slug or content identity conflict.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /admin/content/{entryId}:
+    parameters:
+      - in: path
+        name: entryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Admin]
+      operationId: getAdminContentEntry
+      summary: Read an editorial entry including its body
+      security:
+        - cloudflareAccess: []
+      responses:
+        "200":
+          description: Editorial entry in any workflow state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  request_id:
+                    type: string
+                    format: uuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Admin]
+      operationId: updateAdminContentEntry
+      summary: Update an entry or advance its editorial workflow
+      description: |
+        Requires expected_version for optimistic concurrency. Status transitions are
+        constrained. Publishing requires approved status and confirm_publish=true.
+        Modifying an already published entry also requires explicit confirmation.
+        The update, revision snapshot and metadata-only audit are written in one D1 batch.
+      security:
+        - cloudflareAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentUpdate"
+      responses:
+        "200":
+          description: Updated entry and new revision.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, changed, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  changed:
+                    type: boolean
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/ContentPayloadTooLarge"
+        "409":
+          description: Workflow transition, approval or expected-version conflict.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /admin/content/{entryId}/revisions:
+    parameters:
+      - in: path
+        name: entryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Admin]
+      operationId: listContentRevisions
+      summary: List immutable snapshots for an editorial entry
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            pattern: "^\\d{1,6}$"
+      responses:
+        "200":
+          description: Append-only revision snapshots.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentRevisionCollection"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/content-audit:
+    get:
+      tags: [Admin]
+      operationId: listContentAuditEvents
+      summary: List metadata-only content administration audit events
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        "200":
+          description: Bounded metadata-only editorial audit history.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentAuditCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /modules:
+    get:
+      tags: [Modules]
+      operationId: listModules
+      summary: List public module metadata
+      security: []
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+            maxLength: 40
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 512
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Public module metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModuleCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /auth/login:
+    get:
+      tags: [Identity]
+      operationId: beginConsumerLogin
+      summary: Begin the configured identity-provider authorization flow
+      description: |
+        PLANNED ONLY — not implemented or deployed. The Worker selects a single
+        approved provider and exact issuer from server configuration, creates
+        transaction-bound one-time state and nonce values, uses Authorization
+        Code with PKCE S256, and redirects to that provider. No provider is
+        currently selected. Never accept a callback-selected issuer.
+      x-implementation-status: planned-not-live
+      security: []
+      responses:
+        "302":
+          description: Redirect to the configured identity provider.
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /auth/callback:
+    get:
+      tags: [Identity]
+      operationId: completeConsumerLogin
+      summary: Validate the identity-provider callback
+      description: |
+        PLANNED ONLY — not implemented or deployed. Validate one-time state,
+        nonce, PKCE S256 exchange, exact configured issuer, audience, signature,
+        expiry, not-before and subject. Validate nonce before using any token.
+        Consume the transaction once and reject replay. Create or resolve an
+        internal principal only after full verification; never accept an owner
+        ID from browser input. Callback parameters and provider tokens must
+        not be logged. Follow IETF RFC 9700; if multiple issuers are introduced,
+        implement RFC 9207 issuer identification or distinct redirect URIs.
+      x-implementation-status: planned-not-live
+      security: []
+      parameters:
+        - in: query
+          name: code
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+        - in: query
+          name: state
+          required: true
+          schema: { type: string, minLength: 32, maxLength: 512 }
+      responses:
+        "302":
+          description: Redirect to a same-origin post-login destination after successful validation.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /auth/session:
+    get:
+      tags: [Identity]
+      operationId: getConsumerSession
+      summary: Read the current consumer session state
+      description: |
+        PLANNED ONLY — not implemented or deployed. Reads an opaque server-side
+        session identified only by the Secure, HttpOnly cookie. Responses are
+        no-store. The CSRF token is short-lived and held in memory by the client;
+        it is not an authentication credential.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      responses:
+        "200":
+          description: Current authenticated principal and session metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsumerSession"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /auth/logout:
+    post:
+      tags: [Identity]
+      operationId: endConsumerSession
+      summary: Revoke the current consumer session
+      description: |
+        PLANNED ONLY — not implemented or deployed. Requires same-origin
+        cookie authentication and a synchronizer CSRF token. Revokes the
+        server-side session and expires the session cookie.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string, minLength: 32, maxLength: 512 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmptyRequest"
+      responses:
+        "204":
+          description: Session revoked and cookie expired.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: CSRF validation failed.
+  /me/profile:
+    get:
+      tags: [Identity]
+      operationId: getMyProfile
+      summary: Read the authenticated user's minimal private profile
+      description: |
+        PLANNED ONLY — not implemented or deployed. The principal is derived
+        from the verified server-side session. The response contains only
+        user-selected display preferences, not provider tokens or unnecessary
+        identity claims.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      responses:
+        "200":
+          description: Minimal private profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsumerProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      tags: [Identity]
+      operationId: updateMyProfile
+      summary: Update allowed fields in the authenticated user's profile
+      description: |
+        PLANNED ONLY — not implemented or deployed. Only explicitly allowlisted
+        fields may be changed. Unknown fields and client-supplied principal IDs
+        are rejected. Requires same-origin CSRF validation.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string, minLength: 32, maxLength: 512 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsumerProfilePatch"
+      responses:
+        "200":
+          description: Updated minimal private profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsumerProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: CSRF validation failed.
+  /me/tasks:
+    get:
+      tags: [Workspace]
+      operationId: listMyTasks
+      x-implementation-status: planned-not-live
+      summary: List tasks belonging to the authenticated user
+      security:
+        - cookieSession: []
+      parameters:
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 512
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Tasks visible to the authenticated principal only.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskCollection"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    post:
+      tags: [Workspace]
+      operationId: createMyTask
+      summary: Create a task for the authenticated user
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreate"
+      responses:
+        "201":
+          description: Task created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Idempotency key was reused with a different request body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /me/tasks/{taskId}:
+    parameters:
+      - in: path
+        name: taskId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Workspace]
+      operationId: updateMyTask
+      summary: Update a task owned by the authenticated user
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Workspace]
+      operationId: deleteMyTask
+      summary: Delete a task owned by the authenticated user
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      responses:
+        "204":
+          description: Task deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /support/tickets:
+    post:
+      tags: [Support]
+      operationId: createSupportTicket
+      summary: Create a support ticket with explicit privacy acknowledgement
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupportTicketRequest"
+      responses:
+        "201":
+          description: Ticket created; the private bearer token is returned once.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateSupportTicketResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /support/tickets/{code}:
+    parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+          pattern: "^MS-[A-F0-9]{16}$"
+    get:
+      tags: [Support]
+      operationId: getMySupportTicket
+      summary: Read a ticket using its private one-time bearer credential
+      security:
+        - ticketToken: []
+      responses:
+        "200":
+          description: Ticket and conversation visible to the bearer-token holder.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicketThread"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /support/tickets/{code}/messages:
+    parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+          pattern: "^MS-[A-F0-9]{16}$"
+    post:
+      tags: [Support]
+      operationId: replyToMySupportTicket
+      summary: Add a user reply using the ticket's private bearer credential
+      security:
+        - ticketToken: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Stable UUID reused only when retrying the exact same reply after an ambiguous network outcome.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportReply"
+      responses:
+        "201":
+          description: New reply accepted.
+        "200":
+          description: Exact replay of a reply accepted within the idempotency retention window.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The same idempotency key was already used with a different reply.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+components:
+  securitySchemes:
+    cloudflareAccess:
+      type: apiKey
+      in: header
+      name: Cf-Access-Jwt-Assertion
+      description: |
+        Cloudflare Access JWT assertion. The Worker independently verifies the
+        signature, issuer, audience, expiry and configured administrator allowlist.
+    cookieSession:
+      type: apiKey
+      in: cookie
+      name: __Host-mr_session
+      description: |
+        PLANNED ONLY — opaque random session identifier backed by server-side state.
+        The cookie must be Secure, HttpOnly, SameSite=Lax (or stricter), Path=/, and
+        omit Domain to satisfy the __Host- prefix. Never place provider tokens or
+        session credentials in browser storage, URLs, analytics, or logs.
+    ticketToken:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: |
+        Ticket-specific random secret returned once at creation. Store only its hash;
+        send it in the Authorization header and never in a URL or browser storage.
+  schemas:
+    EmptyRequest:
+      type: object
+      additionalProperties: false
+      maxProperties: 0
+    ConsumerSession:
+      type: object
+      additionalProperties: false
+      required: [authenticated, principal, expires_at, csrf_token, request_id]
+      properties:
+        authenticated:
+          type: boolean
+          const: true
+        principal:
+          type: object
+          additionalProperties: false
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+        expires_at: { type: string, format: date-time }
+        csrf_token: { type: string, minLength: 32, maxLength: 512 }
+        request_id: { type: string, format: uuid }
+    ConsumerProfile:
+      type: object
+      additionalProperties: false
+      required: [profile, request_id]
+      properties:
+        profile:
+          type: object
+          additionalProperties: false
+          required: [display_name, locale, created_at, updated_at]
+          properties:
+            display_name: { type: [string, "null"], maxLength: 48 }
+            locale: { type: string, enum: [fa, en] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        request_id: { type: string, format: uuid }
+    ConsumerProfilePatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        display_name: { type: [string, "null"], maxLength: 48 }
+        locale: { type: string, enum: [fa, en] }
+    CreateSupportTicketRequest:
+      type: object
+      additionalProperties: false
+      required: [category, subject, message, consent]
+      properties:
+        category:
+          type: string
+          enum: [question, suggestion, complaint, bug, other]
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 120
+        message:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        contact_email:
+          type: [string, "null"]
+          format: email
+          maxLength: 254
+        website:
+          type: string
+          maxLength: 200
+          description: Honeypot field; must remain empty.
+        consent:
+          type: boolean
+          const: true
+          description: Required acknowledgement of the published support privacy and retention notice.
+    CreateSupportTicketResponse:
+      type: object
+      required: [ticket, notice, request_id]
+      properties:
+        ticket:
+          type: object
+          required: [id, code, token, status, retention_days]
+          properties:
+            id:
+              type: string
+              format: uuid
+            code:
+              type: string
+              pattern: "^MS-[A-F0-9]{16}$"
+            token:
+              type: string
+              pattern: "^[a-f0-9]{64}$"
+            status:
+              type: string
+              const: open
+            retention_days:
+              type: integer
+              minimum: 30
+              maximum: 365
+        notice:
+          type: string
+        request_id:
+          type: string
+    SupportReply:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 4000
+    SupportTicket:
+      type: object
+      required: [id, code, category, subject, status, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: "^MS-[A-F0-9]{16}$"
+        category:
+          type: string
+          enum: [question, suggestion, complaint, bug, other]
+        subject:
+          type: string
+          maxLength: 120
+        status:
+          type: string
+          enum: [open, in_progress, waiting_user, resolved]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    SupportMessage:
+      type: object
+      required: [sender_role, body, created_at]
+      properties:
+        sender_role:
+          type: string
+          enum: [user, assistant, admin]
+        body:
+          type: string
+          maxLength: 4000
+        created_at:
+          type: string
+          format: date-time
+    SupportTicketStatusEvent:
+      type: object
+      required: [to_status, created_at]
+      properties:
+        from_status:
+          type: string
+          nullable: true
+          enum: [open, in_progress, waiting_user, resolved]
+        to_status:
+          type: string
+          enum: [open, in_progress, waiting_user, resolved]
+        created_at:
+          type: string
+          format: date-time
+    SupportTicketThread:
+      type: object
+      required: [ticket, messages, status_history]
+      properties:
+        ticket:
+          $ref: "#/components/schemas/SupportTicket"
+        messages:
+          type: array
+          maxItems: 1000
+          items:
+            $ref: "#/components/schemas/SupportMessage"
+        status_history:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/SupportTicketStatusEvent"
+    Liveness:
+      type: object
+      additionalProperties: false
+      required: [status, service, request_id]
+      properties:
+        status:
+          type: string
+          const: ok
+        service:
+          type: string
+          const: mr-siavash-ai-gateway
+        request_id:
+          type: string
+          format: uuid
+    Readiness:
+      type: object
+      additionalProperties: false
+      required: [status, service, dependencies, features, request_id]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        service:
+          type: string
+          const: mr-siavash-ai-gateway
+        dependencies:
+          type: object
+          additionalProperties: false
+          required: [database]
+          properties:
+            database:
+              type: string
+              enum: [ready, unavailable]
+        features:
+          type: object
+          additionalProperties: false
+          required: [publicSupport, supportTracking, supportConsentRequired, supportRetentionDays]
+          properties:
+            publicSupport:
+              type: boolean
+            supportTracking:
+              type: boolean
+            supportConsentRequired:
+              type: boolean
+              const: true
+            supportRetentionDays:
+              type: [integer, "null"]
+              minimum: 30
+              maximum: 365
+        request_id:
+          type: string
+          format: uuid
+    AssistantChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        history:
+          type: array
+          description: Untrusted conversational context. Only user-role entries are retained; at most the latest six are used and each content value is clipped to 800 characters.
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant, system]
+              content:
+                type: string
+                minLength: 1
+                maxLength: 8000
+    AssistantSource:
+      type: object
+      additionalProperties: false
+      required: [title, href]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        href:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          description: Relative same-site path to a verified knowledge source.
+    AssistantChatResponse:
+      type: object
+      additionalProperties: false
+      required: [answer, sources, handoff, mode, request_id]
+      properties:
+        answer:
+          type: string
+          minLength: 1
+          maxLength: 3000
+        sources:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/AssistantSource"
+        handoff:
+          type: boolean
+        mode:
+          type: string
+          enum: [ai_grounded, knowledge_fallback]
+        request_id:
+          type: string
+          format: uuid
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, apiVersion]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        apiVersion:
+          type: string
+          const: "v1"
+    Module:
+      type: object
+      additionalProperties: false
+      required: [id, title, category, availability]
+      properties:
+        id:
+          type: string
+          pattern: "^[a-z0-9-]{2,64}$"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        category:
+          type: string
+          minLength: 1
+          maxLength: 40
+        availability:
+          type: string
+          enum: [available, preview, planned]
+        summary:
+          type: string
+          maxLength: 280
+    ModuleCollection:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/Module"
+        nextCursor:
+          type: [string, "null"]
+          maxLength: 512
+    ContentEntry:
+      type: object
+      additionalProperties: false
+      required: [id, slug, content_type, status, title, summary, body, locale, category, tags, canonical_url, published_at, created_at, updated_at, version]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        status:
+          type: string
+          enum: [draft, review, approved, published, archived]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, minLength: 1, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        published_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        version: { type: integer, minimum: 1 }
+    ContentSummary:
+      type: object
+      additionalProperties: false
+      required: [id, slug, content_type, status, title, summary, locale, category, tags, canonical_url, published_at, created_at, updated_at, version]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        status:
+          type: string
+          enum: [draft, review, approved, published, archived]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        published_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        version: { type: integer, minimum: 1 }
+    ContentCollection:
+      type: object
+      additionalProperties: false
+      required: [items, count, has_more, next_cursor, request_id]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentSummary"
+        count: { type: integer, minimum: 0, maximum: 50 }
+        has_more: { type: boolean }
+        next_cursor: { type: [string, "null"], maxLength: 160 }
+        request_id: { type: string, format: uuid }
+    ContentCreate:
+      type: object
+      additionalProperties: false
+      required: [slug, content_type, title, body, category]
+      properties:
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, minLength: 1, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en], default: fa }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        status:
+          type: string
+          const: draft
+          description: New entries can only be created as drafts.
+    ContentUpdate:
+      type: object
+      additionalProperties: false
+      required: [expected_version]
+      properties:
+        expected_version: { type: integer, minimum: 1 }
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, minLength: 1, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        status:
+          type: string
+          enum: [draft, review, approved, published, archived]
+        confirm_publish:
+          type: boolean
+          description: Must be true when publishing or modifying an already published entry.
+    ContentRevision:
+      type: object
+      additionalProperties: false
+      required: [revision_no, action, content_type, status, slug, title, summary, body, locale, category, tags_json, canonical_url, published_at, actor_email, request_id, created_at, tags]
+      properties:
+        revision_no: { type: integer, minimum: 1 }
+        action: { type: string, enum: [created, updated, status_changed] }
+        content_type: { type: string, enum: [article, lesson, research-note, project-showcase, tool-guide] }
+        status: { type: string, enum: [draft, review, approved, published, archived] }
+        slug: { type: string, maxLength: 100 }
+        title: { type: string, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, maxLength: 40 }
+        tags_json: { type: string, maxLength: 2048 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        published_at: { type: [string, "null"], format: date-time }
+        actor_email: { type: string, format: email, maxLength: 254 }
+        request_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, maxLength: 32 }
+    ContentRevisionCollection:
+      type: object
+      additionalProperties: false
+      required: [revisions, count, has_more, next_cursor, request_id]
+      properties:
+        revisions:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentRevision"
+        count: { type: integer, minimum: 0, maximum: 50 }
+        has_more: { type: boolean }
+        next_cursor: { type: [string, "null"], maxLength: 6 }
+        request_id: { type: string, format: uuid }
+    ContentAuditEvent:
+      type: object
+      additionalProperties: false
+      required: [id, event_id, actor_email, action, target_type, target_id, from_status, to_status, revision_no, request_id, summary, created_at]
+      properties:
+        id: { type: integer, minimum: 1 }
+        event_id: { type: string, format: uuid }
+        actor_email: { type: string, format: email, maxLength: 254 }
+        action: { type: string, enum: [content.created, content.updated, content.status_changed, content.published] }
+        target_type: { type: string, const: content_entry }
+        target_id: { type: string, format: uuid }
+        from_status: { type: [string, "null"], enum: [draft, review, approved, published, archived, null] }
+        to_status: { type: string, enum: [draft, review, approved, published, archived] }
+        revision_no: { type: integer, minimum: 1 }
+        request_id: { type: string, format: uuid }
+        summary: { type: string, minLength: 1, maxLength: 160 }
+        created_at: { type: string, format: date-time }
+    ContentAuditCollection:
+      type: object
+      additionalProperties: false
+      required: [events, count, has_more, next_cursor, request_id]
+      properties:
+        events:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentAuditEvent"
+        count: { type: integer, minimum: 0, maximum: 50 }
+        has_more: { type: boolean }
+        next_cursor: { type: [string, "null"], maxLength: 128 }
+        request_id: { type: string, format: uuid }
+    PrivacySafeAnalyticsEvent:
+      type: object
+      additionalProperties: false
+      required: [consent, event, route]
+      properties:
+        consent:
+          type: boolean
+          const: true
+        event:
+          type: string
+          enum: [page_view, tool_open, content_open, assistant_open, support_open]
+        route:
+          type: string
+          enum: [home, identity, learn, projects, knowledge, research, academy, python, tools, json_workbench, content, studio, subtitle_studio, contact, privacy]
+    PrivacySafeAnalyticsAccepted:
+      type: object
+      additionalProperties: false
+      required: [accepted, request_id]
+      properties:
+        accepted: { type: boolean, const: true }
+        request_id: { type: string, format: uuid }
+    PrivacySafeAnalyticsItem:
+      type: object
+      additionalProperties: false
+      required: [event_date, event_type, route, event_count]
+      properties:
+        event_date: { type: string, format: date }
+        event_type:
+          type: string
+          enum: [page_view, tool_open, content_open, assistant_open, support_open]
+        route:
+          type: string
+          enum: [home, identity, learn, projects, knowledge, research, academy, python, tools, json_workbench, content, studio, subtitle_studio, contact, privacy]
+        event_count: { type: integer, minimum: 0, maximum: 10000000 }
+    PrivacySafeAnalyticsDaily:
+      type: object
+      additionalProperties: false
+      required: [days, items, count, total_events, request_id]
+      properties:
+        days: { type: integer, minimum: 1, maximum: 90 }
+        items:
+          type: array
+          maxItems: 6750
+          items: { $ref: "#/components/schemas/PrivacySafeAnalyticsItem" }
+        count: { type: integer, minimum: 0, maximum: 6750 }
+        total_events: { type: integer, minimum: 0 }
+        request_id: { type: string, format: uuid }
+    Task:
+      type: object
+      additionalProperties: false
+      required: [id, text, done, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          minLength: 1
+          maxLength: 120
+        done:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TaskCreate:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 120
+    TaskUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 120
+        done:
+          type: boolean
+    TaskCollection:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/Task"
+        nextCursor:
+          type: [string, "null"]
+          maxLength: 512
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [error, request_id]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              pattern: "^[a-z0-9_]{2,64}$"
+            message:
+              type: string
+              minLength: 1
+              maxLength: 500
+        request_id:
+          type: string
+          format: uuid
+  responses:
+    BadRequest:
+      description: Request failed schema or semantic validation.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: Authentication is missing, invalid, or expired.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: Resource does not exist or is not visible to this principal.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ContentPayloadTooLarge:
+      description: The editorial request body exceeds the 32 KiB content endpoint limit.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PayloadTooLarge:
+      description: The request body exceeds the 12 KiB gateway limit.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    RateLimited:
+      description: Request limit exceeded.
+      headers:
+        Retry-After:
+          description: Minimum delay before retrying.
+          schema:
+            type: integer
+            minimum: 1
+            example: 60
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: Service is temporarily unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"

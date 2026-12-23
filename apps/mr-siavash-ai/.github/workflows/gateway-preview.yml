@@ -1,0 +1,497 @@
+name: Cloudflare Gateway Preview Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/gateway-preview.yml"
+      - "cloudflare/gateway/**"
+      - "scripts/resolve-preview-version.mjs"
+      - "scripts/verify-preview-version.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-preview-release
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    name: Deploy isolated preview Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: gateway-preview
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Validate preview configuration
+        env:
+          PREVIEW_D1_DATABASE_ID: a764f930-430f-4898-a0b6-b57f5caf9c78
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main" || { echo "::error::Preview releases must run from the reviewed main branch."; exit 1; }
+          test -n "$PREVIEW_D1_DATABASE_ID" || { echo "::error::Missing gateway-preview variable PREVIEW_D1_DATABASE_ID"; exit 1; }
+          test -n "$CF_ACCOUNT_ID" || { echo "::error::Missing gateway-preview variable CF_ACCOUNT_ID"; exit 1; }
+          test -n "$CF_API_TOKEN" || { echo "::error::Missing gateway-preview secret CLOUDFLARE_API_TOKEN or CF_API_TOKEN"; exit 1; }
+          node -e 'if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(process.argv[1]))process.exit(1)' "$PREVIEW_D1_DATABASE_ID"
+      - name: Capture current preview traffic and schedules for rollback
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID;
+          const headers = { Authorization: "Bearer " + process.env.CF_API_TOKEN, "Content-Type": "application/json" };
+          async function request(path) {
+            const response = await fetch(root + path, { headers });
+            const body = await response.json();
+            if (!response.ok || body.success !== true) throw new Error("Cloudflare preview rollback snapshot failed.");
+            return body.result;
+          }
+          const worker = "/workers/scripts/mr-siavash-ai-gateway-preview";
+          const [deploymentData, scheduleData] = await Promise.all([
+            request(worker + "/deployments"),
+            request(worker + "/schedules")
+          ]);
+          const versions = deploymentData.deployments?.[0]?.versions?.map(item => ({
+            version_id: item.version_id,
+            percentage: item.percentage
+          })) || [];
+          if (!versions.length || versions.reduce((sum, item) => sum + item.percentage, 0) !== 100) {
+            throw new Error("Preview rollback requires a complete existing 100% traffic split.");
+          }
+          const schedules = (scheduleData.schedules || []).map(item => ({ cron: item.cron }));
+          writeFileSync(process.env.RUNNER_TEMP + "/gateway-preview-rollback.json", JSON.stringify({ versions, schedules }));
+          NODE
+      - name: Build isolated Wrangler configuration
+        env:
+          PREVIEW_D1_DATABASE_ID: a764f930-430f-4898-a0b6-b57f5caf9c78
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          import { resolve } from "node:path";
+          const root = process.env.GITHUB_WORKSPACE;
+          const config = {
+            name: "mr-siavash-ai-gateway-preview",
+            account_id: process.env.CF_ACCOUNT_ID,
+            main: resolve(root, "cloudflare/gateway/src/index.js"),
+            compatibility_date: "2026-11-08",
+            workers_dev: true,
+            keep_vars: true,
+            observability: { enabled: true, redactQueryString: true },
+            ai: { binding: "AI" },
+            d1_databases: [{
+              binding: "DB",
+              database_name: "mr-siavash-ai-preview",
+              database_id: process.env.PREVIEW_D1_DATABASE_ID,
+              migrations_dir: resolve(root, "cloudflare/gateway/migrations")
+            }],
+            vars: {
+              ALLOWED_ORIGINS: "https://mrsiavasshirbot.github.io",
+              AI_MODEL: "@cf/zai-org/glm-4.7-flash",
+              SUPPORT_RETENTION_DAYS: "90"
+            },
+            triggers: { crons: ["0 3 * * *"] }
+          };
+          writeFileSync(resolve(process.env.RUNNER_TEMP, "wrangler-preview.json"), JSON.stringify(config, null, 2));
+          NODE
+      - name: Apply migrations to preview database only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+        run: npx --yes wrangler@4.45.0 d1 migrations apply mr-siavash-ai-preview --remote --config "$RUNNER_TEMP/wrangler-preview.json"
+      - name: Verify preview D1 migration contract
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          PREVIEW_D1_DATABASE_ID: a764f930-430f-4898-a0b6-b57f5caf9c78
+        run: |
+          node --input-type=module <<'NODE'
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID;
+          async function query(sql) {
+            const response = await fetch(root + "/d1/database/" + process.env.PREVIEW_D1_DATABASE_ID + "/query", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + process.env.CF_API_TOKEN, "Content-Type": "application/json" },
+              body: JSON.stringify({ sql })
+            });
+            const payload = await response.json();
+            if (!response.ok || payload.success !== true) throw new Error("Preview D1 schema verification request failed.");
+            const result = Array.isArray(payload.result) ? payload.result[0] : payload.result;
+            if (result?.success === false) throw new Error("Preview D1 schema verification query failed.");
+            return Array.isArray(result?.results) ? result.results : [];
+          }
+          const [tables, migrations] = await Promise.all([
+            query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_retention_runs','support_ticket_status_events','support_message_idempotency','admin_audit_events','content_entries','content_revisions','admin_content_audit_events','privacy_safe_analytics_daily') ORDER BY name"),
+            query("SELECT name FROM d1_migrations WHERE name IN ('0004_support_retention_runs.sql','0005_support_ticket_status_history.sql','0006_support_message_idempotency.sql','0007_admin_audit_events.sql','0008_content_publishing.sql','0009_privacy_safe_analytics.sql') ORDER BY name")
+          ]);
+          const tableNames = new Set(tables.map(row => row.name));
+          const migrationNames = new Set(migrations.map(row => row.name));
+          for (const name of ["support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events", "privacy_safe_analytics_daily"]) {
+            if (!tableNames.has(name)) throw new Error("Preview D1 is missing a required migration table.");
+          }
+          for (const name of ["0004_support_retention_runs.sql", "0005_support_ticket_status_history.sql", "0006_support_message_idempotency.sql", "0007_admin_audit_events.sql", "0008_content_publishing.sql", "0009_privacy_safe_analytics.sql"]) {
+            if (!migrationNames.has(name)) throw new Error("Preview D1 migration ledger is incomplete.");
+          }
+          console.log("Preview D1 migration contract verified (migrations 0004 through 0009).");
+          NODE
+      - name: Deploy preview Worker
+        id: deploy_preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Preview release requires a full GitHub commit SHA."
+            exit 1
+          fi
+          touch "$RUNNER_TEMP/gateway-preview-deploy-started"
+          VERSION_MESSAGE="Preview release from commit $GITHUB_SHA"
+          npx --yes wrangler@4.45.0 versions upload --config "$RUNNER_TEMP/wrangler-preview.json" --tag "$GITHUB_SHA" --message "$VERSION_MESSAGE"
+          VERSION_ID="$(node --input-type=module <<'NODE'
+          import { resolvePreviewVersionId } from "./scripts/resolve-preview-version.mjs";
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CLOUDFLARE_ACCOUNT_ID;
+          const response = await fetch(root + "/workers/scripts/mr-siavash-ai-gateway-preview/versions?per_page=100", {
+            headers: { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN }
+          });
+          let payload;
+          try {
+            payload = await response.json();
+          } catch {
+            throw new Error("Cloudflare Preview versions API returned a non-JSON response.");
+          }
+          if (!response.ok) {
+            throw new Error("Cloudflare Preview versions API request failed with HTTP " + response.status + ".");
+          }
+          process.stdout.write(resolvePreviewVersionId(payload, process.env.GITHUB_SHA));
+          NODE
+          )"
+          npx --yes wrangler@4.45.0 versions deploy --config "$RUNNER_TEMP/wrangler-preview.json" --version-id "$VERSION_ID" --percentage 100 --message "$VERSION_MESSAGE" --yes
+      - name: Enforce Preview query-string redaction through Cloudflare Script Settings API
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+        run: |
+          node --input-type=module <<'NODE'
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID;
+          const path = "/workers/scripts/mr-siavash-ai-gateway-preview/script-settings";
+          const headers = {
+            Authorization: "Bearer " + process.env.CF_API_TOKEN,
+            "Content-Type": "application/json"
+          };
+          const update = await fetch(root + path, {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({ observability: { enabled: true, redact_query_string: true } })
+          });
+          const updated = await update.json();
+          if (!update.ok || updated.success !== true) {
+            const details = Array.isArray(updated.errors) ? updated.errors.map((item) => item.message).join("; ") : "unknown Cloudflare API error";
+            throw new Error("Cloudflare rejected Preview script-settings PATCH: " + details);
+          }
+          const verify = await fetch(root + path, {
+            headers: { Authorization: "Bearer " + process.env.CF_API_TOKEN }
+          });
+          const current = await verify.json();
+          if (!verify.ok || current.success !== true || current.result?.observability?.redact_query_string !== true) {
+            const details = Array.isArray(current.errors) ? current.errors.map((item) => item.message).join("; ") : "setting not confirmed by GET";
+            throw new Error("Preview query-string redaction did not persist after PATCH: " + details);
+          }
+          console.log("Preview script-level query-string redaction is enabled and verified.");
+          NODE
+      - name: Verify preview version source metadata
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { assertPreviewVersionMetadata } from "./scripts/verify-preview-version.mjs";
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID;
+          async function get(path) {
+            const response = await fetch(root + path, {
+              headers: { Authorization: "Bearer " + process.env.CF_API_TOKEN }
+            });
+            const payload = await response.json();
+            if (!response.ok || payload.success !== true) {
+              throw new Error("Preview source metadata verification request failed.");
+            }
+            return payload.result;
+          }
+          const worker = "/workers/scripts/mr-siavash-ai-gateway-preview";
+          const deploymentData = await get(worker + "/deployments");
+          const activeVersion = deploymentData.deployments?.[0]?.versions?.find(item => item.percentage === 100);
+          if (!activeVersion) throw new Error("Preview deployment does not have an active 100% version.");
+          const version = await get(worker + "/versions/" + activeVersion.version_id);
+          assertPreviewVersionMetadata(version, process.env.GITHUB_SHA);
+          console.log("Preview Worker source tag verified for commit " + process.env.GITHUB_SHA.slice(0, 12) + ".");
+          NODE
+      - name: Verify preview bindings and preserved admin access configuration
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          PREVIEW_D1_DATABASE_ID: a764f930-430f-4898-a0b6-b57f5caf9c78
+        run: |
+          node --input-type=module <<'NODE'
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID;
+          const headers = { Authorization: "Bearer " + process.env.CF_API_TOKEN };
+          async function get(path) {
+            const response = await fetch(root + path, { headers });
+            const payload = await response.json();
+            if (!response.ok || payload.success !== true) throw new Error("Preview binding verification request failed.");
+            return payload.result;
+          }
+          const worker = "/workers/scripts/mr-siavash-ai-gateway-preview";
+          const [settings, scriptSettings, schedules] = await Promise.all([get(worker + "/settings"), get(worker + "/script-settings"), get(worker + "/schedules")]);
+          if (scriptSettings.observability?.redact_query_string !== true) {
+            throw new Error("Preview Worker query-string redaction is not enabled.");
+          }
+          const bindings = new Map((settings.bindings || []).map(item => [item.name, item]));
+          for (const name of ["DB", "AI", "AI_MODEL", "ALLOWED_ORIGINS", "SUPPORT_RETENTION_DAYS", "ADMIN_EMAILS", "CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD"]) {
+            if (!bindings.has(name)) throw new Error("A required Preview binding was not preserved.");
+          }
+          if (bindings.get("DB").type !== "d1" || (bindings.get("DB").database_id || bindings.get("DB").id) !== process.env.PREVIEW_D1_DATABASE_ID) {
+            throw new Error("Preview Worker is not bound to the isolated Preview D1 database.");
+          }
+          if (bindings.get("AI").type !== "ai" || bindings.get("AI_MODEL").text !== "@cf/zai-org/glm-4.7-flash") {
+            throw new Error("Preview Workers AI binding or model configuration is invalid.");
+          }
+          if (bindings.get("SUPPORT_RETENTION_DAYS").text !== "90" || !(schedules.schedules || []).some(item => item.cron === "0 3 * * *")) {
+            throw new Error("Preview retention binding or daily schedule is invalid.");
+          }
+          console.log("Preview AI, D1 isolation, admin Access variables, and retention configuration verified.");
+          NODE
+      - name: Verify deployed preview routes and grounded AI (single bounded inference attempt)
+        env:
+          BASE_URL: https://mr-siavash-ai-gateway-preview.mrsiavashirbot.workers.dev
+          ALLOWED_ORIGIN: https://mrsiavasshirbot.github.io
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.BASE_URL;
+          const origin = process.env.ALLOWED_ORIGIN;
+          const redact = value => String(value)
+            .replace(/(authorization\s*[:=]\s*|bearer\s+)[^\s,"]+/gi, "$1[REDACTED]")
+            .replace(/(api[_-]?key|token|secret)(\s*[:=]\s*)[^\s,"]+/gi, "$1$2[REDACTED]")
+            .replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")
+            .slice(0, 280);
+          function fail(check, detail) {
+            console.error("::error title=Preview acceptance failed::" + check + " — " + redact(detail));
+            process.exit(1);
+          }
+          function safeBody(payload, raw) {
+            if (payload && typeof payload === "object") {
+              const fields = ["error", "code", "message", "status", "success"];
+              const summary = Object.fromEntries(fields.filter(key => payload[key] !== undefined).map(key => [key, payload[key]]));
+              return Object.keys(summary).length ? JSON.stringify(summary) : "JSON response received; body omitted";
+            }
+            return raw ? "non-JSON response (" + raw.length + " bytes): " + redact(raw) : "empty response body";
+          }
+          async function request(check, path, options = {}) {
+            let response;
+            try {
+              response = await fetch(new URL(path, base), {
+                method: options.method || "GET",
+                headers: options.headers || {},
+                body: options.body,
+                signal: AbortSignal.timeout(options.timeoutMs || 15000)
+              });
+            } catch (error) {
+              fail(check, (error?.name || "NetworkError") + ": " + (error?.message || "request failed"));
+            }
+            const raw = await response.text();
+            let payload = null;
+            if (raw) {
+              try { payload = JSON.parse(raw); }
+              catch { /* report a bounded non-JSON summary below */ }
+            }
+            if (!response.ok) fail(check, "HTTP " + response.status + "; " + safeBody(payload, raw));
+            if (raw && payload === null) fail(check, "HTTP " + response.status + "; expected JSON; " + safeBody(null, raw));
+            console.log("PASS " + check + " — HTTP " + response.status);
+            return { response, payload };
+          }
+          const live = await request("health.live", "/v1/health/live");
+          if (live.payload?.status !== "ok" || live.payload?.service !== "mr-siavash-ai-gateway") {
+            fail("health.live contract", "expected status=ok and service=mr-siavash-ai-gateway; received " + JSON.stringify({
+              status: live.payload?.status ?? null, service: live.payload?.service ?? null
+            }));
+          }
+          const ready = await request("health.ready (D1 readiness)", "/v1/health/ready");
+          if (ready.payload?.status !== "ready" || ready.payload?.dependencies?.database !== "ready" || ready.payload?.features?.supportRetentionDays !== 90) {
+            fail("health.ready contract", "expected status=ready, dependencies.database=ready, supportRetentionDays=90; received " + JSON.stringify({
+              status: ready.payload?.status ?? null,
+              database: ready.payload?.dependencies?.database ?? null,
+              supportRetentionDays: ready.payload?.features?.supportRetentionDays ?? null
+            }));
+          }
+          const modules = await request("modules.catalog", "/v1/modules");
+          const moduleCount = Array.isArray(modules.payload?.items) ? modules.payload.items.length : null;
+          if (moduleCount !== 9) fail("modules.catalog contract", "expected exactly 9 items; received " + String(moduleCount));
+          const cors = await request("cors.preflight", "/v1/modules", {
+            method: "OPTIONS",
+            headers: {
+              Origin: origin,
+              "Access-Control-Request-Method": "GET",
+              "Access-Control-Request-Headers": "content-type"
+            }
+          });
+          const allowOrigin = cors.response.headers.get("access-control-allow-origin");
+          if (cors.response.status !== 204 || allowOrigin !== origin) {
+            fail("cors.preflight contract", "expected HTTP 204 and Access-Control-Allow-Origin matching configured origin; received HTTP " +
+              cors.response.status + " and allow-origin=" + String(allowOrigin));
+          }
+          let streamResponse;
+          try {
+            streamResponse = await fetch(new URL("/v1/assistant/chat/stream", base), {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "text/event-stream"
+              },
+              body: JSON.stringify({ message: "آموزش پایتون" }),
+              signal: AbortSignal.timeout(75000)
+            });
+          } catch (error) {
+            fail("assistant.sse", (error?.name || "NetworkError") + ": " + (error?.message || "request failed"));
+          }
+          if (!streamResponse.ok) {
+            fail("assistant.sse", "HTTP " + streamResponse.status);
+          }
+          const streamContentType = streamResponse.headers.get("content-type") || "";
+          const streamRequestId = streamResponse.headers.get("x-request-id");
+          if (!streamContentType.toLowerCase().startsWith("text/event-stream") || typeof streamRequestId !== "string" || !streamRequestId) {
+            fail("assistant.sse headers", "expected text/event-stream and X-Request-ID");
+          }
+          if (!streamResponse.body || typeof streamResponse.body.getReader !== "function") {
+            fail("assistant.sse body", "expected a readable response stream");
+          }
+          const streamReader = streamResponse.body.getReader();
+          const streamDecoder = new TextDecoder();
+          let streamBuffer = "";
+          let streamMeta = null;
+          let streamDone = false;
+          let streamTokenChars = 0;
+          function consumeAssistantFrame(frame) {
+            let eventName = "message";
+            const data = [];
+            for (const line of frame.split(/\r?\n/)) {
+              if (line.startsWith("event:")) eventName = line.slice(6).trim();
+              else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+            }
+            if (!data.length) return;
+            let payload;
+            try { payload = JSON.parse(data.join("\n")); }
+            catch { fail("assistant.sse frame", "invalid JSON event payload"); }
+            if (eventName === "meta") {
+              if (
+                payload?.mode !== "ai_streaming" ||
+                !Array.isArray(payload.sources) ||
+                payload.sources.length < 1 ||
+                payload.request_id !== streamRequestId
+              ) {
+                fail("assistant.sse meta", "expected ai_streaming, verified sources and matching request ID");
+              }
+              streamMeta = payload;
+              return;
+            }
+            if (eventName === "token") {
+              if (typeof payload?.content !== "string" || !payload.content) {
+                fail("assistant.sse token", "expected non-empty token content");
+              }
+              streamTokenChars += payload.content.length;
+              if (streamTokenChars > 12000) fail("assistant.sse token", "stream output exceeded the 12000-character ceiling");
+              return;
+            }
+            if (eventName === "done") {
+              if (payload?.request_id !== streamRequestId) {
+                fail("assistant.sse done", "request ID mismatch");
+              }
+              streamDone = true;
+              return;
+            }
+            if (eventName === "error") {
+              fail("assistant.sse provider", "stream returned a safe error event: " + String(payload?.code || "unknown"));
+            }
+            fail("assistant.sse event", "unexpected event type: " + eventName);
+          }
+          try {
+            while (true) {
+              const part = await streamReader.read();
+              if (part.done) {
+                streamBuffer += streamDecoder.decode();
+                if (streamBuffer.trim()) consumeAssistantFrame(streamBuffer);
+                break;
+              }
+              streamBuffer += streamDecoder.decode(part.value, { stream: true });
+              if (streamBuffer.length > 32768) fail("assistant.sse frame", "event buffer exceeded 32768 characters");
+              const frames = streamBuffer.split(/\r?\n\r?\n/);
+              streamBuffer = frames.pop() || "";
+              for (const frame of frames) {
+                consumeAssistantFrame(frame);
+                if (streamDone) break;
+              }
+              if (streamDone) {
+                await streamReader.cancel().catch(() => {});
+                break;
+              }
+            }
+          } catch (error) {
+            if (error?.message?.startsWith("Preview acceptance failed")) throw error;
+            fail("assistant.sse read", (error?.name || "StreamError") + ": " + (error?.message || "stream read failed"));
+          }
+          if (!streamMeta || !streamDone || streamTokenChars < 1) {
+            fail("assistant.sse contract", "expected meta, at least one token, and final done event");
+          }
+          console.log("PASS assistant.sse — mode=ai_streaming, sources=" + streamMeta.sources.length + ", answerChars=" + streamTokenChars + ", requestId=" + streamRequestId);
+          console.log("Preview acceptance passed: liveness, D1 readiness, 9-module catalog, trusted-origin CORS, and grounded SSE assistant.");
+          NODE
+      - name: Roll back Preview traffic after failed deployment or smoke checks
+        if: ${{ failure() && steps.deploy_preview.outcome != 'skipped' }}
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          if [[ ! -f "$RUNNER_TEMP/gateway-preview-deploy-started" || ! -f "$RUNNER_TEMP/gateway-preview-rollback.json" ]]; then
+            echo "::warning::Preview rollback snapshot or deployment marker is missing; no rollback was attempted."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const snapshot = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/gateway-preview-rollback.json", "utf8"));
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID;
+          async function request(path, method, body) {
+            const response = await fetch(root + path, {
+              method,
+              headers: { Authorization: "Bearer " + process.env.CF_API_TOKEN, "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            });
+            const payload = await response.json();
+            if (!response.ok || payload.success !== true) throw new Error("Preview rollback request failed.");
+            return payload.result;
+          }
+          const worker = "/workers/scripts/mr-siavash-ai-gateway-preview";
+          await request(worker + "/deployments", "POST", {
+            strategy: "percentage",
+            versions: snapshot.versions,
+            annotations: { "workers/message": "Automatic rollback after failed Preview acceptance" }
+          });
+          await request(worker + "/schedules", "PUT", snapshot.schedules);
+          console.log("Preview traffic and Cron schedules restored to the captured pre-release state.");
+          NODE

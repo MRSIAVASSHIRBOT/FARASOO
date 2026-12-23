@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSocialMetadata } from "./seo";
+import { SITE_CONFIG } from "./site-config";
 
 describe("createSocialMetadata", () => {
   it("adds a route-aware canonical URL and consistent Open Graph defaults", () => {
@@ -8,7 +9,7 @@ describe("createSocialMetadata", () => {
       "مسیرهای یادگیری پروژه‌محور.",
       "/academy/ai",
     )).toEqual([
-      { tagName: "link", rel: "canonical", href: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/academy/ai" },
+      { tagName: "link", rel: "canonical", href: `${SITE_CONFIG.origin}/academy/ai` },
       { property: "og:site_name", content: "فراسو" },
       { property: "og:locale", content: "fa_IR" },
       { property: "og:type", content: "website" },
@@ -27,7 +28,7 @@ describe("createSocialMetadata", () => {
     expect(metadata).toContainEqual({
       tagName: "link",
       rel: "canonical",
-      href: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/news/example",
+      href: `${SITE_CONFIG.origin}/news/example`,
     });
   });
 });

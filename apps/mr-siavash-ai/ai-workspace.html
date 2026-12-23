@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111426">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="فضای کار یکپارچه MR_SIAVASH_AI برای گفت‌وگو، جست‌وجو، ابزارهای محلی و قابلیت‌های هوش مصنوعی.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev https://fonts.googleapis.com https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai; frame-src 'self' blob:; form-action 'self'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/ai-workspace.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/public-design-system.css">
+  <link rel="stylesheet" href="./assets/css/ai-workspace.css">
+  <script src="./assets/js/main.js" defer></script>
+  <title>AI Workspace | MR_SIAVASH_AI</title>
+  <script type="module" src="./assets/js/ai-workspace.js"></script>
+  <script type="module" src="./assets/js/workspace-studio.js"></script>
+<meta property="og:image" content="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/og-image.svg">
+<meta property="og:image:alt" content="فضای عمومی یادگیری، ساخت و راستی‌آزمایی پروژه‌های MR_SIAVASH_AI">
+<meta property="og:image:type" content="image/svg+xml"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/og-image.svg">
+  <link rel="stylesheet" href="./assets/css/site-wide-rebuild.css">
+</head>
+<body data-page="ai-workspace" data-route-family="ai-workspace">
+  <a class="skip-link" href="#workspaceMain">رفتن به محتوای اصلی</a>
+<header class="site-header"><div class="container header-inner"><a class="brand" href="./index.html" aria-label="MR_SIAVASH_AI، خانه"><span class="brand-mark" aria-hidden="true">م</span><span class="brand-copy"><span class="brand-name">MR_SIAVASH_AI</span><span class="brand-caption">یادگیری، ساختن، تجربه‌کردن</span></span></a><nav class="main-nav" id="mainNav" aria-label="ناوبری اصلی"><a class="nav-link" href="./index.html">خانه</a><a class="nav-link" href="./learn.html">آموزش</a><a class="nav-link" href="./projects.html">پروژه‌ها</a><a class="nav-link" href="./knowledge.html">دانش‌نامه</a><a class="nav-link" href="./tools.html">ابزارها</a></nav><div class="header-actions"><button class="icon-button" id="themeToggle" type="button" aria-label="فعال‌کردن تم روشن"><span data-theme-icon aria-hidden="true">☼</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="بازکردن منو" aria-controls="mainNav" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div></header>
+  <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="بستن منو" hidden></button>
+  <div class="workspace-shell">
+    <aside class="workspace-sidebar" id="workspaceSidebar" aria-label="منوی فضای کار">
+      <div class="sidebar-brand">
+        <a class="brand-mark" href="./index.html" aria-label="MR_SIAVASH_AI، خانه">M<span>/</span></a>
+        <div><strong>MR_SIAVASH_AI</strong><small>AI WORKSPACE</small></div>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-controls="workspaceSidebar" aria-label="بستن منو">×</button>
+      </div>
+      <div class="sidebar-profile">
+        <span class="profile-avatar" aria-hidden="true">SI</span>
+        <span class="profile-copy"><strong>فضای کار مهمان</strong><small>مهمان · داده‌ها روی این دستگاه</small></span>
+        <span class="presence-dot" aria-hidden="true"></span>
+      </div>
+      <nav class="workspace-nav" aria-label="ابزارها">
+        <div class="nav-group">
+          <p class="nav-heading">عمومی</p>
+          <button class="nav-item is-active" type="button" data-go="home"><span class="nav-icon">⌂</span><span>خانه</span></button>
+          <button class="nav-item" type="button" data-go="chat"><span class="nav-icon">◌</span><span>چت هوشمند</span><span class="nav-state state-live">فعال</span></button>
+          <button class="nav-item" type="button" data-go="voice"><span class="nav-icon">◖</span><span>چت صوتی</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="account"><span class="nav-icon">◎</span><span>مدیریت حساب کاربری</span></button>
+          <button class="nav-item" type="button" data-go="search"><span class="nav-icon">⌕</span><span>جست‌وجوی هوشمند</span><span class="nav-state state-live">فعال</span></button>
+          <button class="nav-item" type="button" data-go="providers"><span class="nav-icon">⌘</span><span>اتصال APIها</span><span class="nav-state state-local">شخصی</span></button>
+          <button class="nav-item" type="button" data-go="prompts"><span class="nav-icon">✧</span><span>کتابخانه پرامپت</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="sessions"><span class="nav-icon">▤</span><span>جلسه‌های من</span><span class="nav-state state-local" id="sessionNavCount">۰</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-heading">تولید محتوا</p>
+          <button class="nav-item" type="button" data-go="generateText"><span class="nav-icon">≋</span><span>تولید متن</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="documents"><span class="nav-icon">▤</span><span>دستیار اسناد</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="imageGenerate"><span class="nav-icon">▧</span><span>تولید تصویر</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="imageEditor"><span class="nav-icon">✎</span><span>ویرایشگر تصویر</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="videoGenerate"><span class="nav-icon">▹</span><span>تولید ویدیو</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="animateImage"><span class="nav-icon">▣</span><span>متحرک‌سازی تصویر</span><span class="nav-state state-soon">بعداً</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-heading">موسیقی و صدا</p>
+          <button class="nav-item" type="button" data-go="musicGenerate"><span class="nav-icon">♫</span><span>آهنگسازی موسیقی</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="lyrics"><span class="nav-icon">≡</span><span>دستیار ترانه‌سرا</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="tts"><span class="nav-icon">◖</span><span>تبدیل متن به گفتار</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="audioIdentify"><span class="nav-icon">⌕</span><span>تشخیص آهنگ از ویدیو</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="musicSearch"><span class="nav-icon">♫</span><span>جست‌وجو و پخش آهنگ</span><span class="nav-state state-soon">بعداً</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-heading">توسعه</p>
+          <button class="nav-item" type="button" data-go="websiteBuilder"><span class="nav-icon">⌘</span><span>سازنده وب‌سایت</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="developer"><span class="nav-icon">‹/›</span><span>ابزارهای توسعه</span></button>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="./privacy.html">حریم خصوصی</a>
+        <a href="./index.html">خانهٔ MR_SIAVASH_AI ↗</a>
+        <small>نسخه آزمایشی فضای کار · ۰۱</small>
+      </div>
+    </aside>
+
+    <main class="workspace-main" id="workspaceMain">
+      <div class="workspace-topbar">
+        <div class="topbar-leading">
+          <button class="menu-button" id="sidebarOpen" type="button" aria-controls="workspaceSidebar" aria-label="بازکردن منوی ابزارها" aria-expanded="false">☰</button>
+          <div class="topbar-title"><span>AI WORKSPACE</span><strong id="activeTitle">خانه</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="connection-pill"><i></i> مهمان · ذخیره‌سازی محلی</span>
+          <button class="command-trigger" id="commandOpen" type="button" aria-haspopup="dialog" aria-controls="commandDialog"><span>فرمان سریع</span><kbd>Ctrl K</kbd></button>
+          <a class="profile-chip" href="./identity.html"><span>SI</span><b>نمایه عمومی</b></a>
+        </div>
+      </div>
+
+      <div class="workspace-content">
+        <section class="view is-active" data-panel="home" aria-labelledby="welcomeTitle">
+          <div class="welcome-hero">
+            <div class="welcome-copy">
+              <span class="eyebrow">YOUR PERSONAL AI WORKSPACE</span>
+              <h1 id="welcomeTitle">سلام، به فضای کارت خوش آمدی.</h1>
+              <p>ابزارهایت را از یک نقطه مدیریت کن؛ از جست‌وجو و گفت‌وگو تا ویرایش محلی فایل‌ها و ساخت صفحات وب.</p>
+              <div class="welcome-actions">
+                <button class="button button-primary" type="button" data-go="chat">شروع گفت‌وگو <span aria-hidden="true">←</span></button>
+                <button class="button button-quiet" type="button" data-go="search">جست‌وجوی محتوا</button>
+              </div>
+            </div>
+            <div class="welcome-mark" aria-hidden="true"><span>MR</span><i>AI / 01</i><b></b></div>
+          </div>
+          <div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>از کجا شروع کنیم؟</h2><p>ابزارهای قابل استفاده همین نسخه در اولویت قرار گرفته‌اند.</p></div><span class="section-counter">۰۱ — ۰۵</span></div>
+          <div class="quick-grid">
+            <button class="quick-card" type="button" data-go="imageGenerate"><span class="quick-icon">▧</span><span class="quick-status state-soon">سرویس متصل نیست</span><strong>تولید تصویر</strong><small>تولید تصویر با مدل هوش مصنوعی</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="imageEditor"><span class="quick-icon">✎</span><span class="quick-status state-local">فعال در مرورگر</span><strong>ویرایشگر تصویر</strong><small>چرخش و خروجی گرفتن بدون آپلود فایل</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="generateText"><span class="quick-icon">≋</span><span class="quick-status state-soon">سرویس متصل نیست</span><strong>تولید متن</strong><small>تولید محتوای عمومی با مدل زبانی</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="websiteBuilder"><span class="quick-icon">⌘</span><span class="quick-status state-local">فعال در مرورگر</span><strong>سازنده وب‌سایت</strong><small>ساخت پیش‌نمایش و خروجی HTML ساده</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="search"><span class="quick-icon">⌕</span><span class="quick-status state-live">فعال</span><strong>جست‌وجوی هوشمند</strong><small>جست‌وجو میان صفحات و دوره‌های سایت</small><span class="quick-arrow">←</span></button>
+          </div>
+          <div class="home-bottom-grid">
+            <article class="info-panel"><span class="eyebrow">CURRENT SESSION</span><h3>وضعیت فضای کار</h3><div class="status-row"><span>گفت‌وگوی دانش‌محور</span><b class="state-live">فعال با تأیید شما</b></div><div class="status-row"><span>ابزارهای محلی</span><b class="state-local">۴ ابزار</b></div><div class="status-row"><span>تولید رسانه با مدل</span><b class="state-soon">در انتظار اتصال</b></div><p class="fine-print">گفت‌وگوها و فایل‌هایی که در این صفحه استفاده می‌کنی در حافظه ابری ذخیره نمی‌شوند؛ چت فقط برای درخواست جاری به سرویس سایت ارسال می‌شود.</p></article>
+            <article class="info-panel"><span class="eyebrow">PRODUCT PRINCIPLE</span><h3>قابلیت واقعی، نه دکمه نمایشی</h3><p>ابزاری که سرویس پشت آن آماده نیست، صریحاً مشخص شده است. این کار کمی کمتر پرزرق‌وبرق است، اما دست‌کم معلوم است چه چیزی واقعاً کار می‌کند.</p><a class="text-link" href="./privacy.html">مشاهده توضیحات حریم خصوصی ←</a></article>
+          </div>
+        </section>
+
+        <section class="view" data-panel="chat" aria-labelledby="chatTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">YOUR AI ROUTER</span><h1 id="chatTitle">چت هوشمند</h1><p>بین دستیار دانش سایت، HUB محلیِ جفت‌شده و اتصال شخصی خودت انتخاب کن. هر درخواست فقط پیام جاری را می‌فرستد؛ تاریخچه گفتگو به سرور ارسال نمی‌شود.</p></div>
+          <div class="chat-workspace">
+            <div class="chat-local-toolbar">
+              <div><span class="chat-local-indicator"></span><span>جلسه‌ها فقط روی همین دستگاه ذخیره می‌شوند.</span></div>
+              <div class="chat-local-actions">
+                <button class="button button-quiet" id="saveChatSession" type="button">ذخیره جلسه</button>
+                <button class="button button-quiet" id="exportChatSession" type="button">خروجی Markdown</button>
+                <button class="button button-quiet" id="newChatSession" type="button">گفت‌وگوی تازه</button>
+              </div>
+            </div>
+            <p class="form-status" id="chatSessionStatus" role="status" aria-live="polite"></p>
+            <div class="chat-notice"><b>محدوده دستیار</b><span>فقط پرسش جاری، پس از تأیید جداگانه، به Gateway ارسال می‌شود. از ارسال اطلاعات خصوصی خودداری کن.</span></div>
+            <div class="chat-provider-bar">
+              <div class="chat-mode-field"><label for="chatMode">موتور پاسخ‌گویی</label><select id="chatMode"><option value="site">دستیار دانش سایت</option><option value="hub">HUB محلی (اختیاری)</option><option value="personal">مدل شخصی من (BYOK)</option></select></div>
+              <div class="chat-mode-field" id="chatProviderRow" hidden><label for="chatProviderSelect">اتصال فعال</label><select id="chatProviderSelect"><option value="">هنوز اتصالی ثبت نشده</option></select></div>
+              <button class="button button-quiet" type="button" data-go="providers">مدیریت اتصال‌ها</button>
+            </div>
+            <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="assistant-message"><span class="message-avatar">AI</span><p>سلام. درباره دوره‌ها، ابزارها، صفحات و پروژه‌های عمومی این سایت بپرس.</p></div></div>
+            <form class="chat-form" id="chatForm">
+              <label for="chatInput">پیام شما</label>
+              <textarea id="chatInput" rows="3" maxlength="1200" placeholder="مثلاً دوره پایتون چه بخش‌هایی دارد؟" required></textarea>
+              <div class="chat-form-footer"><label class="consent-label"><input id="chatConsent" type="checkbox" required><span id="chatConsentText">می‌پذیرم فقط همین پرسش برای پاسخ‌گویی به سرویس سایت ارسال شود.</span></label><button class="button button-primary" type="submit">ارسال پیام</button></div>
+              <p class="form-status" id="chatStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>
+
+        
+        <section class="view" data-panel="providers" aria-labelledby="providersTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">BRING YOUR OWN MODEL</span><h1 id="providersTitle">اتصال API و مدیریت مدل‌ها</h1><p>اتصال شخصی به سرویس‌های هوش مصنوعی؛ هر کاربر از کلید و سهمیه متعلق به خودش استفاده می‌کند.</p></div>
+          <article class="provider-security-notice">
+            <div class="provider-notice-heading"><span>!</span><strong>پیش از افزودن کلید، این محدودیت امنیتی را بخوان</strong></div>
+            <p>کلیدها با گذرواژه‌ی جداگانه و AES‑GCM در IndexedDB همین مرورگر رمز می‌شوند و به سرور MR_SIAVASH_AI یا Gateway ارسال نمی‌شوند. هنگام استفاده، کلید در حافظه مرورگر باز و مستقیماً به ارائه‌دهنده فرستاده می‌شود؛ بنابراین این روش در برابر افزونه مخرب، دستگاه آلوده یا آسیب‌پذیری خود صفحه محافظت کامل نمی‌دهد و برای کلیدهای حساسِ تولیدی توصیه نمی‌شود.</p>
+            <p>فقط کلید شخصیِ محدود و کم‌سهمیه را به‌صورت آزمایشی به کار ببر؛ کلید را با دیگران به اشتراک نگذار. هر درخواست ممکن است از سهمیه یا اعتبار حساب ارائه‌دهنده مصرف کند. برای OpenAI و محیط‌های تولیدی باید از خزانه‌ی امن سمت سرور و احراز هویت اختصاصی هر کاربر استفاده شود، نه کلید در مرورگر.</p>
+            <div class="provider-doc-links">
+              <a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener noreferrer">مستند Gemini ↗</a>
+              <a href="https://console.groq.com/docs/openai" target="_blank" rel="noopener noreferrer">مستند Groq ↗</a>
+              <a href="https://openrouter.ai/docs/api-reference/overview" target="_blank" rel="noopener noreferrer">مستند OpenRouter ↗</a>
+              <a href="https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety" target="_blank" rel="noopener noreferrer">امنیت کلیدهای OpenAI ↗</a>
+            </div>
+          </article>
+
+          <div class="provider-vault-card" id="providerVaultCreate">
+            <div><span class="eyebrow">FIRST-TIME SETUP</span><h2>ساخت خزانه محلی</h2><p>یک گذرواژه‌ی مستقل بساز. این گذرواژه به هیچ سروری فرستاده یا ذخیره نمی‌شود؛ فراموش‌کردنش یعنی از دست‌دادن دسترسی به کلیدهای رمز‌شده.</p></div>
+            <form id="vaultCreateForm" class="provider-form">
+              <label for="vaultCreatePass">گذرواژه خزانه (حداقل ۱۲ نویسه)</label>
+              <input id="vaultCreatePass" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+              <label for="vaultCreateConfirm">تکرار گذرواژه</label>
+              <input id="vaultCreateConfirm" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+              <button class="button button-primary" type="submit">ساخت خزانه رمزنگاری‌شده</button>
+              <p class="form-status" id="vaultCreateStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div class="provider-vault-card" id="providerVaultUnlock" hidden>
+            <div><span class="eyebrow">LOCAL VAULT</span><h2>خزانه قفل است</h2><p>برای استفاده از اتصال‌های قبلی، گذرواژه‌ی خزانه را وارد کن.</p></div>
+            <form id="vaultUnlockForm" class="provider-form">
+              <label for="vaultUnlockPass">گذرواژه خزانه</label>
+              <input id="vaultUnlockPass" type="password" maxlength="256" autocomplete="current-password" required>
+              <div class="provider-actions"><button class="button button-primary" type="submit">بازکردن خزانه</button><button class="button button-quiet" id="vaultDeleteLocked" type="button">حذف خزانه محلی</button></div>
+              <p class="form-status" id="vaultUnlockStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div id="providerVaultActive" hidden>
+            <div class="provider-vault-toolbar">
+              <div><span class="eyebrow">ENCRYPTED LOCAL VAULT</span><h2>خزانه باز است</h2><p id="vaultProfileCount">۰ اتصال ذخیره‌شده</p></div>
+              <div class="provider-actions"><button class="button button-quiet" id="vaultLockButton" type="button">قفل خزانه</button><button class="button button-danger" id="vaultDeleteButton" type="button">حذف کامل خزانه</button></div>
+            </div>
+            <div class="provider-vault-layout">
+              <form class="tool-panel provider-form" id="providerConnectionForm">
+                <span class="eyebrow">ADD A PROVIDER</span><h2>افزودن اتصال جدید</h2>
+                <label for="providerType">ارائه‌دهنده</label>
+                <select id="providerType" required>
+                  <option value="gemini">Google Gemini · Interactions API</option>
+                  <option value="groq">Groq · OpenAI-compatible</option>
+                  <option value="openrouter">OpenRouter · OpenAI-compatible</option>
+                </select>
+                <label for="providerLabel">نام دلخواه اتصال</label>
+                <input id="providerLabel" type="text" maxlength="48" placeholder="مثلاً مدل سریع من">
+                <label for="providerModel">شناسه مدل</label>
+                <input id="providerModel" type="text" maxlength="150" value="gemini-3.5-flash-lite" autocomplete="off" spellcheck="false" required>
+                <label for="providerApiKey">کلید API</label>
+                <input id="providerApiKey" type="password" maxlength="512" autocomplete="off" spellcheck="false" required>
+                <label class="provider-risk-consent"><input id="providerRiskConsent" type="checkbox" required><span>می‌دانم این حالت آزمایشی، کلید را هنگام درخواست در مرورگر باز می‌کند و هزینه/مصرف API به حساب خودم تعلق دارد.</span></label>
+                <button class="button button-primary" type="submit">رمزگذاری و افزودن اتصال</button>
+                <p class="form-status" id="providerFormStatus" role="status" aria-live="polite"></p>
+              </form>
+
+              <section class="tool-panel provider-list-panel">
+                <span class="eyebrow">YOUR CONNECTIONS</span><h2>اتصال‌های ذخیره‌شده</h2>
+                <p class="fine-print">کلید کامل در فهرست نمایش داده نمی‌شود. برای حذف اتصال، دکمه‌ی حذف همان کارت را بزن.</p>
+                <div id="providerList" class="provider-list" aria-live="polite"><p class="fine-print">هنوز اتصالی اضافه نشده است.</p></div>
+              </section>
+            </div>
+
+            <section class="tool-panel provider-compare-panel">
+              <span class="eyebrow">MODEL BENCHMARK</span><h2>مقایسه دو مدل</h2>
+              <p>یک پیام را به دو اتصال انتخابی می‌فرستد و زمان پاسخ و خروجی‌ها را کنار هم نشان می‌دهد. هر دو درخواست مصرف API دارند.</p>
+              <label for="comparePrompt">متن یکسان برای هر دو مدل</label>
+              <textarea id="comparePrompt" rows="3" maxlength="1500" placeholder="مثلاً تفاوت الگوریتم جست‌وجوی دودویی و خطی را با یک مثال کوتاه توضیح بده."></textarea>
+              <div class="provider-compare-selects">
+                <div><label for="compareProviderA">مدل اول</label><select id="compareProviderA"></select></div>
+                <div><label for="compareProviderB">مدل دوم</label><select id="compareProviderB"></select></div>
+              </div>
+              <button class="button button-primary" id="compareProviders" type="button" disabled>شروع مقایسه</button>
+              <p class="form-status" id="compareStatus" role="status" aria-live="polite"></p>
+              <div id="compareResults" class="provider-compare-results" aria-live="polite"></div>
+            </section>
+          </div>
+          <p class="form-status" id="providerVaultStatus" role="status" aria-live="polite"></p>
+        </section>
+
+
+        <section class="view" data-panel="prompts" aria-labelledby="promptsTitle" hidden>
+          <div class="studio-hero prompt-hero">
+            <div class="studio-hero-copy">
+              <span class="eyebrow">PROMPT STUDIO / PERSONAL LIBRARY</span>
+              <h1 id="promptsTitle">از فکر خام تا دستور دقیق.</h1>
+              <p>الگوهای آماده را انتخاب کن، نسخه خودت را بساز و در یک حرکت وارد چت کن. کتابخانه در همین مرورگر می‌ماند.</p>
+              <div class="studio-hero-meta"><span><i></i> ۶ الگوی شروع</span><span><i></i> کتابخانه شخصی</span><span><i></i> خروجی JSON</span></div>
+            </div>
+            <div class="studio-hero-art" aria-hidden="true"><div class="prompt-orbit orbit-a"></div><div class="prompt-orbit orbit-b"></div><span>✧</span><small>IDEA → PROMPT</small></div>
+          </div>
+          <div class="studio-section-heading"><div><span class="eyebrow">CURATED STARTERS</span><h2>از اینجا شروع کن</h2><p>الگوها را جست‌وجو کن یا بر اساس کاربرد فیلترشان کن.</p></div><div class="studio-library-count" id="promptCount">۶ الگو</div></div>
+          <div class="prompt-toolbar">
+            <label class="studio-search"><span aria-hidden="true">⌕</span><input id="promptSearch" type="search" maxlength="100" placeholder="جست‌وجو در عنوان و متن الگو..." autocomplete="off"></label>
+            <select id="promptCategory" aria-label="فیلتر دسته‌بندی الگو">
+              <option value="all">همه دسته‌ها</option><option value="learning">یادگیری</option><option value="engineering">مهندسی</option><option value="writing">نگارش</option><option value="research">پژوهش</option><option value="planning">برنامه‌ریزی</option><option value="other">متفرقه</option>
+            </select>
+            <button class="button button-quiet" id="exportPrompts" type="button">خروجی کتابخانه</button>
+            <label class="button button-quiet prompt-import-label" for="importPromptsFile">واردکردن JSON</label>
+            <input id="importPromptsFile" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div class="prompt-grid" id="promptGrid" aria-live="polite"></div>
+          <section class="prompt-create-panel" aria-labelledby="promptCreateTitle">
+            <div class="prompt-create-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h2 id="promptCreateTitle">یک الگوی مخصوص خودت بساز</h2><p>متن‌ها فقط در ذخیره‌سازی محلی این مرورگر نگهداری می‌شوند.</p></div><span class="prompt-create-symbol" aria-hidden="true">＋</span></div>
+            <form id="promptCreateForm" class="prompt-create-form">
+              <div class="prompt-form-row"><div><label for="promptTitleInput">عنوان</label><input id="promptTitleInput" maxlength="80" placeholder="مثلاً تحلیل معماری پروژه" required></div><div><label for="promptCategoryInput">دسته‌بندی</label><select id="promptCategoryInput"><option value="learning">یادگیری</option><option value="engineering">مهندسی</option><option value="writing">نگارش</option><option value="research">پژوهش</option><option value="planning">برنامه‌ریزی</option><option value="other">متفرقه</option></select></div></div>
+              <label for="promptDescriptionInput">توضیح کوتاه</label><input id="promptDescriptionInput" maxlength="140" placeholder="این الگو چه کاری انجام می‌دهد؟">
+              <label for="promptContentInput">متن دستور</label><textarea id="promptContentInput" rows="5" maxlength="4000" placeholder="نقش، زمینه، هدف، محدودیت‌ها و قالب پاسخ را مشخص کن..." required></textarea>
+              <div class="prompt-create-footer"><p class="form-status" id="promptFormStatus" role="status" aria-live="polite"></p><div><button class="button button-quiet" id="cancelPromptEdit" type="button" hidden>انصراف از ویرایش</button><button class="button button-primary" type="submit" id="savePromptButton">ذخیره الگو</button></div></div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" data-panel="sessions" aria-labelledby="sessionsTitle" hidden>
+          <div class="studio-hero session-hero">
+            <div class="studio-hero-copy">
+              <span class="eyebrow">LOCAL MEMORY / YOUR DEVICE</span>
+              <h1 id="sessionsTitle">گفت‌وگوهایت، مرتب و در اختیار خودت.</h1>
+              <p>جلسه‌ها را آگاهانه ذخیره کن، هر وقت خواستی برگرد، یا نسخه Markdown بگیر. هیچ جلسه‌ای به حساب ابری ارسال نمی‌شود.</p>
+              <div class="studio-hero-meta"><span><i></i> ذخیره محلی</span><span><i></i> حذف در اختیار تو</span><span><i></i> خروجی قابل انتقال</span></div>
+            </div>
+            <div class="session-hero-art" aria-hidden="true"><div class="session-stack stack-one"></div><div class="session-stack stack-two"></div><div class="session-stack stack-three"></div><span>01</span></div>
+          </div>
+          <div class="session-toolbar"><div><span class="eyebrow">YOUR ARCHIVE</span><h2>جلسه‌های ذخیره‌شده</h2><p id="sessionCount">هنوز جلسه‌ای ذخیره نشده است.</p></div><button class="button button-danger" id="clearAllSessions" type="button">حذف همه جلسه‌ها</button></div>
+          <div id="sessionList" class="session-grid" aria-live="polite"><div class="session-empty"><span>▤</span><strong>اینجا هنوز خلوت است.</strong><p>یک گفت‌وگو را از صفحه چت ذخیره کن تا اینجا در دسترس باشد.</p><button class="button button-primary" type="button" data-go="chat">رفتن به چت</button></div></div>
+          <p class="session-privacy-note">حافظه محلی در مرورگر رمزنگاری نشده است. روی دستگاه مشترک، جلسه‌های حاوی اطلاعات حساس را ذخیره نکن و پس از استفاده آن‌ها را حذف کن.</p>
+        </section>
+
+        <section class="view" data-panel="voice" aria-labelledby="voiceTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">BROWSER VOICE OUTPUT</span><h1 id="voiceTitle">چت صوتی</h1><p>در این نسخه، تبدیل متن به گفتار با موتور صوتی خود مرورگر انجام می‌شود. ورودی صوتی و مکالمه دوطرفه هنوز متصل نیست.</p></div>
+          <div class="tool-panel"><label for="voiceChatText">متنی که باید خوانده شود</label><textarea id="voiceChatText" rows="6" maxlength="4000" placeholder="متن فارسی را اینجا بنویس..."></textarea><div class="control-row"><label for="voiceChatSelect">صدای دستگاه</label><select id="voiceChatSelect"><option value="">صدای پیش‌فرض مرورگر</option></select><button class="button button-primary" id="voiceChatSpeak" type="button">پخش گفتار</button><button class="button button-quiet" id="voiceChatStop" type="button">توقف</button></div><p class="form-status" id="voiceChatStatus" role="status"></p></div>
+        </section>
+
+        <section class="view" data-panel="account" aria-labelledby="accountTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">ACCOUNT & PRIVACY</span><h1 id="accountTitle">مدیریت حساب کاربری</h1><p>در حال حاضر این فضای کار بدون ورود و به‌صورت مهمان اجرا می‌شود.</p></div>
+          <div class="account-panel"><span class="account-large-avatar" aria-hidden="true">م</span><div><h2>در حال حاضر به‌عنوان مهمان وارد شده‌ای.</h2><p>این فضای کار بدون ساخت حساب قابل استفاده است. تنظیمات، نشست‌ها و داده‌هایی که در این نسخه ذخیره می‌کنی فقط در همین مرورگر نگهداری می‌شوند؛ به حساب ابری یا دستگاه دیگری همگام‌سازی نمی‌شوند.</p><div class="account-status-list" aria-label="وضعیت حساب و داده‌ها"><div class="status-row"><span>وضعیت هویت</span><b>مهمان · فعال</b></div><div class="status-row"><span>ذخیره‌سازی</span><b>محلی · همین مرورگر</b></div><div class="status-row"><span>حساب ابری</span><b>هنوز فعال نشده</b></div></div><p class="fine-print">ورود، ثبت‌نام و بازیابی حساب پس از انتخاب و بررسی سامانهٔ هویت، سیاست حریم خصوصی و الزامات سنی فعال خواهند شد. در حال حاضر هیچ فرم ورود نمایشی وجود ندارد.</p><div class="account-actions"><a class="button button-primary" href="./privacy.html">مطالعهٔ حریم خصوصی</a><a class="button button-quiet" href="./identity.html">مشاهدهٔ نمایهٔ عمومی</a></div></div></div>
+        </section>
+
+        <section class="view" data-panel="search" aria-labelledby="searchTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">LOCAL KNOWLEDGE INDEX</span><h1 id="searchTitle">جست‌وجوی هوشمند</h1><p>جست‌وجو در صفحات، دوره‌ها و مطالب عمومی سایت؛ داده‌ها از شاخص محلی خود سایت خوانده می‌شوند.</p></div>
+          <div class="tool-panel"><form id="searchForm" class="search-form"><label for="searchInput">عبارت مورد جست‌وجو</label><div class="search-control"><input id="searchInput" type="search" maxlength="100" placeholder="نام دوره، ابزار یا موضوع..." required><button class="button button-primary" type="submit">جست‌وجو</button></div></form><p class="form-status" id="searchStatus" role="status"></p><div class="search-results" id="searchResults" aria-live="polite"></div></div>
+        </section>
+
+        <section class="view" data-panel="documents" aria-labelledby="documentsTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">PRIVATE BROWSER TOOL</span><h1 id="documentsTitle">دستیار اسناد</h1><p>فایل متنی را در همین مرورگر باز کن تا پیش‌نمایش و آمار پایه آن را ببینی. فایل به سرور ارسال نمی‌شود.</p></div>
+          <div class="tool-panel"><label for="documentFile">انتخاب فایل متنی</label><input id="documentFile" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json"><p class="fine-print">قالب‌های پشتیبانی‌شده: TXT، MD، CSV و JSON · حداکثر ۱ مگابایت. PDF و فایل‌های Office در این نسخه پشتیبانی نمی‌شوند.</p><div class="document-stats" id="documentStats" hidden></div><label for="documentPreview">پیش‌نمایش محلی</label><pre class="document-preview" id="documentPreview" tabindex="0">پس از انتخاب فایل، متن آن اینجا نمایش داده می‌شود.</pre><p class="form-status" id="documentStatus" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="view" data-panel="imageEditor" aria-labelledby="imageTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">LOCAL CANVAS EDITOR</span><h1 id="imageTitle">ویرایشگر تصویر</h1><p>ویرایش پایه روی دستگاه شما انجام می‌شود. این ابزار تولید تصویر با هوش مصنوعی نیست و فایل را آپلود نمی‌کند.</p></div>
+          <div class="tool-panel"><label for="imageFile">انتخاب تصویر PNG، JPG یا WebP</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="fine-print">حداکثر حجم ۶ مگابایت و حداکثر ۲۰ مگاپیکسل. فایل خارج از مرورگر ارسال نمی‌شود.</p><div class="image-stage"><canvas id="imageCanvas" aria-label="پیش‌نمایش تصویر ویرایش‌شده" hidden></canvas><p id="imagePlaceholder">پیش‌نمایش تصویر پس از انتخاب فایل در این قسمت نشان داده می‌شود.</p></div><div class="control-row"><button class="button button-quiet" id="rotateImage" type="button" disabled>چرخش ۹۰ درجه</button><button class="button button-primary" id="downloadImage" type="button" disabled>ذخیره تصویر</button></div><p class="form-status" id="imageStatus" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="view" data-panel="tts" aria-labelledby="ttsTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">TEXT TO SPEECH</span><h1 id="ttsTitle">تبدیل متن به گفتار</h1><p>از قابلیت Speech Synthesis مرورگر و صداهای نصب‌شده روی دستگاه استفاده می‌شود؛ کیفیت و صدای فارسی به مرورگر و سیستم‌عامل بستگی دارد.</p></div>
+          <div class="tool-panel"><label for="ttsText">متن موردنظر</label><textarea id="ttsText" rows="6" maxlength="4000" placeholder="متن را برای خواندن وارد کن..."></textarea><div class="control-row"><label for="ttsVoice">انتخاب صدا</label><select id="ttsVoice"><option value="">صدای پیش‌فرض دستگاه</option></select><label for="ttsRate">سرعت</label><input id="ttsRate" type="range" min="0.7" max="1.3" step="0.1" value="1"><button class="button button-primary" id="ttsSpeak" type="button">پخش</button><button class="button button-quiet" id="ttsStop" type="button">توقف</button></div><p class="form-status" id="ttsStatus" role="status"></p></div>
+        </section>
+
+        <section class="view" data-panel="websiteBuilder" aria-labelledby="builderTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">LOCAL HTML BUILDER</span><h1 id="builderTitle">سازنده وب‌سایت</h1><p>یک صفحه معرفی ساده بساز، پیش‌نمایش بگیر و فایل HTML را دریافت کن. این ابزار مولد هوش مصنوعی یا میزبان وب نیست.</p></div>
+          <div class="builder-layout"><form class="tool-panel builder-form" id="builderForm"><label for="siteTitleInput">عنوان صفحه</label><input id="siteTitleInput" maxlength="80" value="وب‌سایت من" required><label for="siteDescriptionInput">توضیح کوتاه</label><textarea id="siteDescriptionInput" rows="4" maxlength="600">این اولین صفحه وب من است.</textarea><label for="siteButtonInput">متن پیوند</label><input id="siteButtonInput" maxlength="40" value="بیشتر بدانید"><label for="siteColorInput">رنگ اصلی</label><select id="siteColorInput"><option value="#6d67e8">بنفش</option><option value="#315d80">آبی</option><option value="#805b45">قهوه‌ای</option></select><button class="button button-primary" type="submit">به‌روزرسانی پیش‌نمایش</button><button class="button button-quiet" id="downloadWebsite" type="button">دریافت فایل HTML</button><p class="form-status" id="builderStatus" role="status" aria-live="polite"></p></form><div class="preview-panel"><div class="preview-heading"><strong>پیش‌نمایش</strong><span>فقط HTML ثابت</span></div><iframe id="websitePreview" title="پیش‌نمایش صفحه ساخته‌شده" sandbox="" referrerpolicy="no-referrer"></iframe></div></div>
+        </section>
+
+        <section class="view" data-panel="developer" aria-labelledby="developerTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">DEVELOPER TOOLBOX</span><h1 id="developerTitle">ابزارهای توسعه</h1><p>ابزارهای سبک و مستقل فعلی سایت و مسیرهای آموزشی مهندسی نرم‌افزار.</p></div>
+          <div class="developer-grid"><a class="developer-card" href="./tools.html"><span>▦</span><strong>فهرست ابزارها</strong><small>مشاهده همه ابزارهای موجود</small></a><a class="developer-card" href="./json-workbench.html"><span>{ }</span><strong>JSON Workbench</strong><small>بررسی و قالب‌بندی JSON</small></a><a class="developer-card" href="./academy.html"><span>⌘</span><strong>آکادمی برنامه‌نویسی</strong><small>مسیرهای HTML، CSS، JavaScript و Git</small></a><a class="developer-card" href="./projects.html"><span>◫</span><strong>پروژه‌ها</strong><small>بررسی وضعیت پروژه‌های عمومی</small></a></div>
+        </section>
+
+        <section class="view" data-panel="planned" aria-labelledby="plannedTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">CAPABILITY STATUS</span><h1 id="plannedTitle">این قابلیت هنوز متصل نیست.</h1><p id="plannedDescription">برای فعال‌کردن این امکان به یک سرویس پردازش یا مدل سازگار و آزمون یکپارچه نیاز است.</p></div>
+          <div class="planned-panel"><span class="planned-symbol">◌</span><div><b class="state-soon">در انتظار اتصال سرویس</b><h2 id="plannedName">قابلیت برنامه‌ریزی‌شده</h2><p id="plannedDetails">رابط کاربری به‌تنهایی تولید خروجی واقعی انجام نمی‌دهد. پس از آماده‌شدن سرویس، قرارداد API، هزینه، حریم خصوصی و کنترل خطا باید بررسی شوند.</p><a class="text-link" href="./projects.html">مشاهده مسیر توسعه ←</a></div></div>
+        </section>
+      </div>
+    </main>
+
+  <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandDialogTitle">
+    <div class="command-dialog-head"><div><span class="eyebrow">QUICK COMMAND</span><h2 id="commandDialogTitle">کجا برویم؟</h2></div><button class="command-close" id="commandClose" type="button" aria-label="بستن">×</button></div>
+    <label class="command-search"><span aria-hidden="true">⌕</span><input id="commandSearch" type="search" placeholder="یک صفحه یا فرمان را جست‌وجو کن..." autocomplete="off"><kbd>ESC</kbd></label>
+    <div class="command-results" id="commandResults" role="listbox" aria-label="فرمان‌های موجود"></div>
+    <div class="command-dialog-foot"><span id="commandResultCount">۱۲ فرمان</span><span>پیمایش با ↑ ↓ و اجرا با Enter</span><span><kbd>Ctrl</kbd> + <kbd>K</kbd> برای بازکردن</span></div>
+  </dialog>
+  </div>
+<footer class="site-footer"><div class="container footer-inner"><nav class="footer-nav" aria-label="پیوندهای پایین صفحه"><a href="./index.html">خانه</a><a href="./learn.html">آموزش</a><a href="./projects.html">پروژه‌ها</a><a href="./knowledge.html">دانش‌نامه</a><a href="./identity.html">پروفایل دیجیتال</a><a href="./contact.html">ارتباط</a><a href="./agent.html">رابط عامل‌ها</a><a href="./privacy.html">حریم خصوصی</a></nav><p class="footer-note">© <span id="currentYear">۱۴۰۵</span> MR_SIAVASH_AI</p></div></footer>
+</body>
+</html>

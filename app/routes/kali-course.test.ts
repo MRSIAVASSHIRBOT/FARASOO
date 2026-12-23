@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { createSitemapXml, SITEMAP_STATIC_PUBLIC_PATHS } from "../lib/sitemap";
+import { SITE_CONFIG } from "../lib/site-config";
 
 const read = (path: string) => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -49,19 +51,19 @@ describe("Kali Linux defensive course integration", () => {
   });
 
   it("links the course from both the home page and the academy", async () => {
-    const [home, academy, sitemap] = await Promise.all([
+    const [home, academy] = await Promise.all([
       read("./home.tsx"),
       read("./academy.tsx"),
-      read("../../public/sitemap.xml"),
     ]);
+    const sitemap = createSitemapXml(SITE_CONFIG.origin, SITEMAP_STATIC_PUBLIC_PATHS);
     expect(home).toContain('href="/kali-linux"');
     expect(academy).toContain('href="/kali-linux"');
     expect(home).not.toContain('href="/kali-linux.html"');
     expect(academy).not.toContain('href="/kali-linux.html"');
-    expect(sitemap).toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux</loc>");
-    expect(sitemap).not.toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux.html</loc>");
-    expect(sitemap).not.toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/search</loc>");
-    expect(sitemap).not.toContain("<loc>https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/workspace</loc>");
+    expect(sitemap).toContain(`<loc>${SITE_CONFIG.origin}/kali-linux</loc>`);
+    expect(sitemap).not.toContain(`<loc>${SITE_CONFIG.origin}/kali-linux.html</loc>`);
+    expect(sitemap).not.toContain(`<loc>${SITE_CONFIG.origin}/search</loc>`);
+    expect(sitemap).not.toContain(`<loc>${SITE_CONFIG.origin}/workspace</loc>`);
     expect(home).toContain("۸ فصل · ۴۳ درس");
     expect(academy).toContain("۸ فصل · ۴۳ درس");
   });

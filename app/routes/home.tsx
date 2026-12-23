@@ -22,17 +22,9 @@ export const meta: Route.MetaFunction = ({ location }) => {
 };
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const accentBySlug: Record<string, string> = {
-    software: "path-cyan",
-    ai: "path-violet",
-    systems: "path-amber",
-  };
   const paths = loaderData.courses === null
     ? learningPaths.map((path) => ({ ...path, slug: path.id }))
-    : loaderData.courses.map((course) => ({
-        ...course,
-        accent: accentBySlug[course.slug] ?? "path-cyan",
-      }));
+    : loaderData.courses.map((course) => ({ ...course }));
 
   return <>
     <section className="hero-section">
@@ -40,15 +32,26 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="hero-kicker"><span className="status-pulse" /><span>یک فضای شخصی برای فکرکردن و ساختن</span><span className="kicker-line" /><span className="kicker-en">EST. 2026</span></div>
         <h1>آینده را<br /><em>از همین‌جا</em><br />می‌سازیم.</h1>
         <p className="hero-description">فراسو جایی است برای یادگیری عمیق، تجربه‌کردن ایده‌ها و تبدیل دانش به محصولاتی که واقعاً به کار می‌آیند.</p>
-        <div className="hero-actions"><Link to="/academy" className="button button-primary">شروع یادگیری <ArrowIcon /></Link><Link to="/resume" prefetch="render" className="button button-quiet">آشنایی با مسیر من <span>↖</span></Link></div>
+        <div className="hero-actions"><Link to="/academy" className="button button-primary">شروع یادگیری <ArrowIcon /></Link><Link to="/resume" prefetch="intent" className="button button-quiet">آشنایی با مسیر من <span>↖</span></Link></div>
         <div className="hero-footnote"><span>01 / LEARN</span><span>02 / BUILD</span><span>03 / SHARE</span></div>
       </div>
-      <div className="hero-art" role="img" aria-label="نمای گرافیکی انتزاعی فراسو">
-        <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
-        <div className="orbit-core"><svg className="core-symbol" viewBox="0 0 120 120" aria-hidden="true"><circle className="core-symbol-ring" cx="60" cy="60" r="43" /><path className="core-symbol-diamond" d="M60 18 102 60 60 102 18 60Z" /><circle className="core-symbol-center" cx="60" cy="60" r="9" /></svg><span className="core-caption">BEYOND THE HORIZON</span></div>
-        <div className="art-note art-note-top"><span className="note-dot" /><span>IDEAS IN MOTION</span></div>
-        <div className="art-note art-note-bottom"><strong>∞</strong><span>کنجکاوی، بدون توقف</span></div>
-        <div className="art-coordinate">THINK / BUILD / SHARE</div><div className="art-grid" />
+      <div className="hero-art" role="img" aria-label="نماد مینیمال افق در فراسو">
+        <div className="hero-art-topline">
+          <span>FRASO / FIELD NOTES</span>
+          <span>01 — 03</span>
+        </div>
+        <svg className="hero-art-symbol" viewBox="0 0 480 270" aria-hidden="true">
+          <path className="horizon-line" d="M54 196H426" />
+          <path className="horizon-arc" d="M132 196a108 108 0 0 1 216 0" />
+          <circle className="horizon-sun" cx="240" cy="196" r="43" />
+          <path className="horizon-cut" d="M164 196H316" />
+          <path className="horizon-ray" d="M240 36V74M107 93l25 20M373 93l-25 20" />
+        </svg>
+        <div className="hero-art-bottomline">
+          <span><b>01</b> یادگیری</span>
+          <span><b>02</b> ساختن</span>
+          <span><b>03</b> اثرگذاری</span>
+        </div>
       </div>
     </section>
     <section className="intro-strip">
@@ -59,12 +62,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <section className="content-section">
       <div className="section-topline"><div><span className="eyebrow">LEARNING PATHS</span><h2>مسیرهایی برای <em>رشد واقعی</em></h2></div><Link to="/academy" className="text-link">همهٔ مسیرها <ArrowIcon /></Link></div>
       <div className="path-grid">
-        {paths.map((path, index) => <Link to={`/academy/${path.slug}`} className={`path-card ${path.accent}`} key={path.id} aria-label={`مشاهدهٔ مسیر ${path.title}`}>
+        {paths.map((path, index) => <Link to={`/academy/${path.slug}`} className="path-card" key={path.id} aria-label={`مشاهدهٔ مسیر ${path.title}`}>
           <div className="path-card-top"><span className="path-number">0{index + 1}</span><span className="path-arrow">↗</span></div>
           <div><span className="card-overline">{path.level}</span><h3>{path.title}</h3><p>{path.description}</p></div>
           <div className="path-card-bottom"><span>{path.lessons} درس در سرفصل</span><span>مسیر مرحله‌ای</span></div>
         </Link>)}
-        <a href="/kali-linux" className="path-card path-amber" aria-label="ورود به دورهٔ کالی لینوکس و امنیت دفاعی">
+        <a href="/kali-linux" className="path-card" aria-label="ورود به دورهٔ کالی لینوکس و امنیت دفاعی">
         <div className="path-card-top"><span className="path-number">04</span><span className="path-arrow">↗</span></div>
         <div><span className="card-overline">امنیت دفاعی · دورهٔ مستقل</span><h3>کالی لینوکس و امنیت دفاعی</h3><p>آموزش مرحله‌ای با تمرکز بر شناخت سیستم، ارزیابی امن، سخت‌سازی و گزارش‌نویسی.</p></div>
         <div className="path-card-bottom"><span>۸ فصل · ۴۳ درس</span><span>ورود به دوره ↗</span></div>
@@ -77,9 +80,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     </section>
     <section className="content-section projects-section">
       <div className="section-topline"><div><span className="eyebrow">WHAT WE BUILD</span><h2>از ایده تا <em>اثر</em></h2></div><Link to="/resume" className="text-link">مسیر و نمونه‌کارها <ArrowIcon /></Link></div>
-      <div className="project-list">{projectShowcase.map((project) => <article className="project-row" key={project.number}><span className="project-index">{project.number}</span><div className="project-main"><h3>{project.title}</h3><p>{project.description}</p></div><span className="project-tag">{project.tag}</span><span className="project-arrow">↗</span></article>)}</div>
+      <div className="project-list">{projectShowcase.map((project) => <article className="project-row" key={project.number}><span className="project-index">{project.number}</span><div className="project-main"><h3>{project.title}</h3><p>{project.description}</p></div><span className="project-tag">{project.tag}</span><a className="project-arrow" href={project.repository} target="_blank" rel="noopener noreferrer" aria-label={`مخزن GitHub پروژهٔ ${project.title}`}>↗</a></article>)}</div>
     </section>
-    <section className="closing-banner"><div><span className="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>یک مسیر تازه، <em>یک شروع دقیق.</em></h2><p>از یک درس کوچک شروع کن؛ به یک پروژهٔ واقعی برس.</p></div><div className="closing-actions"><Link to="/academy" className="button button-primary">کشف آکادمی <ArrowIcon /></Link><Link to="/telegram" className="button button-outline">گفت‌وگو با ربات تلگرام ↗</Link><a href="/mr-siavash-ai/" className="button button-outline">ورود به محیط کامل MR_SIAVASH_AI ↗</a></div><svg className="closing-watermark-art" viewBox="0 0 360 260" aria-hidden="true"><circle cx="180" cy="130" r="88" /><circle cx="180" cy="130" r="116" /><path d="M32 130h296M180 0v260M78 38l204 184M282 38 78 222" /></svg></section>
+    <section className="closing-banner"><div><span className="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>یک مسیر تازه، <em>یک شروع دقیق.</em></h2><p>از یک درس کوچک شروع کن؛ به یک پروژهٔ واقعی برس.</p></div><div className="closing-actions"><Link to="/academy" className="button button-primary">کشف آکادمی <ArrowIcon /></Link><Link to="/telegram" className="button button-outline">گفت‌وگو با ربات تلگرام ↗</Link><a href="/mr-siavash-ai/projects.html" className="button button-outline">مشاهدهٔ چهار پروژهٔ اکوسیستم ↗</a></div><svg className="closing-watermark-art" viewBox="0 0 360 260" aria-hidden="true"><circle cx="180" cy="130" r="88" /><circle cx="180" cy="130" r="116" /><path d="M32 130h296M180 0v260M78 38l204 184M282 38 78 222" /></svg></section>
   </>;
 }
 

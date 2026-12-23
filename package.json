@@ -16,7 +16,8 @@
     "test:d1": "vitest run --config vitest.d1.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
     "test:d1:watch": "vitest --config vitest.d1.config.ts",
-    "check": "npm run build && npm run typecheck && npm run test"
+    "check": "npm run build && npm run perf:budget && npm run typecheck && npm run test",
+    "perf:budget": "node scripts/check-performance-budget.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "5.3.1",

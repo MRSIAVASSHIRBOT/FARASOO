@@ -1,19 +1,24 @@
 (()=>{"use strict";const root=document.documentElement,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];const store={get(k,d=null){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 function theme(){
- const b=$("#themeToggle"),stored=store.get("mrsiavash-palette","brand");
- const aliases={classic:"brand",boy:"masculine",girl:"feminine"};
- const p=aliases[stored]||stored;
- const colors={brand:["#111820","#f1eee8"],masculine:["#0d1724","#edf5f9"],feminine:["#1a1422","#fff2f8"],neutral:["#181a1d","#f3f4f6"]};
- root.dataset.palette=colors[p]?p:"brand";
- store.set("mrsiavash-palette",root.dataset.palette);
- const palette=colors[root.dataset.palette];
- if(!document.querySelector('link[data-visual-themes-css]')){const l=document.createElement("link");l.rel="stylesheet";l.href="./assets/css/visual-themes.css";l.dataset.visualThemesCss="1";document.head.append(l)}
- const meta=$('meta[name="theme-color"]'),apply=t=>{const light=t==="light";root.dataset.theme=light?"light":"dark";if(b){b.setAttribute("aria-label",light?"فعال‌کردن تم تیره":"فعال‌کردن تم روشن");b.setAttribute("aria-pressed",String(light));const i=$("[data-theme-icon]",b);if(i)i.textContent=light?"☾":"☼"}if(meta)meta.content=palette[light?1:0]};
+ const button=$("#themeToggle");
+ const meta=$('meta[name="theme-color"]');
+ const apply=value=>{
+  const light=value==="light";
+  root.dataset.theme=light?"light":"dark";
+  if(button){
+   button.setAttribute("aria-label",light?"فعال‌کردن تم تیره":"فعال‌کردن تم روشن");
+   button.setAttribute("aria-pressed",String(light));
+   const icon=$("[data-theme-icon]",button);
+   if(icon)icon.textContent=light?"☾":"☼";
+  }
+  if(meta)meta.content=light?"#f6f2ea":"#111316";
+ };
  apply(store.get("mrsiavash-theme","dark"));
- b?.addEventListener("click",()=>{const t=root.dataset.theme==="dark"?"light":"dark";apply(t);store.set("mrsiavash-theme",t)});
- const a=$(".header-actions");if(!a)return;
- const x=document.createElement("button");x.type="button";x.id="visualThemeLoad";x.className="icon-button";x.setAttribute("aria-label","انتخاب تم سایت");x.textContent="◈";a.insertBefore(x,b||a.firstChild);
- x.addEventListener("click",()=>{const s=document.createElement("script");s.src="./assets/js/visual-themes.js";s.onload=()=>{const picker=$("#visualThemePicker");if(picker){x.remove();picker.open=true;picker.querySelector("summary")?.focus()}};document.head.append(s)});
+ button?.addEventListener("click",()=>{
+  const next=root.dataset.theme==="dark"?"light":"dark";
+  apply(next);
+  store.set("mrsiavash-theme",next);
+ });
 }
 function navigation(){
  const toggle=$("#menuToggle");

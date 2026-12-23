@@ -6,8 +6,8 @@
   "projects": [
     {
       "id": "site",
-      "name": "MR_SIAVASH_AI",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
+      "name": "FARASOO",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/FARASOO",
       "default_branch": "main",
       "repository": {
         "state": "unavailable",
@@ -19,13 +19,13 @@
       },
       "runtime": {
         "state": "not_connected",
-        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
+        "detail": "مخزن اصلی وب‌اپلیکیشن است؛ این کارت وضعیت لحظه‌ای انتشار Production را بررسی نمی‌کند."
       }
     },
     {
       "id": "agent",
-      "name": "MR_SIAVASH_EL_AGENT",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+      "name": "SIA",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/SIA",
       "default_branch": "main",
       "repository": {
         "state": "unavailable",
@@ -37,13 +37,13 @@
       },
       "runtime": {
         "state": "not_connected",
-        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
+        "detail": "اتصال زنده به دستگاه و پذیرش فیزیکی جداگانه ارزیابی می‌شوند."
       }
     },
     {
       "id": "hub",
-      "name": "MR_SIAVASH_HUB_AI",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+      "name": "KHERADVAR",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/KHERADVAR",
       "default_branch": "main",
       "repository": {
         "state": "unavailable",
@@ -55,13 +55,13 @@
       },
       "runtime": {
         "state": "not_connected",
-        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
+        "detail": "این کارت سلامت سرویس محلی، پایگاه داده یا اتصال زنده را بررسی نمی‌کند."
       }
     },
     {
       "id": "telegram",
-      "name": "MR_SIAVASH_EL_AI",
-      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
+      "name": "DANIK",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/DANIK",
       "default_branch": "main",
       "repository": {
         "state": "unavailable",
@@ -73,7 +73,7 @@
       },
       "runtime": {
         "state": "not_connected",
-        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
+        "detail": "نام کاربری فعلی ربات در تلگرام @MR_SIAVASH_EL_AI_BOT است؛ این کارت اتصال زندهٔ حساب یا وب‌هوک را بررسی نمی‌کند."
       }
     }
   ]

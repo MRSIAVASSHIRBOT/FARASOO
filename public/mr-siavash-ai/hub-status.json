@@ -4,8 +4,8 @@
   "generated_at": null,
   "source": "repository-fallback",
   "project": {
-    "name": "MR_SIAVASH_HUB_AI",
-    "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+    "name": "KHERADVAR",
+    "repository_url": "https://github.com/MRSIAVASSHIRBOT/KHERADVAR",
     "default_branch": "main"
   },
   "repository": {
@@ -18,6 +18,6 @@
   },
   "runtime": {
     "state": "not_connected",
-    "detail": "این پنل فقط فراداده عمومی مخزن و CI را نشان می‌دهد؛ سلامت اجرای محلی Hub را بررسی نمی‌کند."
+    "detail": "این پنل فقط فرادادهٔ عمومی مخزن و CI را نشان می‌دهد؛ سلامت اجرای محلی KHERADVAR را بررسی نمی‌کند."
   }
 }

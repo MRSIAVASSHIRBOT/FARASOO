@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 function renderInline(source: string): ReactNode[] {
   const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g;
@@ -27,6 +27,45 @@ function renderInline(source: string): ReactNode[] {
   });
 }
 
+function MarkdownCodeBlock({ source, language }: { source: string; language: string }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+
+  const copyCode = async () => {
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(source);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+  };
+
+  const announcement =
+    copyState === "copied" ? "کد با موفقیت کپی شد." :
+    copyState === "failed" ? "کپی خودکار در دسترس نیست؛ کد را انتخاب و دستی کپی کن." :
+    "";
+
+  return (
+    <div className="markdown-code-block" dir="ltr">
+      <div className="markdown-code-toolbar">
+        <span className="markdown-code-language">{language || "text"}</span>
+        <button
+          type="button"
+          className="markdown-code-copy"
+          onClick={() => void copyCode()}
+          aria-label={copyState === "copied" ? "کد کپی شد" : "کپی کد"}
+        >
+          {copyState === "copied" ? "کپی شد" : copyState === "failed" ? "کپی نشد" : "کپی کد"}
+        </button>
+      </div>
+      <pre><code>{source}</code></pre>
+      <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
+    </div>
+  );
+}
+
 /**
  * Render a deliberately small, safe Markdown subset.
  * Raw HTML is never interpreted; React escapes all text content.
@@ -38,6 +77,7 @@ export function MarkdownContent({ source }: { source: string }) {
   let listItems: string[] = [];
   let listType: "ul" | "ol" | null = null;
   let codeLines: string[] = [];
+  let codeLanguage = "text";
   let inCode = false;
 
   const flushParagraph = () => {
@@ -57,14 +97,23 @@ export function MarkdownContent({ source }: { source: string }) {
   };
 
   for (const line of lines) {
-    if (line.trim().startsWith("```")) {
+    const fence = /^\`\`\`([^\s\`]*)/.exec(line.trim());
+    if (fence) {
       flushParagraph();
       flushList();
       if (inCode) {
-        blocks.push(<pre key={blocks.length}><code>{codeLines.join("\n")}</code></pre>);
+        blocks.push(
+          <MarkdownCodeBlock
+            key={blocks.length}
+            source={codeLines.join("\n")}
+            language={codeLanguage}
+          />,
+        );
         codeLines = [];
+        codeLanguage = "text";
         inCode = false;
       } else {
+        codeLanguage = fence[1] || "text";
         inCode = true;
       }
       continue;
@@ -114,7 +163,15 @@ export function MarkdownContent({ source }: { source: string }) {
     paragraph.push(line.trim());
   }
 
-  if (inCode) blocks.push(<pre key={blocks.length}><code>{codeLines.join("\n")}</code></pre>);
+  if (inCode) {
+    blocks.push(
+      <MarkdownCodeBlock
+        key={blocks.length}
+        source={codeLines.join("\n")}
+        language={codeLanguage}
+      />,
+    );
+  }
   flushParagraph();
   flushList();
 

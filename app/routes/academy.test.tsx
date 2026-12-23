@@ -15,8 +15,11 @@ describe("Academy course navigation", () => {
     expect(markup).toContain('href="/academy/ai"');
     expect(markup).toContain('href="/academy/html"');
     expect(markup).toContain('href="/academy/css"');
-    expect(markup).toContain('class="academy-path path-cyan"');
+    expect(markup).toContain('class="academy-path"');
     expect(markup).toContain('class="academy-path-open"');
+    expect(markup).not.toContain("path-cyan");
+    expect(markup).not.toContain("path-violet");
+    expect(markup).not.toContain("path-amber");
 
     const emptyDatabaseProps = { loaderData: { courses: [] } } as unknown as Route.ComponentProps;
     const emptyDatabaseMarkup = renderToStaticMarkup(
