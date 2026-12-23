@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/learn";
 import { createSocialMetadata } from "../lib/seo";
+import { LEGACY_CHECKLIST_LESSON_IDS, type LegacyChecklistTrackId } from "../lib/legacy-learning-progress";
 
-type TrackId = "python" | "web" | "security-ai";
+type TrackId = LegacyChecklistTrackId;
 type Lesson = { id: string; title: string; description: string };
 type Track = { id: TrackId; level: string; title: string; description: string; prerequisites: string; duration: string; lessons: Lesson[]; href: string; action: string };
 
@@ -46,7 +47,7 @@ function readLegacyProgress(track: TrackId): string[] {
     const raw = window.localStorage.getItem("mrsiavash-progress-" + track);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
-    const validIds = new Set(tracks.find((item) => item.id === track)?.lessons.map((lesson) => lesson.id) ?? []);
+    const validIds = new Set<string>(LEGACY_CHECKLIST_LESSON_IDS[track]);
     return parsed.filter((value): value is string => typeof value === "string" && validIds.has(value));
   } catch { return []; }
 }
