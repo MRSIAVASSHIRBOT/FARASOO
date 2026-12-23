@@ -1,7 +1,8 @@
-import { isLegacyChecklistLessonId, isLegacyChecklistTrackId, type LegacyChecklistTrackId } from "./legacy-learning-progress";
+import { isLegacyChecklistLessonId, isLegacyChecklistTrackId, LEGACY_PYTHON_COURSE_KEY, LEGACY_PYTHON_COURSE_LESSON_COUNT, type LegacyChecklistTrackId } from "./legacy-learning-progress";
 
 export const LEARNING_BACKUP_FORMAT = "fraso-learning-backup" as const;
-export const LEARNING_BACKUP_VERSION = 2 as const;
+export const LEARNING_BACKUP_VERSION = 3 as const;
+export const PREVIOUS_LEARNING_BACKUP_VERSION = 2 as const;
 export const LEGACY_LEARNING_BACKUP_VERSION = 1 as const;
 export const MAX_LEARNING_BACKUP_LENGTH = 2_500_000;
 export const MAX_LEARNING_BACKUP_FILE_BYTES = 7_500_000;
@@ -68,6 +69,11 @@ export type LegacyChecklistBackupRecord = {
   completedLessonIds: string[];
 };
 
+export type LegacyPythonCourseBackupRecord = {
+  current: number;
+  done: number[];
+};
+
 export type LearningBackup = {
   format: typeof LEARNING_BACKUP_FORMAT;
   version: typeof LEARNING_BACKUP_VERSION;
@@ -76,6 +82,7 @@ export type LearningBackup = {
   practiceProgress: PracticeProgressBackupRecord[];
   assessmentResults: AssessmentProgressBackupRecord[];
   legacyChecklists: LegacyChecklistBackupRecord[];
+  legacyPythonCourse: LegacyPythonCourseBackupRecord | null;
   lastLessonVisit: LastLessonVisitBackupRecord | null;
 };
 
@@ -85,6 +92,7 @@ export type LearningBackupRestoreSummary = {
   assessmentResults: number;
   legacyChecklistTracks: number;
   legacyLessonMarkers: number;
+  legacyPythonCourseLessons: number;
   lastLessonVisit: boolean;
   updatedRecords: number;
 };
@@ -260,6 +268,39 @@ function parseLastLessonVisit(raw: string | null): LastLessonVisitBackupRecord |
   };
 }
 
+function parseLegacyPythonCourseRecord(value: unknown): LegacyPythonCourseBackupRecord | null {
+  if (value === null) return null;
+  if (!isRecord(value)) throw new TypeError("The legacy Python course progress is invalid.");
+  const current = value.current;
+  const done = value.done;
+  if (
+    !Number.isInteger(current) ||
+    Number(current) < 0 ||
+    Number(current) >= LEGACY_PYTHON_COURSE_LESSON_COUNT ||
+    !Array.isArray(done) ||
+    done.length > LEGACY_PYTHON_COURSE_LESSON_COUNT ||
+    !done.every((index) =>
+      Number.isInteger(index) && index >= 0 && index < LEGACY_PYTHON_COURSE_LESSON_COUNT
+    ) ||
+    new Set(done).size !== done.length
+  ) {
+    throw new TypeError("The legacy Python course progress is invalid.");
+  }
+  return { current: Number(current), done: [...done] as number[] };
+}
+
+function readLegacyPythonCourseProgress(storage: StorageLike): LegacyPythonCourseBackupRecord | null {
+  const raw = storage.getItem(LEGACY_PYTHON_COURSE_KEY);
+  if (raw === null) return null;
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); }
+  catch { throw new TypeError("The legacy Python course progress contains invalid JSON."); }
+  if (!isRecord(parsed) || parsed.v !== 1) {
+    throw new TypeError("The legacy Python course progress has an unsupported version.");
+  }
+  return parseLegacyPythonCourseRecord(parsed);
+}
+
 function collectLocalRecords(storage: StorageLike): Omit<LearningBackup, "format" | "version" | "exportedAt"> {
   const lessonProgress: LessonProgressBackupRecord[] = [];
   const practiceProgress: PracticeProgressBackupRecord[] = [];
@@ -325,6 +366,7 @@ function collectLocalRecords(storage: StorageLike): Omit<LearningBackup, "format
     practiceProgress,
     assessmentResults,
     legacyChecklists,
+    legacyPythonCourse: readLegacyPythonCourseProgress(storage),
     lastLessonVisit: parseLastLessonVisit(storage.getItem(LAST_LESSON_KEY)),
   };
 }
@@ -491,14 +533,19 @@ export function parseLearningBackup(serialized: string): LearningBackup {
 
   if (
     parsed.format !== LEARNING_BACKUP_FORMAT ||
-    (parsed.version !== LEGACY_LEARNING_BACKUP_VERSION && parsed.version !== LEARNING_BACKUP_VERSION) ||
+    ![
+      LEGACY_LEARNING_BACKUP_VERSION,
+      PREVIOUS_LEARNING_BACKUP_VERSION,
+      LEARNING_BACKUP_VERSION,
+    ].includes(parsed.version as number) ||
     !isValidDate(parsed.exportedAt) ||
     !Array.isArray(parsed.lessonProgress) ||
     !Array.isArray(parsed.practiceProgress) ||
     !Array.isArray(parsed.assessmentResults) ||
     !Object.hasOwn(parsed, "lastLessonVisit") ||
-    (parsed.version === LEARNING_BACKUP_VERSION && !Array.isArray(parsed.legacyChecklists)) ||
+    (parsed.version >= PREVIOUS_LEARNING_BACKUP_VERSION && !Array.isArray(parsed.legacyChecklists)) ||
     (Object.hasOwn(parsed, "legacyChecklists") && !Array.isArray(parsed.legacyChecklists)) ||
+    (parsed.version === LEARNING_BACKUP_VERSION && !Object.hasOwn(parsed, "legacyPythonCourse")) ||
     parsed.lessonProgress.length > MAX_COURSE_RECORDS ||
     parsed.practiceProgress.length > MAX_PRACTICE_RECORDS ||
     parsed.assessmentResults.length > MAX_ASSESSMENT_RECORDS ||
@@ -513,6 +560,9 @@ export function parseLearningBackup(serialized: string): LearningBackup {
   const legacyChecklists = Array.isArray(parsed.legacyChecklists)
     ? parsed.legacyChecklists.map(parseBackupLegacyChecklist)
     : [];
+  const legacyPythonCourse = Object.hasOwn(parsed, "legacyPythonCourse")
+    ? parseLegacyPythonCourseRecord(parsed.legacyPythonCourse)
+    : null;
   const lastLessonVisit = parseBackupLastLessonVisit(parsed.lastLessonVisit);
   const totalDraftLength = practiceProgress.reduce((total, item) => total + item.draft.length, 0);
 
@@ -533,6 +583,7 @@ export function parseLearningBackup(serialized: string): LearningBackup {
     practiceProgress,
     assessmentResults,
     legacyChecklists,
+    legacyPythonCourse,
     lastLessonVisit,
   };
 }
@@ -665,6 +716,22 @@ export function restoreLearningBackup(
     }
   }
 
+  let mergedLegacyPythonCourse = current.legacyPythonCourse;
+  if (backup.legacyPythonCourse) {
+    const existing = current.legacyPythonCourse;
+    const done = [...new Set([
+      ...(existing?.done ?? []),
+      ...backup.legacyPythonCourse.done,
+    ])].sort((a, b) => a - b);
+    const currentLesson = existing?.current ?? backup.legacyPythonCourse.current;
+    mergedLegacyPythonCourse = { current: currentLesson, done };
+    writes.set(LEGACY_PYTHON_COURSE_KEY, JSON.stringify({
+      v: 1,
+      current: currentLesson,
+      done,
+    }));
+  }
+
   let restoreLastLessonVisit = false;
   let mergedVisit: LastLessonVisitBackupRecord | null = current.lastLessonVisit;
   if (backup.lastLessonVisit) {
@@ -708,6 +775,7 @@ export function restoreLearningBackup(
     assessmentResults: backup.assessmentResults.length,
     legacyChecklistTracks: backup.legacyChecklists.length,
     legacyLessonMarkers: backup.legacyChecklists.reduce((total, item) => total + item.completedLessonIds.length, 0),
+    legacyPythonCourseLessons: backup.legacyPythonCourse?.done.length ?? 0,
     lastLessonVisit: restoreLastLessonVisit && mergedVisit !== null,
     updatedRecords: appliedKeys.length,
   };
