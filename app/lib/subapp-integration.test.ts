@@ -128,7 +128,7 @@ describe("classic integrated FARASOO sub-application", () => {
       expect(page).toContain("EngineeringTopicPage");
     }
     expect(topicData).toContain("E-01 · LOCAL DATA");
-    expect(topicData).toContain("Threat Model");
+    expect(topicData).toContain("THREAT MODEL");
     expect(sharedPage).toContain("section.table");
     expect(sharedPage).toContain("topic.references.map");
   });
