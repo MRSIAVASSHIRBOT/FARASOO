@@ -14,7 +14,7 @@ describe("native FARASOO site directory", () => {
   });
   it("contains the routes migrated into the shared shell", () => {
     const paths = siteDirectorySections.flatMap((section) => section.items.map((item) => item.href));
-    for (const route of ["/projects", "/knowledge", "/research", "/contact", "/ai-engineering", "/software-engineering", "/cybersecurity", "/lab", "/identity", "/site-map"]) {
+    for (const route of ["/projects", "/knowledge", "/research", "/contact", "/ai-engineering", "/software-engineering", "/cybersecurity", "/lab", "/identity", "/site-map", "/learn", "/tools", "/json-workbench"]) {
       expect(paths).toContain(route);
     }
   });
