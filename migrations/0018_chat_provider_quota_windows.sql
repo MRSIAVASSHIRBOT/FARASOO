@@ -94,6 +94,23 @@ BEGIN
     AND provider_id = OLD.provider_id;
 END;
 
+-- If a Guest session is deleted while a reservation is still pending,
+-- its reservation row is removed by ON DELETE CASCADE. Release the shared
+-- Provider window as part of that cascade so no aggregate budget leaks.
+CREATE TRIGGER IF NOT EXISTS trg_chat_provider_quota_reservation_deleted
+AFTER DELETE ON chat_guest_quota_reservations
+WHEN OLD.state = 'reserved'
+BEGIN
+  UPDATE chat_provider_quota_windows
+  SET
+    reserved_requests = reserved_requests - 1,
+    reserved_input_characters = reserved_input_characters - OLD.input_characters,
+    reserved_output_tokens = reserved_output_tokens - OLD.max_output_tokens,
+    updated_at = datetime('now')
+  WHERE window_date = OLD.window_date
+    AND provider_id = OLD.provider_id;
+END;
+
 CREATE TRIGGER IF NOT EXISTS trg_chat_quota_reservation_identity_immutable
 BEFORE UPDATE OF reservation_id, window_date, session_digest, model_id, provider_id,
                  input_characters, max_output_tokens, created_at, expires_at
