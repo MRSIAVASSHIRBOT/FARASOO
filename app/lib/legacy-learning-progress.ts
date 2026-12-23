@@ -1,3 +1,6 @@
+export const LEGACY_PYTHON_COURSE_KEY = "mr-siavash-ai.python-course.v1" as const;
+export const LEGACY_PYTHON_COURSE_LESSON_COUNT = 12 as const;
+
 export const LEGACY_CHECKLIST_LESSON_IDS = {
   python: ["setup", "data", "conditions", "loops", "functions", "project"],
   web: ["html", "css", "layout", "js", "a11y", "site"],
