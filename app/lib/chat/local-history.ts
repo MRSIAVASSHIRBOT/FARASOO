@@ -42,6 +42,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function hasOnlyKeys(record: Record<string, unknown>, allowed: readonly string[]): boolean {
   return Object.keys(record).every((key) => allowed.includes(key));
 }
+function truncateByCodeUnits(value: string, maxLength: number): string {
+  let result = "";
+  for (const character of value) {
+    if (result.length + character.length > maxLength) break;
+    result += character;
+  }
+  return result;
+}
 
 function validateMessage(value: unknown): asserts value is LocalChatMessage {
   if (!isRecord(value) || !hasOnlyKeys(value, ["id", "role", "content", "createdAt"])) {
@@ -173,7 +181,7 @@ export function appendLocalChatMessage(
   }
   let title = conversation.title;
   if (conversation.messages.length === 0 && message.role === "user" && title === "گفت‌وگوی تازه") {
-    title = Array.from(message.content.trim()).slice(0, MAX_CHAT_TITLE_LENGTH).join("");
+    title = truncateByCodeUnits(message.content.trim(), MAX_CHAT_TITLE_LENGTH);
   }
   const next = {
     ...library,
@@ -230,7 +238,9 @@ export function deleteLocalChatConversation(
 
 export function serializeLocalChatLibrary(library: LocalChatLibrary): string {
   validateLibrary(library);
-  return JSON.stringify(library);
+  const serialized = JSON.stringify(library);
+  if (serialized.length > MAX_CHAT_LIBRARY_FILE_LENGTH) throw new RangeError("Chat library state is too large");
+  return serialized;
 }
 export function parseLocalChatLibrary(serialized: string): LocalChatLibrary {
   if (typeof serialized !== "string") throw new TypeError("Chat library state must contain text");
