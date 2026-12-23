@@ -9,7 +9,7 @@ type Lesson = { id: string; title: string; description: string };
 type Track = { id: TrackId; level: string; title: string; description: string; prerequisites: string; duration: string; lessons: Lesson[]; href: string; action: string };
 
 const tracks: Track[] = [
-  { id: "python", level: "مقدماتی", title: "پایتون از صفر", description: "یادگیری مبانی زبان پایتون و ساخت برنامه‌های کوچک و قابل آزمایش.", prerequisites: "ندارد", duration: "۶ تا ۸ هفته", href: "/academy/software", action: "رفتن به مسیر مهندسی نرم‌افزار و Python", lessons: [
+  { id: "python", level: "مقدماتی", title: "پایتون از صفر", description: "یادگیری مبانی زبان پایتون و ساخت برنامه‌های کوچک و قابل آزمایش.", prerequisites: "ندارد", duration: "۶ تا ۸ هفته", href: "/academy/python", action: "ورود به دورهٔ Python از صفر", lessons: [
     {id:"setup",title:"آشنایی با برنامه‌نویسی و اجرای پایتون",description:"مفسر، ویرایشگر و نخستین برنامه"},
     {id:"data",title:"متغیرها و نوع داده",description:"رشته، عدد، بولی و ورودی و خروجی"},
     {id:"conditions",title:"شرط‌ها و تصمیم‌گیری",description:"استفاده از if، elif و else"},
