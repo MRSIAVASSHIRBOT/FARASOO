@@ -51,7 +51,6 @@ export function chatErrorResponse(error: unknown, requestId: string): Response {
     error: {
       code: known.code,
       message: known.message,
-      request_id: requestId,
       retryable: known.retryable,
       ...(known.retryAfterSeconds === undefined
         ? {}
@@ -63,7 +62,7 @@ export function chatErrorResponse(error: unknown, requestId: string): Response {
   if (known.retryAfterSeconds !== undefined) {
     headers.set("Retry-After", String(known.retryAfterSeconds));
   }
-  return chatJsonResponse(body, known.status, requestId, headers);
+  return chatJsonResponse({ ...body, request_id: requestId }, known.status, requestId, headers);
 }
 
 /**
