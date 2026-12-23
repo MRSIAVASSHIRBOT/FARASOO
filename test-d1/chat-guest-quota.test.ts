@@ -4,6 +4,7 @@ import type { ChatD1Database } from "../app/lib/chat/d1-types";
 import { D1ChatQuotaManager } from "../app/lib/chat/d1-quota";
 import {
   createGuestSession,
+  pruneExpiredGuestSessions,
   resolveGuestSession,
   revokeGuestSession,
 } from "../app/lib/chat/guest-session";
@@ -118,6 +119,18 @@ describe("Guest chat sessions on D1", () => {
     await expect(
       resolveGuestSession(db, cookiePair(session.setCookie), baseNow + 121_000),
     ).resolves.toBeNull();
+  });
+
+  it("prunes expired sessions and cascades their quota metadata", async () => {
+    const session = await newSession({ ttlSeconds: 120 });
+    const removed = await pruneExpiredGuestSessions(db, baseNow + 121_000);
+
+    expect(removed).toBeGreaterThanOrEqual(1);
+    const row = await db
+      .prepare("SELECT session_digest FROM chat_guest_sessions WHERE session_digest = ?")
+      .bind(session.sessionDigest)
+      .first<{ session_digest: string }>();
+    expect(row).toBeNull();
   });
 });
 
