@@ -19,6 +19,19 @@ The public site is served by the Cloudflare Worker `mr-siavash-www-ai`.
 
 Production D1 is separate from the Preview database. Do not repurpose Preview data or run migrations against Production from a local development shell.
 
+## Latest verified Production release — 2026-12-23
+
+- Merged source commit: `45145ff7e2849c4b4a5fe32d6d5e50b4d9775c35` (PR #8, squash merge).
+- Active Worker version: **11**, ID `1572d832-0ef0-4a6f-85fc-2377c23edf7d`.
+- Active deployment: `a9045d80-c1d3-4c94-bf86-aad9b95636f4`, with 100% of traffic assigned to version 11.
+- The successful Cloudflare Workers Builds run was `c9cd1c69-c5b1-4bfb-b526-f49749be79f3` on the actual Worker script tag `07c1697e29f148f59c40985ce0dd450b`; its logs end with `Deploy complete` and `Success: Build completed.`
+- The active Production Build trigger is `187df053-62b1-4035-b2af-2b66e5a65ade`, branch `main`, using `npm run build` then `npm run deploy` and the explicit Production D1 binding.
+- A second orphaned Build configuration referenced a script tag that did not exist in the Worker account. It caused a duplicate build and a misleading Worker-name mismatch failure. That orphaned Build configuration was deleted; the real Worker Build configuration and its existing Preview settings were left intact.
+- GitHub Verify completed successfully on the merged commit.
+- Production post-deploy smoke checks returned HTTP 200 for the homepage, privacy, Workspace, Academy, HTML, CSS, Software, AI, Systems, one lesson, search, robots and sitemap; an unknown route returned HTTP 404.
+- Open Graph and Twitter metadata on the live homepage point to the Fraso 1200×630 SVG social artwork.
+- Production D1 was re-read after release: 16 migrations, 3 published courses and 49 published lessons with non-empty bodies. All 17 AI lessons and 18 Systems lessons retain their supplemental examples and official sources; all 14 Software lessons retain the added official references.
+
 ## Deployed features and verification
 
 The following functionality is present on the deployed main Worker:
