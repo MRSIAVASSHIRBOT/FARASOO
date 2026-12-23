@@ -287,6 +287,25 @@ describe("ChatGateway", () => {
     expect(provider.generate).not.toHaveBeenCalled();
   });
 
+  it("does not invoke a provider when quota storage throws", async () => {
+    const provider = createProvider();
+    const quota: ChatQuotaManager = {
+      reserve: vi.fn().mockRejectedValue(new Error("quota storage credential")),
+    };
+    const { gateway } = createGateway({ providers: [provider.adapter], quota });
+
+    let caught: unknown;
+    try {
+      await gateway.complete(validBody(), { guestSessionDigest: "digest-only" });
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toMatchObject({ code: "gateway_not_configured", status: 503 });
+    expect((caught as Error).message).not.toContain("credential");
+    expect(provider.generate).not.toHaveBeenCalled();
+  });
+
   it("does not silently fall back when the selected provider is missing", async () => {
     const otherProvider = createProvider({
       providerId: "other-provider",
@@ -317,6 +336,27 @@ describe("ChatGateway", () => {
     expect(caught).toMatchObject({ code: "provider_unavailable", status: 503 });
     expect((caught as Error).message).not.toContain("credential");
     expect(quota.reservation.release).toHaveBeenCalledOnce();
+  });
+
+  it("sanitizes messages on typed provider errors", async () => {
+    const provider = createProvider();
+    provider.generate.mockRejectedValue(
+      new ChatGatewayError("provider_timeout", "secret upstream endpoint", {
+        status: 504,
+        retryable: true,
+      }),
+    );
+    const { gateway } = createGateway({ providers: [provider.adapter] });
+
+    let caught: unknown;
+    try {
+      await gateway.complete(validBody(), { guestSessionDigest: "digest-only" });
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toMatchObject({ code: "provider_timeout", status: 504 });
+    expect((caught as Error).message).not.toContain("endpoint");
   });
 
   it("does not release quota when settlement fails after provider execution", async () => {
