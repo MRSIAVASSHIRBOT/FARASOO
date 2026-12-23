@@ -4,15 +4,16 @@ import { MarkdownContent } from "./markdown";
 
 describe("safe Markdown rendering for published lessons", () => {
   it("renders fenced examples as code blocks and official HTTPS references as safe external links", () => {
-    const markup = renderToStaticMarkup(
-      <MarkdownContent source={`## نمونهٔ اجرایی تکمیلی
-
-```python
-print("Fraso")
-```
-
-- [Python documentation](https://docs.python.org/3/tutorial/)`} />,
-    );
+    const source = [
+      "## نمونهٔ اجرایی تکمیلی",
+      "",
+      "```python",
+      'print("Fraso")',
+      "```",
+      "",
+      "- [Python documentation](https://docs.python.org/3/tutorial/)",
+    ].join("\n");
+    const markup = renderToStaticMarkup(<MarkdownContent source={source} />);
 
     expect(markup).toContain("<pre><code>print(&quot;Fraso&quot;)</code></pre>");
     expect(markup).toContain('href="https://docs.python.org/3/tutorial/"');
