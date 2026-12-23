@@ -334,7 +334,7 @@ describe("ChatGateway", () => {
     expect(otherProvider.generate).not.toHaveBeenCalled();
   });
 
-  it("sanitizes unexpected provider errors and releases the reservation", async () => {
+  it("sanitizes unexpected provider errors and conservatively settles the reservation", async () => {
     const provider = createProvider();
     provider.generate.mockRejectedValue(new Error("secret upstream URL and credential"));
     const { gateway, quota } = createGateway({ providers: [provider.adapter] });
@@ -346,12 +346,18 @@ describe("ChatGateway", () => {
       caught = error;
     }
 
-    expect(caught).toMatchObject({ code: "provider_unavailable", status: 503 });
+    expect(caught).toMatchObject({ code: "provider_unavailable", status: 503, retryable: false });
     expect((caught as Error).message).not.toContain("credential");
-    expect(quota.reservation.release).toHaveBeenCalledOnce();
+    expect(quota.reservation.commit).toHaveBeenCalledWith({
+      inputTokens: null,
+      outputTokens: null,
+      totalTokens: null,
+      source: "unavailable",
+    });
+    expect(quota.reservation.release).not.toHaveBeenCalled();
   });
 
-  it("sanitizes messages on typed provider errors", async () => {
+  it("conservatively settles quota after an ambiguous provider timeout", async () => {
     const provider = createProvider();
     provider.generate.mockRejectedValue(
       new ChatGatewayError("provider_timeout", "secret upstream endpoint", {
@@ -359,7 +365,7 @@ describe("ChatGateway", () => {
         retryable: true,
       }),
     );
-    const { gateway } = createGateway({ providers: [provider.adapter] });
+    const { gateway, quota } = createGateway({ providers: [provider.adapter] });
 
     let caught: unknown;
     try {
@@ -368,8 +374,15 @@ describe("ChatGateway", () => {
       caught = error;
     }
 
-    expect(caught).toMatchObject({ code: "provider_timeout", status: 504 });
+    expect(caught).toMatchObject({ code: "provider_timeout", status: 504, retryable: false });
     expect((caught as Error).message).not.toContain("endpoint");
+    expect(quota.reservation.commit).toHaveBeenCalledWith({
+      inputTokens: null,
+      outputTokens: null,
+      totalTokens: null,
+      source: "unavailable",
+    });
+    expect(quota.reservation.release).not.toHaveBeenCalled();
   });
 
   it("does not release quota when settlement fails after provider execution", async () => {
