@@ -1,6 +1,6 @@
 # ADR-0002: Multi-model chat gateway boundary
 
-- **Status:** Proposed; isolated source foundations for Chat Gateway, Guest sessions, and D1 quota reservations exist on this feature branch. They are not wired to public routes and are not deployed.
+- **Status:** Proposed; isolated Chat Gateway, Guest-session, D1 quota, HTTP-boundary, and fail-closed resource-route foundations exist on this feature branch. Runtime gates remain off by default; no Provider is configured and nothing is deployed.
 - **Decision date:** 2026-12-23
 - **Scope:** Text-only multi-model chat for the FARASOO platform.
 - **Target runtime:** The existing React Router application and Cloudflare Worker.
@@ -25,6 +25,12 @@ Implement Chat Gateway as a separately testable application module within the ex
 Do not create a new public Worker, service binding, database, or independently deployed microservice in the first implementation. This preserves the current modular-monolith architecture and avoids duplicating deployment, identity, observability, and data infrastructure before measured scale or security isolation requires it.
 
 Keep module boundaries explicit so a later extraction to a dedicated Worker remains possible without changing the public Chat API contract. Extraction requires evidence of a concrete isolation, scaling, deployment, or operational need and a separate reviewed migration plan.
+
+### 1.1 Route registration and fail-closed state
+
+The versioned resource routes are registered in `app/routes.ts`. Guest-session creation requires the separate `CHAT_GUEST_SESSIONS_ENABLED=true` runtime flag; model listing requires `CHAT_API_ENABLED=true`. Neither flag is set in the current Worker configuration. The completion route returns a sanitized `503 gateway_not_configured` even if the catalogue flag is enabled, because there is no approved Provider, quota policy, or production-ready execution path. These source routes are not a release authorization.
+
+The HTTP boundary requires an exact same-origin `Origin` header for state-changing requests, rejects contradictory Fetch Metadata, and standardizes no-store responses and request IDs. These controls still require full Preview integration and security testing before any runtime flag is enabled.
 
 ### 2. Establish a dedicated Chat domain boundary
 
