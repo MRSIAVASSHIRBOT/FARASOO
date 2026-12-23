@@ -7,7 +7,7 @@ import {
   createChatRequestId,
   hasTrustedSameOrigin,
 } from "../lib/chat/http";
-import { createGuestSession } from "../lib/chat/guest-session";
+import { createGuestSession, resolveGuestSession } from "../lib/chat/guest-session";
 import { ChatGatewayError } from "../lib/chat/errors";
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -49,7 +49,15 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
 
   try {
-    const session = await createGuestSession(env.DB as unknown as ChatD1Database);
+    const db = env.DB as unknown as ChatD1Database;
+    // Reuse a valid first-party Guest session rather than creating a new D1
+    // row for every repeated bootstrap request from the same browser.
+    const existingSession = await resolveGuestSession(db, request.headers.get("Cookie"));
+    if (existingSession) {
+      return chatNoContentResponse(requestId);
+    }
+
+    const session = await createGuestSession(db);
     return chatNoContentResponse(requestId, {
       "Set-Cookie": session.setCookie,
     });
