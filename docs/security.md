@@ -25,9 +25,9 @@
 
 ## Cloudflare request logging and public search
 
-As checked on 2026-12-23, the live Production Worker has Workers Logs enabled, invocation logging enabled, 100% head sampling, and log persistence enabled. The `redact_query_string` setting is currently `false`. Public search submits the search phrase as the GET query parameter `q`; because that parameter name is not covered by Cloudflare's heuristic sensitive-key redaction, the phrase may be present in stored invocation request URLs. Do not enter personal or confidential information in public search.
+As checked on 2026-12-23, the live Production Worker has Workers Logs enabled, invocation logging enabled, 100% head sampling, and log persistence enabled. The `redact_query_string` setting is now `true`, verified by reading the Worker Script Settings API immediately after the change. Public search still sends the `q` parameter to the Worker for request processing, but Cloudflare removes the query string from request URLs and parsed query fields in stored invocation logs (and traces, if traces are enabled). Traces remain disabled in Production. This does not anonymize the entire request or remove unrelated technical metadata such as client IP headers; do not enter personal or confidential information in public search.
 
-Cloudflare documents that invocation logs include the request URL and parsed query parameters after configured redaction, and that `redact_query_string` removes query values from request URLs. Changing the Production logging configuration is a separate privacy-sensitive operational change and must be reviewed before deployment: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
+The repository's `cloudflare.config.ts` now declares `redactQueryString: true` alongside the existing logging settings so subsequent Worker deployments retain the same privacy behavior. Cloudflare documents the effect and the remaining limits of heuristic redaction here: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
 
 ## Browser response security headers
 
