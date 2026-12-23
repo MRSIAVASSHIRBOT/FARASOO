@@ -151,13 +151,20 @@ describe("FARASOO local chat history", () => {
     expect(() => addLocalChatConversation(
       library, createLocalChatConversation("overflow", stamp),
     )).toThrow(/50 conversation/);
-    const huge = createLocalChatConversation("huge", stamp);
-    const hugeLibrary = addLocalChatConversation(createEmptyChatLibrary(), huge);
-    const withHugeMessage = appendLocalChatMessage(hugeLibrary, "huge", {
-      ...firstMessage, id: "big", content: "x".repeat(MAX_CHAT_TOTAL_CONTENT_LENGTH),
+
+    let contentLibrary = addLocalChatConversation(
+      createEmptyChatLibrary(), createLocalChatConversation("large", stamp),
+    );
+    for (let index = 0; index < 62; index += 1) {
+      contentLibrary = appendLocalChatMessage(contentLibrary, "large", {
+        ...firstMessage, id: "large-" + index, content: "x".repeat(MAX_CHAT_MESSAGE_LENGTH),
+      }, stamp);
+    }
+    contentLibrary = appendLocalChatMessage(contentLibrary, "large", {
+      ...firstMessage, id: "large-final", content: "x".repeat(4_000),
     }, stamp);
-    expect(() => appendLocalChatMessage(withHugeMessage, "huge", {
-      ...firstMessage, id: "big-2", content: "x",
+    expect(() => appendLocalChatMessage(contentLibrary, "large", {
+      ...firstMessage, id: "large-overflow", content: "x",
     }, stamp)).toThrow(/500000/);
   });
 
@@ -171,6 +178,7 @@ describe("FARASOO local chat history", () => {
     const next = appendLocalChatMessage(makeLibrary(), "c1", {
       ...firstMessage, content: "✨".repeat(150),
     }, stamp);
-    expect(Array.from(next.conversations[0].title)).toHaveLength(120);
+    expect(next.conversations[0].title.length).toBeLessThanOrEqual(120);
+    expect(next.conversations[0].title).toBe("✨".repeat(60));
   });
 });
