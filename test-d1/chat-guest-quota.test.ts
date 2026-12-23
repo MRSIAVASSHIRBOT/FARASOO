@@ -405,6 +405,11 @@ describe("D1 daily Guest quota reservations", () => {
             maxInputCharactersPerUtcDay: 100,
             maxOutputTokensPerUtcDay: 20,
           },
+          "other-provider": {
+            maxRequestsPerUtcDay: 1,
+            maxInputCharactersPerUtcDay: 100,
+            maxOutputTokensPerUtcDay: 20,
+          },
         },
       },
     );
