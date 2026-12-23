@@ -4,6 +4,8 @@
  */
 import { SITE_CONFIG } from "./site-config";
 
+const SOCIAL_IMAGE = new URL("/og-image.svg", SITE_CONFIG.origin).toString();
+
 export function createSocialMetadata(
   title: string,
   description: string,
@@ -20,8 +22,12 @@ export function createSocialMetadata(
     { property: "og:url", content: canonicalUrl },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
-    { name: "twitter:card", content: "summary" },
+    { property: "og:image", content: SOCIAL_IMAGE },
+    { property: "og:image:alt", content: "فراسو؛ یادگیری، اندیشیدن و مهندسی" },
+    { property: "og:image:type", content: "image/svg+xml" },
+    { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
+    { name: "twitter:image", content: SOCIAL_IMAGE },
   ];
 }

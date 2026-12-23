@@ -1,21 +1,21 @@
 # Fraso release readiness
 
-Last verified: 2026-12-20  
+Last verified: 2026-12-23  
 Target source branch: `main`
 - The main-branch deployment was confirmed successful in Cloudflare Workers Builds on 2026-12-20.
 
 ## Production deployment
 
-The main branch is deployed to the Cloudflare Worker `mr-siavash-www-ai`.
+The public site is served by the Cloudflare Worker `mr-siavash-www-ai`.
 
 - Public home: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/
-- Kali course: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux.html
+- Kali course: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/kali-linux
 - Academy: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/academy
 - Imported MR_SIAVASH_AI sub-app: https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/
-- The latest verified deployment succeeded and assigned 100% of traffic to the new Worker version. The version identifier is intentionally not pinned here because each subsequent deployment creates a new version.
-- The production Worker has the D1 binding `DB`, backed by the separate `fraso-production-db` database.
-- A read-only check on 2026-12-20 found 14 applied migrations, 3 published courses, and 49 published lessons in Production D1.
-- The public endpoint is currently a Cloudflare `workers.dev` hostname. No canonical Fraso custom domain is connected yet.
+- **Baseline checkpoint before PR #8:** deployment `5079a55c-3f14-4678-ab73-2d48d0b4e0de` (2026-12-23 05:23:19 UTC) assigned 100% of traffic to Worker version 10, `8e7bf166-0bff-4023-8b45-31cc258acec6`. This is a historical baseline, not a claim about a deployment performed by PR #8.
+- The Production Worker uses binding `DB` backed by the separate `fraso-production-db` database.
+- The verified Production baseline had 16 applied migrations, 3 published courses, and 49 non-empty published lessons.
+- The public endpoint currently uses a Cloudflare `workers.dev` hostname; a canonical Fraso custom domain has not been connected.
 
 Production D1 is separate from the Preview database. Do not repurpose Preview data or run migrations against Production from a local development shell.
 
@@ -30,13 +30,31 @@ The following functionality is present on the deployed main Worker:
 - News detail works both with published D1 content and with the static fallback when no article is available.
 - Workspace is a local multi-document library with bounded data, autosave, title editing, create/delete/search, versioned full-library backup/restore, and compatibility import for the older single-note backup format. It is not cloud-synchronized.
 - Security headers and real 404 behavior are enabled.
-- Standalone Kali Linux / Defensive Security course at `/kali-linux.html`: 8 chapters, 43 lessons and 8 chapter quizzes. The last opened lesson and lesson-completion state are saved in the current browser's localStorage.
+- Standalone Kali Linux / Defensive Security course at `/kali-linux`: 8 chapters, 43 lessons and 8 chapter quizzes. The last opened lesson and lesson-completion state are saved in the current browser's localStorage.
 - The Kali terminal is a browser-only teaching simulator; it does not execute OS shell commands or send network traffic.
 - Live browser QA on Production opened a lesson in chapter 2, reloaded the page, and confirmed the same lesson was restored. Marking that lesson complete also survived a second full reload. All 8 chapters and 43 lessons appeared in navigation.
 - The Kali course is linked from Home and Academy.
 - The main branch also serves the imported MR_SIAVASH_AI public sub-app at `/mr-siavash-ai/`. The source repository and its old GitHub Pages site remain intact.
 
 The live browser QA changed only its isolated browser session's local progress state; it did not alter course content or send external data.
+
+## Live smoke checks — 2026-12-23
+
+A live page-fetch audit received HTTP 200 and readable Persian content/metadata for the following Production URLs: `/`, `/academy`, `/academy/html`, `/academy/css`, `/search?q=python`, `/privacy`, one published AI lesson, one published Systems lesson, `/robots.txt`, and `/sitemap.xml`. The two independent HTML/CSS course assets contain 93 and 48 scene objects respectively. The HTML source previously displayed 96 in two strings; this has been corrected to 93 in the remediation branch and is guarded by a regression test.
+
+Read-only Production D1 checks confirmed all 49 published lessons have non-empty bodies; all 17 AI and 18 Systems lessons carry the expected supplemental example/source sections; all 14 Software lessons carry the expected additional reference section. The four targeted Software lessons contain fenced code examples.
+
+This audit verified live HTTP responses and extracted page content/metadata. It did **not** complete a visual screenshot review, human keyboard/screen-reader review, physical-device test, or Core Web Vitals measurement. Those remain open release-readiness items.
+
+## Build reproducibility
+
+The root `package-lock.json` (lockfileVersion 3) is now committed and was generated by npm `11.19.1` on Node.js 24 from the current `package.json`. The repository declares `"packageManager": "npm@11.19.1"`. GitHub Verify uses `npm ci`, and the Cloudflare Preview build detected the committed lockfile and ran `npm clean-install --progress=false` rather than resolving with Bun. That build restored the dependency cache, installed 149 packages, and reported zero npm audit vulnerabilities.
+
+The Cloudflare build also warned that install scripts for `esbuild@0.28.2` and `workerd@1.20261217.1` are not approved by npm's `allowScripts` policy. The build completed successfully without approving those scripts. They remain blocked pending a separate review; do not broaden lifecycle-script permissions just to silence the warning.
+
+## Production observability privacy gate
+
+The active Worker has invocation logs enabled, 100% sampling and persistence enabled. On 2026-12-23, `redact_query_string` was set to `true` through the Cloudflare Worker Script Settings API and immediately re-read to verify the effective setting. The same behavior is now declared in `cloudflare.config.ts` so future deployments retain it. Public search still sends `q` to the Worker for search processing, but Cloudflare removes the query string from request URLs in stored invocation logs; traces remain disabled. This does not anonymize other request metadata such as IP addresses. Do not enter personal or confidential information in public search.
 
 ## Imported MR_SIAVASH_AI sub-app
 
