@@ -23,6 +23,12 @@ const navGroups: { title: string; items: NavigationItem[] }[] = [
       { to: "/knowledge", label: "دانش‌نامه" },
       { to: "/research", label: "پژوهش" },
     ] },
+  { title: "مهندسی و آزمایشگاه", items: [
+      { to: "/ai-engineering", label: "مهندسی هوش مصنوعی" },
+      { to: "/software-engineering", label: "مهندسی نرم‌افزار" },
+      { to: "/cybersecurity", label: "امنیت دفاعی" },
+      { to: "/lab", label: "آزمایشگاه فنی" },
+    ] },
   {
     title: "فراسو و راهنما",
     items: [
