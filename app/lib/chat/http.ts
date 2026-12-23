@@ -6,10 +6,10 @@ export type ChatApiErrorBody = {
   error: {
     code: string;
     message: string;
-    request_id: string;
     retryable: boolean;
     retry_after_seconds?: number;
   };
+  request_id: string;
 };
 
 export function createChatRequestId(): string {
@@ -56,13 +56,14 @@ export function chatErrorResponse(error: unknown, requestId: string): Response {
         ? {}
         : { retry_after_seconds: known.retryAfterSeconds }),
     },
+    request_id: requestId,
   };
 
   const headers = new Headers();
   if (known.retryAfterSeconds !== undefined) {
     headers.set("Retry-After", String(known.retryAfterSeconds));
   }
-  return chatJsonResponse({ ...body, request_id: requestId }, known.status, requestId, headers);
+  return chatJsonResponse(body, known.status, requestId, headers);
 }
 
 /**
