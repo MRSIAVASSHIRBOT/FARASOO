@@ -1,14 +1,22 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { listPublishedCourses } from "../lib/academy-repository";
+import { listPublishedCourses, listPublishedLessonPaths } from "../lib/academy-repository";
+import { loadLastLessonVisit } from "../lib/learning-journey";
+import type { LastLessonVisit } from "../lib/learning-journey";
 import { learningPaths, projectShowcase } from "../lib/content";
 import { createSocialMetadata } from "../lib/seo";
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const courses = env.DB ? await listPublishedCourses(env.DB) : null;
-  return { courses };
+  const [courses, publishedLessonPaths] = env.DB
+    ? await Promise.all([
+        listPublishedCourses(env.DB),
+        listPublishedLessonPaths(env.DB),
+      ])
+    : [null, []] as const;
+  return { courses, publishedLessonPaths };
 }
 
 export const meta: Route.MetaFunction = ({ location }) => {
@@ -22,6 +30,21 @@ export const meta: Route.MetaFunction = ({ location }) => {
 };
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const [lastLessonVisit, setLastLessonVisit] = useState<LastLessonVisit | null>(null);
+  const [journeyReady, setJourneyReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      setLastLessonVisit(
+        loadLastLessonVisit(window.localStorage, loaderData.publishedLessonPaths),
+      );
+    } catch {
+      setLastLessonVisit(null);
+    } finally {
+      setJourneyReady(true);
+    }
+  }, [loaderData.publishedLessonPaths]);
+
   const paths = loaderData.courses === null
     ? learningPaths.map((path) => ({ ...path, slug: path.id }))
     : loaderData.courses.map((course) => ({ ...course }));
@@ -58,6 +81,41 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div className="intro-label"><span className="eyebrow">THE BIG PICTURE</span><span className="intro-index">01 — 04</span></div>
       <p>مسیرها از مفاهیم پایه آغاز می‌شوند و با تمرین، بازبینی و پروژه ادامه پیدا می‌کنند. هدف فقط تمام‌کردن درس نیست؛ هدف فهمیدن چرایی هر ابزار و توانایی استفادهٔ درست از آن است.</p>
       <span className="intro-symbol">↙</span>
+    </section>
+    <section className="learning-journey-section" aria-labelledby="learning-journey-title">
+      <div className="learning-journey-panel">
+        <div className="learning-journey-copy">
+          <span className="eyebrow">YOUR NEXT STEP / LEARNING JOURNEY</span>
+          <h2 id="learning-journey-title">
+            {journeyReady && lastLessonVisit
+              ? "یادگیری را از همان‌جا ادامه بده."
+              : "اولین قدم را خودت انتخاب کن."}
+          </h2>
+          <p>
+            {journeyReady && lastLessonVisit
+              ? "آخرین درسی که در این مرورگر باز کرده‌ای آمادهٔ ادامه است."
+              : "یک مسیر متناسب با علاقه و سطح فعلی‌ات انتخاب کن؛ لازم نیست از قبل حساب کاربری بسازی."}
+          </p>
+          {journeyReady && lastLessonVisit && (
+            <div className="learning-journey-last-visit" aria-live="polite">
+              <span>{lastLessonVisit.courseTitle}</span>
+              <strong>{lastLessonVisit.lessonTitle}</strong>
+            </div>
+          )}
+        </div>
+        <div className="learning-journey-actions">
+          <Link
+            to={journeyReady && lastLessonVisit
+              ? `/academy/${lastLessonVisit.courseSlug}/${lastLessonVisit.lessonSlug}`
+              : "/academy"}
+            className="button button-primary"
+          >
+            {journeyReady && lastLessonVisit ? "ادامهٔ آخرین درس" : "انتخاب مسیر یادگیری"}
+            <ArrowIcon />
+          </Link>
+          <span>نشانگر ادامهٔ یادگیری فقط در همین مرورگر ذخیره می‌شود.</span>
+        </div>
+      </div>
     </section>
     <section className="content-section">
       <div className="section-topline"><div><span className="eyebrow">LEARNING PATHS</span><h2>مسیرهایی برای <em>رشد واقعی</em></h2></div><Link to="/academy" className="text-link">همهٔ مسیرها <ArrowIcon /></Link></div>
