@@ -32,6 +32,7 @@ export default function Academy({ loaderData }: Route.ComponentProps) {
   const hasDatabase = loaderData.courses !== null;
   const supplementalPaths = [
     ...learningPaths.map((path) => ({ ...path, slug: path.id })),
+    { id: "python-foundation", slug: "python", title: "Python مقدماتی از صفر", description: "۱۲ درس فارسی، نمونه‌کد، پرسش مفهومی و تمرین عملی مرحله‌به‌مرحله.", level: "مبتدی", lessons: 12, accent: "path-cyan" },
     { id: "html", slug: "html", title: "HTML از صفر تا ساخت صفحه", description: "ساختار وب، معنای تگ‌ها، فرم‌ها، رسانه و پروژهٔ عملی صفحهٔ شخصی.", level: "مبتدی", lessons: 93, accent: "path-amber" },
     { id: "css", slug: "css", title: "CSS از صفر تا طراحی واکنش‌گرا", description: "سلکتورها، رنگ، تایپوگرافی، Box Model، Flexbox و پروژهٔ واقعی.", level: "مبتدی", lessons: 48, accent: "path-violet" },
   ];
