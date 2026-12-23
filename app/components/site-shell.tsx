@@ -22,7 +22,7 @@ const navGroups: { title: string; items: NavigationItem[] }[] = [
       { to: "/learn", label: "مسیرهای یادگیری" },
       navItems[2],
     ] },
-  { title: "محیط‌ها و ابزارها", items: [navItems[5], navItems[6], { to: "/tools", label: "ابزارها" }, { to: "/json-workbench", label: "کارگاه JSON" }, navItems[8]] },
+  { title: "محیط‌ها و ابزارها", items: [navItems[5], navItems[6], { to: "/tools", label: "ابزارها" }, { to: "/json-workbench", label: "کارگاه JSON" }, { to: "/subtitle-studio", label: "استودیوی زیرنویس" }, navItems[8]] },
   { title: "دانش و پژوهش", items: [
       { to: "/knowledge", label: "دانش‌نامه" },
       { to: "/research", label: "پژوهش" },
