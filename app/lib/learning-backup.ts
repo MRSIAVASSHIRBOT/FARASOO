@@ -405,16 +405,17 @@ function parseBackupLegacyChecklist(value: unknown): LegacyChecklistBackupRecord
   if (!isRecord(value) || !isLegacyChecklistTrackId(value.trackId)) {
     throw new TypeError("A backup legacy checklist record is invalid.");
   }
+  const trackId = value.trackId;
   if (
     !Array.isArray(value.completedLessonIds) ||
     value.completedLessonIds.length > MAX_LEGACY_CHECKLIST_LESSONS ||
-    !value.completedLessonIds.every((id) => isLegacyChecklistLessonId(value.trackId, id)) ||
+    !value.completedLessonIds.every((id) => isLegacyChecklistLessonId(trackId, id)) ||
     new Set(value.completedLessonIds).size !== value.completedLessonIds.length
   ) {
     throw new TypeError("A backup legacy checklist record is invalid.");
   }
   return {
-    trackId: value.trackId,
+    trackId,
     completedLessonIds: [...value.completedLessonIds],
   };
 }
