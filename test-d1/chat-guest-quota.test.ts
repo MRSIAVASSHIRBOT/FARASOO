@@ -132,6 +132,40 @@ describe("Guest chat sessions on D1", () => {
       .first<{ session_digest: string }>();
     expect(row).toBeNull();
   });
+
+  it("keeps an expired session while its quota reservation is still active", async () => {
+    const session = await newSession({ ttlSeconds: 60 });
+    const manager = quotaManager(
+      {
+        maxRequestsPerUtcDay: 2,
+        maxInputCharactersPerUtcDay: 500,
+        maxOutputTokensPerUtcDay: 50,
+      },
+      { now: () => baseNow, reservationTtlSeconds: 600 },
+    );
+    const reservation = await successfulReservation(manager, session.sessionDigest, 12, 12);
+
+    const whileInFlight = await pruneExpiredGuestSessions(db, baseNow + 61_000);
+    expect(whileInFlight).toBe(0);
+
+    const stillStored = await db
+      .prepare("SELECT session_digest FROM chat_guest_sessions WHERE session_digest = ?")
+      .bind(session.sessionDigest)
+      .first<{ session_digest: string }>();
+    expect(stillStored?.session_digest).toBe(session.sessionDigest);
+
+    const afterReservationExpiry = await pruneExpiredGuestSessions(db, baseNow + 601_000);
+    expect(afterReservationExpiry).toBe(1);
+
+    const removed = await db
+      .prepare("SELECT session_digest FROM chat_guest_sessions WHERE session_digest = ?")
+      .bind(session.sessionDigest)
+      .first<{ session_digest: string }>();
+    expect(removed).toBeNull();
+
+    // The local reservation handle is now finalized by the bounded expiry sweep.
+    await reservation.release();
+  });
 });
 
 describe("D1 daily Guest quota reservations", () => {
