@@ -13,7 +13,7 @@ The Cloudflare project configuration selects the D1 database using the `isPrevie
 - Local `development` and `test` modes use local D1.
 - If the Preview ID is missing, the Preview receives no D1 binding. It must not fall back to the Production ID.
 
-The intended Preview database is `fraso-preview-db`. Migration `0017_chat_guest_sessions_and_quota.sql` has been applied there and recorded in `d1_migrations`. Its three Chat tables and quota triggers are present. Production has no Migration 0017 ledger entry and no Chat tables.
+The intended Preview database is `fraso-preview-db`. Migration `0017_chat_guest_sessions_and_quota.sql` has been applied there and recorded in `d1_migrations`. Its three Guest Chat tables and quota triggers are present. Migration `0018_chat_provider_quota_windows.sql` is source-only and still needs Preview application and validation. Production has no Migration 0017 or 0018 ledger entry and no Chat tables.
 
 Set `FRASO_PREVIEW_D1_DATABASE_ID` in the trusted deployment environment to the UUID of `fraso-preview-db`. Do not put that value in source code or a public workflow file.
 
@@ -26,7 +26,7 @@ The Preview configuration does not turn on the Chat routes. Until a separate sec
 - No Provider adapter or credentials are configured.
 - The completion route remains unavailable and returns `503 gateway_not_configured`.
 
-The absence of a D1 binding must also leave the Guest-session route fail-closed.
+The absence of a D1 binding must also leave the Guest-session route fail-closed. A Provider without a server-owned daily quota policy must fail closed before any upstream call.
 
 ## Validation
 
