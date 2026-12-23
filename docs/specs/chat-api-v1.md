@@ -321,7 +321,7 @@ interface ChatProviderAdapter {
 }
 ```
 
-The source-level foundation now lives under `app/lib/chat/`: `types.ts`, `validation.ts`, `registry.ts`, `gateway.ts`, `guest-session.ts`, and `d1-quota.ts`. The additive database schema is `migrations/0017_chat_guest_sessions_and_quota.sql`. These are internal modules only: no HTTP endpoint, Cloudflare route wiring, real Provider adapter, quota policy values, or production migration is active. The implementation may refine the exact types while preserving this wire contract.
+The source-level foundation now lives under `app/lib/chat/`: `types.ts`, `validation.ts`, `registry.ts`, `gateway.ts`, `guest-session.ts`, `d1-quota.ts`, and `http.ts`. Resource routes are registered in `app/routes.ts`; the route handlers are fail-closed behind runtime flags, and the completion route has no Provider execution path yet. The additive database schema is `migrations/0017_chat_guest_sessions_and_quota.sql`. No real Provider adapter, quota policy values, enabled runtime route, or production migration is active. The implementation may refine the exact types while preserving this wire contract.
 
 Adapters must use fixed, reviewed HTTPS provider origins and server-managed credentials. Redirects are rejected unless explicitly reviewed for a provider's documented behavior. Apply finite connect/request/stream deadlines, response-size limits, output bounds, and sanitized error mapping. Do not allow adapters to log prompt text or raw provider payloads.
 
