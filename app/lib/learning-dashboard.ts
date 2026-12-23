@@ -33,7 +33,9 @@ export function loadCourseLearningSnapshot(
   input: CourseLearningSnapshotInput,
 ): CourseLearningSnapshot {
   const lessonIds = [...new Set(input.availableLessonIds)];
-  const exercises = [...new Map(input.exercises.map((exercise) => [exercise.id, exercise])).values()];
+  const exerciseById = new Map<string, PracticeProgressSource>();
+  for (const exercise of input.exercises) exerciseById.set(exercise.id, exercise);
+  const exercises = [...exerciseById.values()];
   const completedLessons = loadCompletedLessonIds(storage, input.courseSlug, lessonIds).length;
 
   const startedExercises = exercises.filter((exercise) => {

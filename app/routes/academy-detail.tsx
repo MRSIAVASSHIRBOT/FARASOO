@@ -102,6 +102,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
         })),
       })),
     },
+    contentSource: "fallback" as const,
     ...getLearningProgressCatalog(slug),
   };
 }
