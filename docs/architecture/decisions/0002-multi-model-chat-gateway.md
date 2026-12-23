@@ -118,7 +118,7 @@ The UI must identify the selected provider and explain that the submitted conver
 
 #### Initial Guest-session and quota persistence decision
 
-The first source implementation uses the existing root FARASOO D1 binding rather than creating a second database. Migration `0017_chat_guest_sessions_and_quota.sql` is applied only to the isolated `fraso-preview-db`; it has not been applied to Production. Migration `0018_chat_provider_quota_windows.sql` is source-only pending Preview validation. `cloudflare.config.ts` selects `FRASO_PREVIEW_D1_DATABASE_ID` when `isPreview` is true and never falls back to the Production database ID.
+The first source implementation uses the existing root FARASOO D1 binding rather than creating a second database. Migrations `0017_chat_guest_sessions_and_quota.sql` and `0018_chat_provider_quota_windows.sql` are applied only to the isolated `fraso-preview-db`; neither is applied to Production. `cloudflare.config.ts` selects `FRASO_PREVIEW_D1_DATABASE_ID` when `isPreview` is true and never falls back to the Production database ID.
 
 - Guest cookies contain a random 256-bit opaque token, use the `__Host-` prefix with Secure/HttpOnly/SameSite=Lax/Path=/, and have a configurable short lifetime. Only the SHA-256 digest is stored in D1.
 - The per-Guest daily quota bucket is keyed by Guest-session digest and UTC date, shared across models, and tracks requests, input characters, and output tokens. It stores no prompts or responses.
