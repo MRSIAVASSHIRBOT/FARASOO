@@ -70,7 +70,6 @@ export async function createGuestSession(
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const token = toBase64Url(bytes);
   const sessionDigest = await digestToken(token);
-  const createdAt = new Date(now).toISOString();
   const expiresAt = new Date(now + ttlSeconds * 1_000).toISOString();
 
   await db
