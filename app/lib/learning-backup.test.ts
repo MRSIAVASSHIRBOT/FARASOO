@@ -3,6 +3,7 @@ import {
   createLearningBackup,
   LEARNING_BACKUP_FORMAT,
   LEARNING_BACKUP_VERSION,
+  PREVIOUS_LEARNING_BACKUP_VERSION,
   LEGACY_LEARNING_BACKUP_VERSION,
   LearningBackupRestoreError,
   MAX_LEARNING_BACKUP_FILE_BYTES,
@@ -84,6 +85,7 @@ describe("learning backup", () => {
       "mrsiavash-progress-python": JSON.stringify(["setup", "data"]),
       "mrsiavash-progress-web": JSON.stringify(["html"]),
       "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 5, done: [0, 1, 4] }),
+      "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 5, done: [0, 1, 4] }),
       "unrelated-setting": "dark",
     });
 
@@ -107,6 +109,7 @@ describe("learning backup", () => {
       { trackId: "web", completedLessonIds: ["html"] },
     ]);
     expect(backup.legacyPythonCourse).toEqual({ current: 5, done: [0, 1, 4] });
+    expect(backup.legacyPythonCourse).toEqual({ current: 5, done: [0, 1, 4] });
     expect(backup.lastLessonVisit?.lessonSlug).toBe("conditions-loops");
     expect(serialized).not.toContain("dark");
   });
@@ -123,6 +126,7 @@ describe("learning backup", () => {
     expect(empty.practiceProgress).toEqual([]);
     expect(empty.assessmentResults).toEqual([]);
     expect(empty.legacyChecklists).toEqual([]);
+    expect(empty.legacyPythonCourse).toBeNull();
     expect(empty.legacyPythonCourse).toBeNull();
     expect(empty.lastLessonVisit).toBeNull();
   });
@@ -219,6 +223,7 @@ describe("learning backup", () => {
     const legacy = JSON.parse(createLearningBackup(createStorage()));
     legacy.version = LEGACY_LEARNING_BACKUP_VERSION;
     delete legacy.legacyChecklists;
+    delete legacy.legacyPythonCourse;
 
     const parsed = parseLearningBackup(JSON.stringify(legacy));
     expect(parsed.version).toBe(LEARNING_BACKUP_VERSION);
