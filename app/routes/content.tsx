@@ -108,6 +108,10 @@ function safeReferences(value: unknown): string[] {
   return urls;
 }
 
+export const links: Route.LinksFunction = () => [
+  { rel: "stylesheet", href: "/page-content.css" },
+];
+
 export default function ContentHub() {
   const [query, setQuery] = useState("");
   const [contentType, setContentType] = useState("");
