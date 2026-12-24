@@ -95,7 +95,7 @@ export function LegacyJavascriptPracticeView(){
     <ol className="legacy-js-list">
      {challenges.map((item,index)=><li key={item.id}>
       <button type="button" className="legacy-js-choice" aria-pressed={selectedId===item.id} onClick={()=>selectChallenge(item.id)}>
-       <span>{String(index+1).toLocaleString("fa-IR")}.</span><span>{item.title}<small>{completed.includes(item.id)?"تکمیل‌شده":(attempts[item.id]??0).toLocaleString("fa-IR")+" تلاش"}</small></span>
+       <span>{(index+1).toLocaleString("fa-IR")}.</span><span>{item.title}<small>{completed.includes(item.id)?"تکمیل‌شده":(attempts[item.id]??0).toLocaleString("fa-IR")+" تلاش"}</small></span>
       </button>
      </li>)}
     </ol>
