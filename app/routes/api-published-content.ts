@@ -1,4 +1,5 @@
-import type { Route } from "./+types/api-published-content";\nimport { cloudflareContext } from "../lib/cloudflare-context";
+import type { Route } from "./+types/api-published-content";
+import { cloudflareContext } from "../lib/cloudflare-context";
 
 const UPSTREAM_PATH = "/v1/content";
 const ALLOWED_TYPES = new Set(["lesson", "article", "research-note", "project-showcase", "tool-guide"]);
@@ -15,7 +16,8 @@ function jsonResponse(payload: unknown, status = 200): Response {
   });
 }
 
-export async function loader({ request, context }: Route.LoaderArgs) {\n  const { env } = context.get(cloudflareContext);
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
   if (request.method !== "GET") return jsonResponse({ error: "Method not allowed." }, 405);
   const incoming = new URL(request.url);
   const query = (incoming.searchParams.get("q") || "").trim();
@@ -31,14 +33,21 @@ export async function loader({ request, context }: Route.LoaderArgs) {\n  const 
   if (cursor) params.set("cursor", cursor);
 
   try {
-    const upstream = await fetch(UPSTREAM + "?" + params.toString(), {
+    const upstreamRequest = new Request("https://gateway.internal" + UPSTREAM_PATH + "?" + params.toString(), {
       method: "GET",
       headers: { Accept: "application/json" },
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(10_000),
     });
-    if (!upstream.ok) { console.warn("[farasoo-content-proxy] upstream-response", { status: upstream.status, contentType: upstream.headers.get("content-type") }); return jsonResponse({ error: "Published content service is unavailable." }, 502); }
+    const upstream = await env.GATEWAY.fetch(upstreamRequest);
+    if (!upstream.ok) {
+      console.warn("[farasoo-content-proxy] upstream-response", {
+        status: upstream.status,
+        contentType: upstream.headers.get("content-type"),
+      });
+      return jsonResponse({ error: "Published content service is unavailable." }, 502);
+    }
     const length = Number(upstream.headers.get("content-length") || 0);
     if (length > MAX_RESPONSE_BYTES) return jsonResponse({ error: "Upstream response is too large." }, 502);
     const raw = await upstream.text();
@@ -55,7 +64,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {\n  const 
     }
     return jsonResponse(record);
   } catch (error) {
-    console.warn("[farasoo-content-proxy] fetch-error", { name: error instanceof Error ? error.name : "UnknownError", message: error instanceof Error ? error.message : "Unknown error" });
+    console.warn("[farasoo-content-proxy] fetch-error", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
     return jsonResponse({ error: "Published content service is temporarily unreachable." }, 502);
   }
 }
