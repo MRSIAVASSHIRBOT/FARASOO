@@ -40,9 +40,18 @@ Official guidance:
 
 - Dashboard: article workflow counts, model records and current guest-session aggregate.
 - Editorial: create and edit articles, sources/categories, draft/review/published workflow, and reversible archive (not hard delete).
+- Academy: create and edit courses, prerequisites, learning outcomes and overview; create/edit course modules; create/edit lessons, Markdown body, content type, module assignment and order; publish/archive courses and lessons through explicit confirmation.
 - Model catalogue: metadata-only provider/model draft creation and editing, per-model guest limits, review/disabled status, and permanent deletion of draft-only model records.
 - Guest quotas: persist proposed daily request/input-character/output-token policy.
 - Audit: view metadata-only administrator actions.
+
+Academy publication rules:
+- Course publication exposes its approved course outline; archiving hides the course without deleting its modules or lessons.
+- A lesson can become public only when its parent course is published and its Markdown body is non-empty. The public lesson repository applies the same status/body gate.
+- Lesson archive is reversible by editing its status; course archive is reversible by changing the course status.
+- Modules are never hard-deleted through this panel because lessons are attached to them. Module IDs and parent course IDs remain stable during edits.
+- Lesson IDs and parent course IDs remain stable during edits. A lesson may be moved only between modules belonging to its existing course.
+- Publishing or archiving a course/lesson requires an explicit confirmation in the UI and is recorded as an administrator audit event.
 
 Model edit rules:
 - The internal model ID and Provider ID are immutable after creation.
@@ -51,7 +60,7 @@ Model edit rules:
 - Only a model whose current status is exactly `draft` can be permanently deleted. A pending-review or disabled model must not be deleted through this action.
 - Draft deletion removes the model metadata row but keeps the Provider row and an append-only `chat_model.draft_deleted` audit event. It does not erase the audit trail or any Provider credential because credentials are not stored in D1.
 
-The D1 repository records audit events with each article create/update, model draft creation, model update/deletion/status change and settings mutation. The existing D1 audit table is append-only.
+The D1 repository records audit events with each article create/update, academy course/module/lesson create/update, model draft creation/update/deletion/status change and settings mutation. The existing D1 audit table is append-only.
 
 ## Provider credential boundary
 
