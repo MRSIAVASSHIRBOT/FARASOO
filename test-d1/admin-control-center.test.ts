@@ -344,7 +344,7 @@ describe("FARASOO admin control center on isolated D1", () => {
       slug: lessonSlug,
       title: "درس آزمایشی",
       summary: "خلاصهٔ درس",
-      bodyMarkdown: "## هدف درس\\n\\nاین متن برای آزمون انتشار است.",
+      bodyMarkdown: "## هدف درس\n\nاین متن برای آزمون انتشار است.",
       contentType: "article",
       sortOrder: 10,
       status: "draft",
@@ -385,7 +385,7 @@ describe("FARASOO admin control center on isolated D1", () => {
       slug: lessonSlug,
       title: "درس منتشرشده",
       summary: "درس بازبینی‌شده",
-      bodyMarkdown: "## هدف درس\\n\\nاین متن کامل و قابل مشاهده است.",
+      bodyMarkdown: "## هدف درس\n\nاین متن کامل و قابل مشاهده است.",
       contentType: "article",
       sortOrder: 10,
       status: "published",
@@ -413,7 +413,7 @@ describe("FARASOO admin control center on isolated D1", () => {
       id: lesson.lessonId,
       slug: lessonSlug,
       status: "published",
-      bodyMarkdown: "## هدف درس\\n\\nاین متن کامل و قابل مشاهده است.",
+      bodyMarkdown: "## هدف درس\n\nاین متن کامل و قابل مشاهده است.",
     }]);
     expect((await listPublishedCourses(db as never)).some((course) => course.slug === courseSlug)).toBe(true);
 
