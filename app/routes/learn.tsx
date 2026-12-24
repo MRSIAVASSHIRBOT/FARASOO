@@ -52,6 +52,10 @@ function readLegacyProgress(track: TrackId): string[] {
   } catch { return []; }
 }
 
+export const links: Route.LinksFunction = () => [
+  { rel: "stylesheet", href: "/page-content.css" },
+];
+
 export default function Learn() {
   const [completed, setCompleted] = useState<Record<TrackId, string[]>>({python:[],web:[],"security-ai":[]});
   const completedRef = useRef(completed);
