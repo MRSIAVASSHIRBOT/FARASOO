@@ -5,17 +5,17 @@
   "description": "Public discovery and read-only content interface for MR_SIAVASH_AI.",
   "site": {
     "name": "MR_SIAVASH_AI",
-    "base_url": "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/",
+    "base_url": "https://farasoo.cv/mr-siavash-ai/",
     "language": "fa-IR",
     "direction": "rtl",
     "default_content_type": "text/html"
   },
   "entrypoints": {
-    "human": "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/",
-    "agent_ui": "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/agent.html",
-    "content_index": "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/agent-index.json",
-    "instructions": "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/llms.txt",
-    "sitemap": "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/mr-siavash-ai/sitemap.xml"
+    "human": "https://farasoo.cv/mr-siavash-ai/",
+    "agent_ui": "https://farasoo.cv/mr-siavash-ai/agent.html",
+    "content_index": "https://farasoo.cv/mr-siavash-ai/agent-index.json",
+    "instructions": "https://farasoo.cv/mr-siavash-ai/llms.txt",
+    "sitemap": "https://farasoo.cv/mr-siavash-ai/sitemap.xml"
   },
   "capabilities": {
     "discover_public_pages": true,

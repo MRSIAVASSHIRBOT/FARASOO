@@ -8,23 +8,40 @@ const navItems: NavigationItem[] = [
   { to: "/", label: "خانه", end: true },
   { to: "/resume", label: "رزومه", end: false },
   { to: "/academy", label: "آکادمی", end: false },
+  { to: "/projects", label: "پروژه‌ها", end: false },
   { to: "/news", label: "خبر و مقاله", end: false },
   { to: "/workspace", label: "فضای کار", end: false },
-  { to: "/chat", label: "گفت‌وگوی هوش مصنوعی", end: false },
   { to: "/search", label: "جست‌وجو", end: false },
   { to: "/about", label: "درباره", end: false },
-  { to: "/mr-siavash-ai/projects.html", label: "پروژه‌ها", external: true },
   { to: "/telegram", label: "ربات تلگرام", end: false },
+  { to: "/chat", label: "گفت‌وگوی هوش مصنوعی", end: false },
 ];
 
 const navGroups: { title: string; items: NavigationItem[] }[] = [
-  { title: "مسیرهای اصلی", items: [navItems[0], navItems[2], navItems[1], navItems[3]] },
-  { title: "محیط‌ها و ابزارها", items: [navItems[4], navItems[5], navItems[6], navItems[9]] },
+  { title: "مسیرهای اصلی", items: [navItems[0], navItems[2], navItems[3], navItems[1], navItems[4]] },
+  { title: "یادگیری", items: [
+      { to: "/learn", label: "مسیرهای یادگیری" },
+      navItems[2],
+    ] },
+  { title: "محیط‌ها و ابزارها", items: [navItems[5], navItems[9], navItems[6], { to: "/tools", label: "ابزارها" }, { to: "/studio", label: "استودیوی دیجیتال" }, { to: "/content", label: "مرکز محتوا" }, { to: "/json-workbench", label: "کارگاه JSON" }, { to: "/subtitle-studio", label: "استودیوی زیرنویس" }, navItems[8]] },
+  { title: "دانش و پژوهش", items: [
+      { to: "/agent", label: "رابط عامل‌های هوشمند" },
+      { to: "/knowledge", label: "دانش‌نامه" },
+      { to: "/research", label: "پژوهش" },
+    ] },
+  { title: "مهندسی و آزمایشگاه", items: [
+      { to: "/ai-engineering", label: "مهندسی هوش مصنوعی" },
+      { to: "/software-engineering", label: "مهندسی نرم‌افزار" },
+      { to: "/cybersecurity", label: "امنیت دفاعی" },
+      { to: "/lab", label: "آزمایشگاه فنی" },
+    ] },
   {
     title: "فراسو و راهنما",
     items: [
       navItems[7],
-      navItems[8],
+      { to: "/identity", label: "پروفایل دیجیتال" },
+      { to: "/site-map", label: "نقشهٔ سایت" },
+      { to: "/contact", label: "ارتباط" },
       { to: "/privacy", label: "حریم خصوصی" },
       { to: "/terms", label: "شرایط استفاده" },
     ],
@@ -281,6 +298,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <span>ساخته‌شده برای یادگیری، تجربه و خلق‌کردن.</span>
         <div className="footer-legal-links">
           <Link to="/telegram">ربات تلگرام</Link>
+          <Link to="/site-map">نقشهٔ سایت</Link>
           <Link to="/privacy">حریم خصوصی</Link>
           <Link to="/terms">شرایط استفاده</Link>
           <Link to="/about">دربارهٔ این فضا <ArrowIcon /></Link>

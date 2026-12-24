@@ -32,8 +32,13 @@ export default function Academy({ loaderData }: Route.ComponentProps) {
   const hasDatabase = loaderData.courses !== null;
   const supplementalPaths = [
     ...learningPaths.map((path) => ({ ...path, slug: path.id })),
+    { id: "python-foundation", slug: "python", title: "Python مقدماتی از صفر", description: "۱۲ درس فارسی، نمونه‌کد، پرسش مفهومی و تمرین عملی مرحله‌به‌مرحله.", level: "مبتدی", lessons: 12, accent: "path-cyan" },
     { id: "html", slug: "html", title: "HTML از صفر تا ساخت صفحه", description: "ساختار وب، معنای تگ‌ها، فرم‌ها، رسانه و پروژهٔ عملی صفحهٔ شخصی.", level: "مبتدی", lessons: 93, accent: "path-amber" },
     { id: "css", slug: "css", title: "CSS از صفر تا طراحی واکنش‌گرا", description: "سلکتورها، رنگ، تایپوگرافی، Box Model، Flexbox و پروژهٔ واقعی.", level: "مبتدی", lessons: 48, accent: "path-violet" },
+    { id: "javascript", slug: "javascript", title: "JavaScript از مقدماتی تا کاربردی", description: "متغیر، شرط، داده، DOM، رویداد و برنامه‌نویسی ناهمگام.", level: "مبتدی تا پیشرفته", lessons: 5, accent: "path-cyan" },
+    { id: "git", slug: "git", title: "Git و GitHub برای توسعه‌دهندگان", description: "کنترل نسخه، شاخه‌ها، Commit، Remote و Pull Request.", level: "مبتدی", lessons: 5, accent: "path-amber" },
+    { id: "linux", slug: "linux", title: "Linux و خط فرمان", description: "فایل‌سیستم، مجوزها، پردازه‌ها، سرویس و شبکه در محیط شخصی.", level: "مبتدی تا متوسط", lessons: 5, accent: "path-violet" },
+    { id: "web-security", slug: "web-security", title: "امنیت دفاعی برنامه‌های وب", description: "مرز اعتماد، نشست امن، اعتبارسنجی، کنترل دسترسی و بازبینی دفاعی.", level: "متوسط تا پیشرفته", lessons: 5, accent: "path-cyan" },
   ];
   const academyPaths = [...paths, ...supplementalPaths.filter((extra) => !paths.some((path) => path.slug === extra.slug))];
 

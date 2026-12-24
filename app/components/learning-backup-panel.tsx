@@ -47,13 +47,16 @@ export function LearningBackupPanel() {
         `درس‌ها: ${backup.lessonProgress.length}`,
         `تمرین‌ها: ${backup.practiceProgress.length}`,
         `ارزیابی‌ها: ${backup.assessmentResults.length}`,
+        `چک‌لیست‌های قدیمی: ${backup.legacyChecklists.length} مسیر · ${backup.legacyChecklists.reduce((total, item) => total + item.completedLessonIds.length, 0)} نشانگر`,
+        `دورهٔ Python قدیمی: ${backup.legacyPythonCourse?.done.length ?? 0} از ۱۲ درس`,
+        `آکادمی قدیمی: ${Object.keys(backup.legacyAcademy.progress?.progress ?? {}).length} مسیر · ${Object.keys(backup.legacyAcademy.assessments?.results ?? {}).length} ارزیابی · ${backup.legacyAcademy.practice?.completed.length ?? 0} تمرین تکمیل‌شده`,
         `آخرین درس بازشده: ${backup.lastLessonVisit ? "دارد" : "ندارد"}`,
       ].join("\n");
       const confirmed = window.confirm(
         "محتوای فایل پشتیبان معتبر است.\n\n" +
         description +
         "\n\nاطلاعات با داده‌های فعلی ادغام می‌شوند؛ هیچ رکوردی حذف نمی‌شود. " +
-        "برای هر تمرین و ارزیابی، نسخهٔ دارای زمان جدیدتر نگه داشته می‌شود. ادامه می‌دهی؟",
+        "برای هر تمرین و ارزیابی، نسخهٔ دارای زمان جدیدتر نگه داشته می‌شود؛ پیشرفت دوره‌های قدیمی، ارزیابی‌ها و تمرینگاه نیز با داده‌های فعلی ادغام می‌شوند. ادامه می‌دهی؟",
       );
       if (!confirmed) {
         setMessage("بازیابی لغو شد؛ داده‌های فعلی تغییری نکردند.");
@@ -62,7 +65,7 @@ export function LearningBackupPanel() {
 
       const summary = restoreLearningBackup(window.localStorage, serialized);
       setMessage(
-        `ادغام انجام شد: ${summary.lessonCourses} مسیر، ${summary.practiceExercises} تمرین و ${summary.assessmentResults} ارزیابی بررسی شد؛ ${summary.updatedRecords} رکورد به‌روزرسانی شد. داده‌های فعلی حذف نشدند.`,
+        `ادغام انجام شد: ${summary.lessonCourses} مسیر، ${summary.practiceExercises} تمرین، ${summary.assessmentResults} ارزیابی، ${summary.legacyChecklistTracks} چک‌لیست قدیمی و ${summary.legacyPythonCourseLessons} درس Python قدیمی، ${summary.legacyAcademyCourses} مسیر آکادمی قدیمی، ${summary.legacyAcademyAssessments} ارزیابی قدیمی و ${summary.legacyAcademyPracticeChallenges} تمرین JavaScript بررسی شد؛ ${summary.legacyLessonMarkers} نشانگر چک‌لیست و در مجموع ${summary.updatedRecords} رکورد به‌روزرسانی شد. داده‌های فعلی حذف نشدند.`,
       );
     } catch (error) {
       if (error instanceof LearningBackupRestoreError) {
@@ -84,7 +87,7 @@ export function LearningBackupPanel() {
         <span className="eyebrow">YOUR DATA / LOCAL BACKUP</span>
         <h2 id="learning-backup-title">پیشرفتت را همراه خودت نگه دار.</h2>
         <p>
-          نشانگر درس‌ها، پیش‌نویس تمرین‌ها، خلاصهٔ ارزیابی‌ها و آخرین درس بازشده را
+          نشانگر درس‌ها، چک‌لیست‌های قدیمی، دورهٔ Python قبلی، پیشرفت آکادمی قدیمی، نتایج ارزیابی‌ها، تمرینگاه JavaScript و آخرین درس بازشده را
           در یک فایل ذخیره کن یا روی همین مرورگر بازیابی کن. این فایل فقط روی دستگاه
           تو ساخته می‌شود و به حساب ابری ارسال نمی‌شود.
         </p>
