@@ -1,0 +1,186 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import type { AdminDatabase } from "../app/lib/admin-repository";
+import {
+  archiveAdminArticle,
+  createAdminArticle,
+  createAdminModelDraft,
+  getAdminDashboardSummary,
+  getAdminSettings,
+  listAdminArticles,
+  listAdminAuditEvents,
+  listAdminModels,
+  saveAdminSetting,
+  setAdminModelStatus,
+  updateAdminArticle,
+} from "../app/lib/admin-repository";
+import { listPublishedArticles, getPublishedArticleBySlug } from "../app/lib/editorial-repository";
+
+const db = (env as unknown as { DB: AdminDatabase }).DB;
+const actor = {
+  email: "admin-control-test@example.test",
+  subject: "admin-test-subject",
+  issuer: "https://test.cloudflareaccess.com",
+};
+const requestId = "admin-test-request";
+
+function articleInput(slug: string, title: string, status: "draft" | "review" | "published" = "published") {
+  return {
+    slug,
+    title,
+    excerpt: "خلاصهٔ آزمون پنل مدیریت",
+    bodyMarkdown: "متن آزمایشی مقاله.\n\nبخش دوم.",
+    telegramTeaser: "خلاصهٔ کوتاه آزمون",
+    status,
+    canonicalUrl: null,
+    category: "آزمون پنل",
+    sources: [{ label: "منبع آزمون", url: "https://example.test/source" }],
+  };
+}
+
+describe("FARASOO admin control center on isolated D1", () => {
+  it("creates, edits and archives editorial content with audit records", async () => {
+    const suffix = crypto.randomUUID().slice(0, 8);
+    const slug = "admin-test-" + suffix;
+    const created = await createAdminArticle(db, actor, requestId, articleInput(slug, "مقالهٔ تازه"));
+    const listed = await listAdminArticles(db, 100);
+    const article = listed.find((item) => item.id === created.id);
+
+    expect(article).toMatchObject({
+      slug,
+      title: "مقالهٔ تازه",
+      status: "published",
+      category: "آزمون پنل",
+      sources: [{ label: "منبع آزمون", url: "https://example.test/source" }],
+    });
+    await expect(getPublishedArticleBySlug(db as never, slug)).resolves.toMatchObject({
+      id: created.id,
+      title: "مقالهٔ تازه",
+    });
+
+    await updateAdminArticle(
+      db,
+      actor,
+      requestId,
+      created.id,
+      articleInput(slug, "عنوان ویرایش‌شده", "review"),
+    );
+    const edited = (await listAdminArticles(db, 100)).find((item) => item.id === created.id);
+    expect(edited).toMatchObject({ title: "عنوان ویرایش‌شده", status: "review", revision: 2 });
+
+    await archiveAdminArticle(db, actor, requestId, created.id);
+    const archived = (await listAdminArticles(db, 100)).find((item) => item.id === created.id);
+    expect(archived).toMatchObject({ status: "archived", revision: 3 });
+    await expect(getPublishedArticleBySlug(db as never, slug)).resolves.toBeUndefined();
+
+    const events = await db.prepare(
+      "SELECT action FROM audit_events WHERE resource_type='article' AND resource_id=? ORDER BY created_at ASC",
+    ).bind(created.id).all<{ action: string }>();
+    expect(events.results.map((event) => event.action)).toEqual([
+      "article.created", "article.updated", "article.archived",
+    ]);
+  });
+
+  it("creates model metadata only as a draft and records status transitions", async () => {
+    const suffix = crypto.randomUUID().slice(0, 8);
+    const modelId = "test-model-" + suffix;
+    const providerId = "test-provider-" + suffix;
+    await createAdminModelDraft(db, actor, requestId, {
+      modelId,
+      providerId,
+      providerDisplayName: "Provider Test",
+      providerFamily: "deepseek",
+      providerModelId: "test-chat-model",
+      displayName: "مدل آزمایشی",
+      maxOutputTokens: 512,
+      contextWindowTokens: 8192,
+      guestMaxRequestsPerUtcDay: 15,
+      guestMaxInputCharactersPerUtcDay: 8000,
+      guestMaxOutputTokensPerUtcDay: 10000,
+    });
+
+    let model = (await listAdminModels(db)).find((item) => item.modelId === modelId);
+    expect(model).toMatchObject({
+      modelId,
+      providerId,
+      status: "draft",
+      providerStatus: "draft",
+      credentialState: "not_configured",
+      guestMaxRequestsPerUtcDay: 15,
+    });
+
+    await setAdminModelStatus(db, actor, requestId, modelId, "pending_review");
+    model = (await listAdminModels(db)).find((item) => item.modelId === modelId);
+    expect(model?.status).toBe("pending_review");
+
+    await setAdminModelStatus(db, actor, requestId, modelId, "disabled");
+    model = (await listAdminModels(db)).find((item) => item.modelId === modelId);
+    expect(model?.status).toBe("disabled");
+
+    const events = await db.prepare(
+      "SELECT action FROM audit_events WHERE resource_type='chat_model' AND resource_id=? ORDER BY created_at ASC",
+    ).bind(modelId).all<{ action: string }>();
+    expect(events.results.map((event) => event.action)).toEqual([
+      "chat_model.draft_created", "chat_model.status_changed", "chat_model.status_changed",
+    ]);
+  });
+
+  it("saves bounded quota policy and records the administrative change", async () => {
+    const policy = {
+      maxRequestsPerUtcDay: 30,
+      maxInputCharactersPerUtcDay: 12000,
+      maxOutputTokensPerUtcDay: 4000,
+    };
+    await saveAdminSetting(db, actor, requestId, "guest_chat_quota", policy);
+    const settings = await getAdminSettings(db);
+    expect(settings.guestQuota).toEqual(policy);
+
+    await expect(saveAdminSetting(db, actor, requestId, "guest_chat_quota", {
+      ...policy,
+      maxRequestsPerUtcDay: 0,
+    })).rejects.toThrow(/invalid_maxRequestsPerUtcDay/);
+
+    const events = await listAdminAuditEvents(db, 100);
+    expect(events.some((event) =>
+      event.action === "admin_setting.updated" &&
+      event.resourceType === "admin_setting" &&
+      event.resourceId === "guest_chat_quota",
+    )).toBe(true);
+  });
+
+  it("rejects API credentials and unknown fields from model metadata input", async () => {
+    const suffix = crypto.randomUUID().slice(0, 8);
+    await expect(createAdminModelDraft(db, actor, requestId, {
+      modelId: "no-key-" + suffix,
+      providerId: "no-key-provider-" + suffix,
+      providerDisplayName: "Provider",
+      providerFamily: "deepseek",
+      providerModelId: "model",
+      displayName: "No key",
+      maxOutputTokens: 512,
+      contextWindowTokens: null,
+      guestMaxRequestsPerUtcDay: 10,
+      guestMaxInputCharactersPerUtcDay: 5000,
+      guestMaxOutputTokensPerUtcDay: 1000,
+      apiKey: "must-not-be-accepted",
+    })).rejects.toThrow(/invalid_model_fields/);
+  });
+
+  it("provides safe aggregate dashboard counts", async () => {
+    const summary = await getAdminDashboardSummary(db);
+    expect(summary.totalArticles).toBeGreaterThanOrEqual(summary.publishedArticles);
+    expect(summary.totalArticles).toBeGreaterThanOrEqual(summary.archivedArticles);
+    expect(summary.guestSessions).toBeGreaterThanOrEqual(0);
+  });
+
+  it("keeps the audit trail append-only", async () => {
+    const event = await db.prepare(
+      "SELECT id FROM audit_events WHERE actor_id=? ORDER BY created_at DESC LIMIT 1",
+    ).bind(actor.email).first<{ id: string }>();
+    expect(event).not.toBeNull();
+    await expect(db.prepare("UPDATE audit_events SET action='tampered' WHERE id=?")
+      .bind(event!.id).run()).rejects.toThrow();
+    await expect(db.prepare("DELETE FROM audit_events WHERE id=?")
+      .bind(event!.id).run()).rejects.toThrow();
+  });
+});
