@@ -88,11 +88,10 @@ export function parseLegacyAcademyProgress(value: unknown): LegacyAcademyProgres
   for (const [key, entries] of Object.entries(value)) {
     if (key === "_meta") continue;
     if (!isCourseId(key) || !Array.isArray(entries) || entries.length > MAX_COURSE_LESSONS ||
-      !entries.every((entry) => Number.isInteger(entry) && entry >= 0 && entry < MAX_COURSE_LESSONS) ||
-      new Set(entries).size !== entries.length) {
+      !entries.every((entry) => Number.isInteger(entry) && entry >= 0 && entry < MAX_COURSE_LESSONS)) {
       throw new TypeError("Legacy Academy course progress is invalid.");
     }
-    progress[key] = [...entries as number[]].sort((a, b) => a - b);
+    progress[key] = [...new Set(entries as number[])].sort((a, b) => a - b);
   }
   const meta = isRecord(value._meta) ? value._meta : {};
   const lastCourse = meta.lastCourse === null || meta.lastCourse === undefined
@@ -160,11 +159,10 @@ export function parseLegacyAcademyAssessments(value: unknown): LegacyAcademyAsse
   }
   for (const [courseId, entries] of Object.entries(rawProjects)) {
     if (!isCourseId(courseId) || !Array.isArray(entries) || entries.length > MAX_COURSE_DELIVERABLES ||
-      !entries.every((entry) => Number.isInteger(entry) && entry >= 0 && entry < MAX_COURSE_DELIVERABLES) ||
-      new Set(entries).size !== entries.length) {
+      !entries.every((entry) => Number.isInteger(entry) && entry >= 0 && entry < MAX_COURSE_DELIVERABLES)) {
       throw new TypeError("Legacy Academy capstone checklist is invalid.");
     }
-    projects[courseId] = [...entries as number[]].sort((a, b) => a - b);
+    projects[courseId] = [...new Set(entries as number[])].sort((a, b) => a - b);
   }
   return { results, projects };
 }
