@@ -13,6 +13,14 @@ describe("dynamic sitemap XML", () => {
   it("includes the migrated native GPT-Live article and excludes legacy news URLs", () => {
     expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain("/news/gpt-live-1-2-full-duplex-video");
     expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain("/academy/python");
+    for (const route of [
+      "/academy/html/assessment", "/academy/css/assessment",
+      "/academy/javascript/assessment", "/academy/git/assessment",
+      "/academy/linux/assessment", "/academy/web-security/assessment",
+      "/academy/javascript/practice",
+    ]) {
+      expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain(route);
+    }
     for (const route of ["/academy/javascript", "/academy/git", "/academy/linux", "/academy/web-security"]) {
       expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain(route);
     }
