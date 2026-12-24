@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
       name: "mr-siavash-www-ai",
       entrypoint,
       compatibilityDate: "2026-12-16",
-      compatibilityFlags: ["nodejs_compat"],
+      compatibilityFlags: ["nodejs_compat", "fetch_redirect_error"],
       observability: {
         enabled: true,
         redactQueryString: true,
