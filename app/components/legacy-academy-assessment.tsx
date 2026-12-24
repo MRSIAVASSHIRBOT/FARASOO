@@ -93,7 +93,7 @@ export function LegacyAcademyAssessmentView({ courseId, assessment }:{ courseId:
     <article className="legacy-assessment-card">
       <span className="eyebrow">KNOWLEDGE CHECK / LEGACY CURRICULUM</span>
       <h2>{assessment.title}</h2>
-      <p className="page-lead">{assessment.introduction??"به پنج پرسش این مسیر پاسخ بده. حدنصاب قبولی مطابق نسخهٔ پیشین ۸۰٪ است."}</p>
+      <p className="page-lead">{"به پنج پرسش این مسیر پاسخ بده. حدنصاب قبولی مطابق نسخهٔ پیشین ۸۰٪ است."}</p>
       <div className="legacy-assessment-progress"><span>{answeredCount.toLocaleString("fa-IR")} از {assessment.questions.length.toLocaleString("fa-IR")} پرسش پاسخ داده شده</span><strong>حدنصاب: ۸۰٪</strong></div>
       <div className="legacy-assessment-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{width:percent+"%"}}/></div>
       {assessment.questions.map((question,index)=>{
