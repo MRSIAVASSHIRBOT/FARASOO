@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 
 type ModeName = "dark" | "light";
 type NavigationItem = { to: string; label: string; end?: boolean; external?: boolean };
@@ -35,6 +35,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ModeName>("dark");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const adminShortcutRef = useRef({ count: 0, startedAt: 0, timer: 0 as number | 0 });
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
@@ -119,7 +121,33 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return <div className="site-frame">
     <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
     <header className="site-header">
-      <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی">
+      <Link
+        to="/"
+        className="brand-lockup"
+        aria-label="فراسو، صفحهٔ اصلی"
+        onClick={(event) => {
+          event.preventDefault();
+          const sequence = adminShortcutRef.current;
+          const now = Date.now();
+          if (sequence.timer) window.clearTimeout(sequence.timer);
+          if (now - sequence.startedAt > 2_500) sequence.count = 0;
+          sequence.startedAt = now;
+          sequence.count += 1;
+          if (sequence.count >= 7) {
+            sequence.count = 0;
+            sequence.startedAt = 0;
+            sequence.timer = 0;
+            navigate("/admin");
+            return;
+          }
+          sequence.timer = window.setTimeout(() => {
+            sequence.count = 0;
+            sequence.startedAt = 0;
+            sequence.timer = 0;
+            navigate("/");
+          }, 700);
+        }}
+      >
         <span className="brand-mark">ف</span>
         <span className="brand-copy">
           <strong>فراسو</strong>
