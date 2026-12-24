@@ -8,6 +8,7 @@ import type { AdminDatabase } from "../lib/admin-repository";
 import {
   getAdminDashboardSummary,
   getAdminSettings,
+  listAdminAcademy,
   listAdminArticles,
   listAdminAuditEvents,
   listAdminModels,
@@ -94,6 +95,7 @@ type AdminPageLoaderData =
       models: Awaited<ReturnType<typeof listAdminModels>>;
       settings: Awaited<ReturnType<typeof getAdminSettings>>;
       auditEvents: Awaited<ReturnType<typeof listAdminAuditEvents>>;
+      academy: Awaited<ReturnType<typeof listAdminAcademy>>;
     };
 
 const title = "مرکز مدیریت | فراسو";
@@ -120,12 +122,13 @@ export async function loader({ request, context }: Route.LoaderArgs): Promise<Ad
 
   try {
     const db = env.DB as unknown as AdminDatabase;
-    const [summary, articles, models, settings, auditEvents] = await Promise.all([
+    const [summary, articles, models, settings, auditEvents, academy] = await Promise.all([
       getAdminDashboardSummary(db),
       listAdminArticles(db, 60),
       listAdminModels(db),
       getAdminSettings(db),
       listAdminAuditEvents(db, 40),
+      listAdminAcademy(db),
     ]);
     return {
       state: "ready" as const,
@@ -135,13 +138,14 @@ export async function loader({ request, context }: Route.LoaderArgs): Promise<Ad
       models,
       settings,
       auditEvents,
+      academy,
     };
   } catch {
     return { state: "admin_data_unavailable" };
   }
 }
 
-type Tab = "overview" | "articles" | "models" | "quotas" | "audit";
+type Tab = "overview" | "articles" | "academy" | "models" | "quotas" | "audit";
 type ArticleForm = {
   id: string | null;
   slug: string;
@@ -167,6 +171,32 @@ type ModelForm = {
   guestMaxInputCharactersPerUtcDay: string;
   guestMaxOutputTokensPerUtcDay: string;
 };
+type AcademyCourse = Awaited<ReturnType<typeof listAdminAcademy>>[number];
+type AcademyCourseForm = {
+  id: string | null; slug: string; title: string; summary: string; level: string;
+  overview: string; prerequisitesText: string; outcomesText: string;
+  status: "draft" | "published" | "archived"; sortOrder: string;
+};
+type AcademyModuleForm = {
+  id: string | null; title: string; outcome: string; sortOrder: string;
+};
+type AcademyLessonForm = {
+  id: string | null; courseId: string; moduleId: string; slug: string; title: string;
+  summary: string; bodyMarkdown: string;
+  contentType: "article" | "video" | "exercise" | "project";
+  sortOrder: string; status: "draft" | "published" | "archived";
+};
+const emptyAcademyCourse: AcademyCourseForm = {
+  id: null, slug: "", title: "", summary: "", level: "پایه",
+  overview: "", prerequisitesText: "", outcomesText: "", status: "draft", sortOrder: "10",
+};
+const emptyAcademyModule: AcademyModuleForm = {
+  id: null, title: "", outcome: "", sortOrder: "10",
+};
+const emptyAcademyLesson: AcademyLessonForm = {
+  id: null, courseId: "", moduleId: "", slug: "", title: "", summary: "", bodyMarkdown: "",
+  contentType: "article", sortOrder: "10", status: "draft",
+};
 const emptyArticle: ArticleForm = {
   id: null, slug: "", title: "", excerpt: "", bodyMarkdown: "", telegramTeaser: "",
   status: "draft", canonicalUrl: "", category: "", sourcesText: "",
@@ -185,6 +215,10 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
   const [articleForm, setArticleForm] = useState<ArticleForm>(emptyArticle);
   const [modelForm, setModelForm] = useState<ModelForm>(emptyModel);
   const [editingModelId, setEditingModelId] = useState<string | null>(null);
+  const [academyCourseId, setAcademyCourseId] = useState("");
+  const [academyCourseForm, setAcademyCourseForm] = useState<AcademyCourseForm>(emptyAcademyCourse);
+  const [academyModuleForm, setAcademyModuleForm] = useState<AcademyModuleForm>(emptyAcademyModule);
+  const [academyLessonForm, setAcademyLessonForm] = useState<AcademyLessonForm>(emptyAcademyLesson);
   const [quotaForm, setQuotaForm] = useState({
     maxRequestsPerUtcDay: String(loaderData.state === "ready" ? loaderData.settings.guestQuota.maxRequestsPerUtcDay : 20),
     maxInputCharactersPerUtcDay: String(loaderData.state === "ready" ? loaderData.settings.guestQuota.maxInputCharactersPerUtcDay : 10000),
@@ -253,6 +287,61 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
   const data = loaderData;
   const articles = data.articles;
   const models = data.models;
+  const selectedAcademyCourse = data.academy.find((course) => course.id === academyCourseId);
+
+  function selectAcademyCourse(courseId: string) {
+    setAcademyCourseId(courseId);
+    setAcademyModuleForm(emptyAcademyModule);
+    setAcademyLessonForm(emptyAcademyLesson);
+    const course = data.academy.find((item) => item.id === courseId);
+    if (!course) {
+      setAcademyCourseForm(emptyAcademyCourse);
+      return;
+    }
+    setAcademyCourseForm({
+      id: course.id,
+      slug: course.slug,
+      title: course.title,
+      summary: course.summary,
+      level: course.level,
+      overview: course.overview,
+      prerequisitesText: course.prerequisites.join("\n"),
+      outcomesText: course.outcomes.join("\n"),
+      status: course.status === "published" || course.status === "archived" ? course.status : "draft",
+      sortOrder: String(course.sortOrder),
+    });
+  }
+
+  function startNewAcademyCourse() {
+    setAcademyCourseId("");
+    setAcademyCourseForm(emptyAcademyCourse);
+    setAcademyModuleForm(emptyAcademyModule);
+    setAcademyLessonForm(emptyAcademyLesson);
+  }
+
+  function editAcademyModule(module: AcademyCourse["modules"][number]) {
+    setAcademyModuleForm({
+      id: module.id,
+      title: module.title,
+      outcome: module.outcome,
+      sortOrder: String(module.sortOrder),
+    });
+  }
+
+  function editAcademyLesson(lesson: AcademyCourse["lessons"][number]) {
+    setAcademyLessonForm({
+      id: lesson.id,
+      courseId: academyCourseId,
+      moduleId: lesson.moduleId ?? "",
+      slug: lesson.slug,
+      title: lesson.title,
+      summary: lesson.summary,
+      bodyMarkdown: lesson.bodyMarkdown,
+      contentType: lesson.contentType as AcademyLessonForm["contentType"],
+      sortOrder: String(lesson.sortOrder),
+      status: lesson.status === "published" || lesson.status === "archived" ? lesson.status : "draft",
+    });
+  }
 
   function editArticle(article: (typeof articles)[number]) {
     setArticleForm({
@@ -268,6 +357,68 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
       sourcesText: article.sources.map((source) => source.label + " | " + source.url).join("\n"),
     });
     setTab("articles");
+  }
+
+  async function saveAcademyCourse(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (academyCourseForm.status === "published" &&
+        !window.confirm("با ذخیرهٔ این وضعیت، صفحهٔ دوره و نقشهٔ سرفصل آن برای بازدیدکنندگان عمومی می‌شود. انتشار را تأیید می‌کنی؟")) return;
+    if (academyCourseForm.status === "archived" &&
+        !window.confirm("دوره از فهرست عمومی آکادمی خارج می‌شود؛ امکان بازگردانی با ویرایش وجود دارد. ادامه می‌دهی؟")) return;
+    const course = {
+      slug: academyCourseForm.slug,
+      title: academyCourseForm.title,
+      summary: academyCourseForm.summary,
+      level: academyCourseForm.level,
+      overview: academyCourseForm.overview,
+      prerequisites: academyCourseForm.prerequisitesText.split("\\n").map((item) => item.trim()).filter(Boolean),
+      outcomes: academyCourseForm.outcomesText.split("\\n").map((item) => item.trim()).filter(Boolean),
+      status: academyCourseForm.status,
+      sortOrder: Number(academyCourseForm.sortOrder),
+    };
+    const ok = await sendAdminAction(academyCourseForm.id
+      ? { intent: "academy.course.update", courseId: academyCourseForm.id, course }
+      : { intent: "academy.course.create", course });
+    if (ok) startNewAcademyCourse();
+  }
+
+  async function saveAcademyModule(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!academyCourseId) return;
+    const module = {
+      courseId: academyCourseId,
+      title: academyModuleForm.title,
+      outcome: academyModuleForm.outcome,
+      sortOrder: Number(academyModuleForm.sortOrder),
+    };
+    const ok = await sendAdminAction(academyModuleForm.id
+      ? { intent: "academy.module.update", moduleId: academyModuleForm.id, module }
+      : { intent: "academy.module.create", module });
+    if (ok) setAcademyModuleForm(emptyAcademyModule);
+  }
+
+  async function saveAcademyLesson(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedAcademyCourse) return;
+    if (academyLessonForm.status === "published" &&
+        !window.confirm("این درس با متن فعلی در صفحهٔ عمومی دوره و مسیر درس قابل مشاهده می‌شود. انتشار محتوا را تأیید می‌کنی؟")) return;
+    if (academyLessonForm.status === "archived" &&
+        !window.confirm("درس از دسترس عمومی خارج می‌شود؛ امکان بازگردانی از راه ویرایش وجود دارد. ادامه می‌دهی؟")) return;
+    const lesson = {
+      courseId: selectedAcademyCourse.id,
+      moduleId: academyLessonForm.moduleId,
+      slug: academyLessonForm.slug,
+      title: academyLessonForm.title,
+      summary: academyLessonForm.summary,
+      bodyMarkdown: academyLessonForm.bodyMarkdown,
+      contentType: academyLessonForm.contentType,
+      sortOrder: Number(academyLessonForm.sortOrder),
+      status: academyLessonForm.status,
+    };
+    const ok = await sendAdminAction(academyLessonForm.id
+      ? { intent: "academy.lesson.update", lessonId: academyLessonForm.id, lesson }
+      : { intent: "academy.lesson.create", lesson });
+    if (ok) setAcademyLessonForm(emptyAcademyLesson);
   }
 
   async function saveArticle(event: React.FormEvent<HTMLFormElement>) {
@@ -377,6 +528,7 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
         {([
           ["overview", "نمای کلی"],
           ["articles", "مقاله‌ها"],
+          ["academy", "آکادمی و دوره‌ها"],
           ["models", "مدل‌های هوش مصنوعی"],
           ["quotas", "سهمیه‌ها"],
           ["audit", "گزارش اقدامات"],
@@ -460,6 +612,144 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
               </tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {tab === "academy" && (
+        <section className="admin-panel">
+          <div className="admin-section-heading">
+            <div><span className="eyebrow">ACADEMY / CURRICULUM CMS</span><h2>مدیریت دوره‌ها و درس‌ها</h2></div>
+            <span className="admin-readonly-note">تغییرات فقط پس از ذخیره ثبت می‌شوند</span>
+          </div>
+          <div className="admin-callout admin-callout-warning">
+            <strong>انتشار محتوا کنترل‌شده است.</strong>
+            <p>ویرایش پیش‌نویس به‌تنهایی محتوای عمومی را تغییر نمی‌دهد. انتشار دوره، انتشار درس و بایگانی هرکدام نیازمند تأیید جداگانه‌اند. درس منتشرشده باید متن غیرخالی داشته باشد و دورهٔ والد نیز منتشر شده باشد.</p>
+          </div>
+
+          <div className="admin-form">
+            <h3>انتخاب دوره</h3>
+            <label className="admin-field">
+              <span>دورهٔ مورد مدیریت</span>
+              <select value={academyCourseId} onChange={(event) => selectAcademyCourse(event.target.value)}>
+                <option value="">یک دوره انتخاب کن…</option>
+                {data.academy.map((course) => (
+                  <option key={course.id} value={course.id}>{course.title} · {course.status}</option>
+                ))}
+              </select>
+            </label>
+            <div className="admin-form-actions">
+              <button type="button" className="button button-outline" disabled={busy} onClick={startNewAcademyCourse}>ساخت دورهٔ تازه</button>
+            </div>
+          </div>
+
+          <form className="admin-form" onSubmit={saveAcademyCourse}>
+            <h3>{academyCourseForm.id ? "ویرایش مشخصات دوره" : "ثبت دورهٔ تازه"}</h3>
+            <div className="admin-form-grid">
+              <Field label="عنوان دوره" value={academyCourseForm.title} onChange={(value) => setAcademyCourseForm({ ...academyCourseForm, title: value })} required />
+              <Field label="نامک انگلیسی دوره" value={academyCourseForm.slug} onChange={(value) => setAcademyCourseForm({ ...academyCourseForm, slug: value })} required />
+              <Field label="سطح دوره" value={academyCourseForm.level} onChange={(value) => setAcademyCourseForm({ ...academyCourseForm, level: value })} required />
+              <Field label="ترتیب نمایش" inputMode="numeric" value={academyCourseForm.sortOrder} onChange={(value) => setAcademyCourseForm({ ...academyCourseForm, sortOrder: value })} required />
+            </div>
+            <label className="admin-field"><span>خلاصهٔ دوره</span><textarea rows={2} value={academyCourseForm.summary} onChange={(event) => setAcademyCourseForm({ ...academyCourseForm, summary: event.target.value })} /></label>
+            <label className="admin-field"><span>معرفی کامل مسیر</span><textarea rows={5} value={academyCourseForm.overview} onChange={(event) => setAcademyCourseForm({ ...academyCourseForm, overview: event.target.value })} /></label>
+            <div className="admin-form-grid">
+              <label className="admin-field"><span>پیش‌نیازها؛ هر مورد در یک خط</span><textarea rows={4} value={academyCourseForm.prerequisitesText} onChange={(event) => setAcademyCourseForm({ ...academyCourseForm, prerequisitesText: event.target.value })} /></label>
+              <label className="admin-field"><span>خروجی‌های یادگیری؛ هر مورد در یک خط</span><textarea rows={4} value={academyCourseForm.outcomesText} onChange={(event) => setAcademyCourseForm({ ...academyCourseForm, outcomesText: event.target.value })} /></label>
+            </div>
+            <label className="admin-field admin-field-inline"><span>وضعیت دوره</span>
+              <select value={academyCourseForm.status} onChange={(event) => setAcademyCourseForm({ ...academyCourseForm, status: event.target.value as AcademyCourseForm["status"] })}>
+                <option value="draft">پیش‌نویس</option><option value="published">منتشرشده</option><option value="archived">بایگانی‌شده</option>
+              </select>
+            </label>
+            <div className="admin-form-actions">
+              <button type="submit" className="button button-primary" disabled={busy}>{busy ? "در حال ذخیره…" : academyCourseForm.id ? "ذخیرهٔ دوره" : "ایجاد پیش‌نویس دوره"}</button>
+              <button type="button" className="button button-outline" disabled={busy} onClick={startNewAcademyCourse}>پاک‌کردن فرم</button>
+            </div>
+          </form>
+
+          {selectedAcademyCourse && (
+            <>
+              <div className="admin-section-heading">
+                <div><span className="eyebrow">COURSE MODULES</span><h2>ماژول‌های دوره: {selectedAcademyCourse.title}</h2></div>
+              </div>
+              <form className="admin-form" onSubmit={saveAcademyModule}>
+                <h3>{academyModuleForm.id ? "ویرایش ماژول" : "افزودن ماژول"}</h3>
+                <div className="admin-form-grid">
+                  <Field label="عنوان ماژول" value={academyModuleForm.title} onChange={(value) => setAcademyModuleForm({ ...academyModuleForm, title: value })} required />
+                  <Field label="ترتیب نمایش" inputMode="numeric" value={academyModuleForm.sortOrder} onChange={(value) => setAcademyModuleForm({ ...academyModuleForm, sortOrder: value })} required />
+                </div>
+                <Field label="خروجی یا هدف ماژول" value={academyModuleForm.outcome} onChange={(value) => setAcademyModuleForm({ ...academyModuleForm, outcome: value })} />
+                <div className="admin-form-actions">
+                  <button type="submit" className="button button-primary" disabled={busy}>{academyModuleForm.id ? "ذخیرهٔ ماژول" : "افزودن ماژول"}</button>
+                  <button type="button" className="button button-outline" disabled={busy} onClick={() => setAcademyModuleForm(emptyAcademyModule)}>پاک‌کردن فرم</button>
+                </div>
+              </form>
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead><tr><th>ماژول</th><th>هدف</th><th>ترتیب</th><th>عملیات</th></tr></thead>
+                  <tbody>
+                    {selectedAcademyCourse.modules.map((module) => (
+                      <tr key={module.id}>
+                        <td><strong>{module.title}</strong></td><td>{module.outcome || "—"}</td><td>{module.sortOrder}</td>
+                        <td className="admin-row-actions"><button type="button" disabled={busy} onClick={() => editAcademyModule(module)}>ویرایش</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="admin-section-heading" style={{ marginTop: 28 }}>
+                <div><span className="eyebrow">LESSON EDITOR</span><h2>درس‌های دوره</h2></div>
+                <button type="button" className="admin-secondary-button" disabled={busy || selectedAcademyCourse.modules.length === 0} onClick={() => setAcademyLessonForm({ ...emptyAcademyLesson, courseId: selectedAcademyCourse.id, moduleId: selectedAcademyCourse.modules[0]?.id ?? "" })}>درس تازه</button>
+              </div>
+              <form className="admin-form" onSubmit={saveAcademyLesson}>
+                <h3>{academyLessonForm.id ? "ویرایش درس" : "ساخت درس"}</h3>
+                <div className="admin-form-grid">
+                  <Field label="عنوان درس" value={academyLessonForm.title} onChange={(value) => setAcademyLessonForm({ ...academyLessonForm, title: value })} required />
+                  <Field label="نامک انگلیسی درس" value={academyLessonForm.slug} onChange={(value) => setAcademyLessonForm({ ...academyLessonForm, slug: value })} required />
+                  <label className="admin-field"><span>ماژول</span>
+                    <select value={academyLessonForm.moduleId} onChange={(event) => setAcademyLessonForm({ ...academyLessonForm, moduleId: event.target.value })} required>
+                      <option value="">انتخاب ماژول…</option>
+                      {selectedAcademyCourse.modules.map((module) => <option key={module.id} value={module.id}>{module.title}</option>)}
+                    </select>
+                  </label>
+                  <Field label="ترتیب نمایش" inputMode="numeric" value={academyLessonForm.sortOrder} onChange={(value) => setAcademyLessonForm({ ...academyLessonForm, sortOrder: value })} required />
+                  <label className="admin-field"><span>نوع محتوا</span>
+                    <select value={academyLessonForm.contentType} onChange={(event) => setAcademyLessonForm({ ...academyLessonForm, contentType: event.target.value as AcademyLessonForm["contentType"] })}>
+                      <option value="article">متن آموزشی</option><option value="video">ویدئو</option><option value="exercise">تمرین</option><option value="project">پروژه</option>
+                    </select>
+                  </label>
+                  <label className="admin-field"><span>وضعیت درس</span>
+                    <select value={academyLessonForm.status} onChange={(event) => setAcademyLessonForm({ ...academyLessonForm, status: event.target.value as AcademyLessonForm["status"] })}>
+                      <option value="draft">پیش‌نویس</option><option value="published" disabled={selectedAcademyCourse.status !== "published"}>منتشرشده</option><option value="archived">بایگانی‌شده</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="admin-field"><span>خلاصهٔ درس</span><textarea rows={2} value={academyLessonForm.summary} onChange={(event) => setAcademyLessonForm({ ...academyLessonForm, summary: event.target.value })} /></label>
+                <label className="admin-field"><span>متن آموزشی (Markdown ساده)</span><textarea rows={12} value={academyLessonForm.bodyMarkdown} onChange={(event) => setAcademyLessonForm({ ...academyLessonForm, bodyMarkdown: event.target.value })} /></label>
+                <div className="admin-form-actions">
+                  <button type="submit" className="button button-primary" disabled={busy || selectedAcademyCourse.modules.length === 0}>{busy ? "در حال ذخیره…" : academyLessonForm.id ? "ذخیرهٔ درس" : "ساخت درس"}</button>
+                  <button type="button" className="button button-outline" disabled={busy} onClick={() => setAcademyLessonForm({ ...emptyAcademyLesson, courseId: selectedAcademyCourse.id, moduleId: selectedAcademyCourse.modules[0]?.id ?? "" })}>پاک‌کردن فرم</button>
+                </div>
+              </form>
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead><tr><th>درس</th><th>ماژول</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th></tr></thead>
+                  <tbody>
+                    {selectedAcademyCourse.lessons.map((lesson) => (
+                      <tr key={lesson.id}>
+                        <td><strong>{lesson.title}</strong><small>/{selectedAcademyCourse.slug}/{lesson.slug}</small></td>
+                        <td>{selectedAcademyCourse.modules.find((module) => module.id === lesson.moduleId)?.title ?? "—"}</td>
+                        <td><span className={"admin-status status-" + lesson.status}>{lesson.status}</span></td>
+                        <td>{lesson.sortOrder}</td>
+                        <td className="admin-row-actions"><button type="button" disabled={busy} onClick={() => editAcademyLesson(lesson)}>ویرایش</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </section>
       )}
 
