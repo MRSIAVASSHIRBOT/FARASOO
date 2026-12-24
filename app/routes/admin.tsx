@@ -75,6 +75,26 @@ const ADMIN_CSS = String.raw`.admin-page,.admin-locked{max-width:1180px;margin:0
 @media(max-width:600px){.admin-panel{padding:15px}.admin-form{padding:15px}.admin-form-grid{grid-template-columns:1fr}.admin-stat-grid{gap:9px}.admin-stat{padding:14px}.admin-stat strong{font-size:22px}.admin-section-heading{align-items:flex-start;flex-direction:column}.admin-footer{flex-direction:column}}
 `;
 
+type AdminLockedState =
+  | "admin_access_not_configured"
+  | "admin_auth_required"
+  | "admin_identity_not_allowed"
+  | "admin_auth_invalid"
+  | "admin_database_unavailable"
+  | "admin_data_unavailable";
+
+type AdminPageLoaderData =
+  | { state: AdminLockedState }
+  | {
+      state: "ready";
+      adminEmail: string;
+      summary: Awaited<ReturnType<typeof getAdminDashboardSummary>>;
+      articles: Awaited<ReturnType<typeof listAdminArticles>>;
+      models: Awaited<ReturnType<typeof listAdminModels>>;
+      settings: Awaited<ReturnType<typeof getAdminSettings>>;
+      auditEvents: Awaited<ReturnType<typeof listAdminAuditEvents>>;
+    };
+
 const title = "مرکز مدیریت | فراسو";
 const description = "مرکز مدیریت محافظت‌شدهٔ محتوای تحریریه، مدل‌ها، سهمیه‌ها و گزارش عملیات فراسو.";
 
@@ -90,12 +110,12 @@ export const meta: Route.MetaFunction = ({ location }) => [
   ...createSocialMetadata(title, description, location.pathname),
 ];
 
-export async function loader({ request, context }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs): Promise<AdminPageLoaderData> {
   const runtime = context.get(cloudflareContext);
   const env = runtime.env as typeof runtime.env & AdminAccessEnvironment;
   const access = await verifyAdminAccess(request, env);
-  if (!access.ok) return { state: access.code } as const;
-  if (!env.DB) return { state: "admin_database_unavailable" } as const;
+  if (!access.ok) return { state: access.code as AdminLockedState };
+  if (!env.DB) return { state: "admin_database_unavailable" };
 
   try {
     const db = env.DB as unknown as AdminDatabase;
@@ -116,7 +136,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       auditEvents,
     };
   } catch {
-    return { state: "admin_data_unavailable" } as const;
+    return { state: "admin_data_unavailable" };
   }
 }
 
@@ -240,7 +260,7 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
       excerpt: article.excerpt,
       bodyMarkdown: article.bodyMarkdown,
       telegramTeaser: article.telegramTeaser,
-      status: article.status === "archived" ? "draft" : article.status,
+      status: article.status === "published" || article.status === "review" ? article.status : "draft",
       canonicalUrl: article.canonicalUrl ?? "",
       category: article.category ?? "",
       sourcesText: article.sources.map((source) => source.label + " | " + source.url).join("\n"),
