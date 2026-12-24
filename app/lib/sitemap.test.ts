@@ -12,6 +12,7 @@ describe("dynamic sitemap XML", () => {
 
   it("includes the migrated native GPT-Live article and excludes legacy news URLs", () => {
     expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain("/news/gpt-live-1-2-full-duplex-video");
+    for (const route of ["/content", "/studio", "/agent"]) expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain(route);
     expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain("/academy/python");
     for (const route of [
       "/academy/html/assessment", "/academy/css/assessment",
