@@ -15,8 +15,8 @@ describe("Fraso site identity", () => {
     expect(createWebsiteStructuredData()).toEqual({
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "@id": "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/#website",
-      url: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/",
+      "@id": "https://farasoo.cv/#website",
+      url: "https://farasoo.cv/",
       name: "فراسو",
       alternateName: "FARASOO",
       description: SITE_CONFIG.description,
