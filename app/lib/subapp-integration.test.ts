@@ -197,7 +197,6 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(backupLibrary).toContain("legacyPythonCourse: readLegacyPythonCourseProgress(storage)");
     expect(backupLibrary).toContain("legacyAcademy: readLegacyAcademyBackup(storage)");
     expect(backupLibrary).toContain("mergeLegacyAcademyBackup");
-    expect(backupLibrary).toContain("legacyAcademy: readLegacyAcademyBackup(storage)");
     expect(backupLibrary).toContain("Merged legacy checklist progress");
     expect(backupPanel).toContain("legacyChecklistTracks");
     expect(checklistIds).toContain('"security-ai"');
