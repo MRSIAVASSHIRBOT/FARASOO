@@ -47,7 +47,7 @@ describe("legacy Academy assessments", () => {
     expect(normalized.results.html).toBeUndefined();
     expect(normalized.results.css?.passed).toBe(true);
     expect(normalized.projects.html).toEqual([0]);
-    expect(normalized.projects.unknown).toBeUndefined();
+    expect(Object.hasOwn(normalized.projects, "unknown")).toBe(false);
     expect(JSON.parse(serializeAcademyAssessmentState(normalized))).toEqual(normalized);
   });
 });
