@@ -301,7 +301,7 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
       modelId: model.modelId,
       providerId: model.providerId,
       providerDisplayName: model.providerDisplayName,
-      providerFamily: model.providerFamily,
+      providerFamily: model.providerFamily as ModelForm["providerFamily"],
       providerModelId: model.providerModelId,
       displayName: model.displayName,
       maxOutputTokens: String(model.maxOutputTokens),
