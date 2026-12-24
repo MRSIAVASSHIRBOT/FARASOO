@@ -92,4 +92,14 @@ describe("Cloudflare Access admin authentication", () => {
       ok: false, status: 401,
     });
   });
+  it("supports the two separate page and API audiences configured for the admin surface", async () => {
+    const signed = await createSignedToken(allowed, { aud: ["other-audience", audience] });
+    const fetcher: typeof fetch = async () => new Response(JSON.stringify({ keys: [signed.jwk] }));
+    const multiAudienceEnvironment = { ...environment, CF_ACCESS_AUD: "other-audience, " + audience };
+    await expect(verifyAdminAccess(request(signed.token), multiAudienceEnvironment, { now, fetcher })).resolves.toMatchObject({
+      ok: true,
+      identity: { email: allowed },
+    });
+  });
+
 });
