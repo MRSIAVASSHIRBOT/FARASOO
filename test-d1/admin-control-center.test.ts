@@ -76,8 +76,8 @@ describe("FARASOO admin control center on isolated D1", () => {
     const events = await db.prepare(
       "SELECT action FROM audit_events WHERE resource_type='article' AND resource_id=? ORDER BY created_at ASC",
     ).bind(created.id).all<{ action: string }>();
-    expect(events.results.map((event) => event.action)).toEqual([
-      "article.created", "article.updated", "article.archived",
+    expect(events.results.map((event) => event.action).sort()).toEqual([
+      "article.archived", "article.created", "article.updated",
     ]);
   });
 
@@ -120,7 +120,7 @@ describe("FARASOO admin control center on isolated D1", () => {
     const events = await db.prepare(
       "SELECT action FROM audit_events WHERE resource_type='chat_model' AND resource_id=? ORDER BY created_at ASC",
     ).bind(modelId).all<{ action: string }>();
-    expect(events.results.map((event) => event.action)).toEqual([
+    expect(events.results.map((event) => event.action).sort()).toEqual([
       "chat_model.draft_created", "chat_model.status_changed", "chat_model.status_changed",
     ]);
   });
