@@ -42,11 +42,14 @@ describe("public native surfaces", () => {
   it("proxies published content server-side and exposes only bounded GET routes", () => {
     const listRoute = readFileSync(resolve(root, "app/routes/api-published-content.ts"), "utf8");
     const detailRoute = readFileSync(resolve(root, "app/routes/api-published-content-detail.ts"), "utf8");
+    const cloudflareConfig = readFileSync(resolve(root, "cloudflare.config.ts"), "utf8");
+    expect(cloudflareConfig).toContain('GATEWAY: bindings.worker({ worker: "mr-siavash-ai-gateway" })');
     for (const route of [listRoute, detailRoute]) {
       expect(route).toContain('method: "GET"');
       expect(route).toContain('redirect: "error"');
       expect(route).toContain("AbortSignal.timeout(10_000)");
       expect(route).toContain("Cache-Control");
+      expect(route).toContain("env.GATEWAY.fetch");
       expect(route).not.toContain('method: "POST"');
     }
     expect(listRoute).toContain('limit: "30"');
