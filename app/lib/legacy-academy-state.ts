@@ -191,6 +191,24 @@ export function parseLegacyAcademyPractice(value: unknown): LegacyAcademyPractic
   return { version: 1, completed: [...rawCompleted], attempts };
 }
 
+export function parseLegacyAcademyBackup(value: unknown): LegacyAcademyBackup {
+  if (!isRecord(value) ||
+    !Object.hasOwn(value, "progress") ||
+    !Object.hasOwn(value, "assessments") ||
+    !Object.hasOwn(value, "practice")) {
+    throw new TypeError("Legacy Academy backup section is invalid.");
+  }
+  return {
+    progress: parseLegacyAcademyProgress(value.progress),
+    assessments: parseLegacyAcademyAssessments(value.assessments),
+    practice: parseLegacyAcademyPractice(value.practice),
+  };
+}
+
+export function serializeLegacyAcademyProgress(value: LegacyAcademyProgress): string {
+  return JSON.stringify({ ...value.progress, _meta: value.meta });
+}
+
 export function readLegacyAcademyBackup(storage: Pick<Storage, "getItem">): LegacyAcademyBackup {
   const progress = parseStore(storage.getItem(LEGACY_ACADEMY_PROGRESS_KEY), "progress");
   const assessments = parseStore(storage.getItem(LEGACY_ACADEMY_ASSESSMENTS_KEY), "assessments");
