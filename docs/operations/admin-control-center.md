@@ -40,11 +40,18 @@ Official guidance:
 
 - Dashboard: article workflow counts, model records and current guest-session aggregate.
 - Editorial: create and edit articles, sources/categories, draft/review/published workflow, and reversible archive (not hard delete).
-- Model catalogue: metadata-only provider/model draft creation, per-model guest limits, review/disabled status.
+- Model catalogue: metadata-only provider/model draft creation and editing, per-model guest limits, review/disabled status, and permanent deletion of draft-only model records.
 - Guest quotas: persist proposed daily request/input-character/output-token policy.
 - Audit: view metadata-only administrator actions.
 
-The D1 repository records audit events with each article create/update, model draft creation/status change and settings mutation. The existing D1 audit table is append-only.
+Model edit rules:
+- The internal model ID and Provider ID are immutable after creation.
+- The Provider family is immutable; creating another model under an existing Provider must use the same family.
+- Editing the Provider display name updates the shared name shown by all models attached to that Provider.
+- Only a model whose current status is exactly `draft` can be permanently deleted. A pending-review or disabled model must not be deleted through this action.
+- Draft deletion removes the model metadata row but keeps the Provider row and an append-only `chat_model.draft_deleted` audit event. It does not erase the audit trail or any Provider credential because credentials are not stored in D1.
+
+The D1 repository records audit events with each article create/update, model draft creation, model update/deletion/status change and settings mutation. The existing D1 audit table is append-only.
 
 ## Provider credential boundary
 
