@@ -78,6 +78,11 @@ const ADMIN_CSS = String.raw`.admin-page,.admin-locked{max-width:1180px;margin:0
 const title = "مرکز مدیریت | فراسو";
 const description = "مرکز مدیریت محافظت‌شدهٔ محتوای تحریریه، مدل‌ها، سهمیه‌ها و گزارش عملیات فراسو.";
 
+export const headers: Route.HeadersFunction = () => ({
+  "Cache-Control": "no-store, private",
+  Pragma: "no-cache",
+});
+
 export const meta: Route.MetaFunction = ({ location }) => [
   { title },
   { name: "description", content: description },
