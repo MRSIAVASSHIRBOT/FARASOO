@@ -371,8 +371,8 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
       summary: academyCourseForm.summary,
       level: academyCourseForm.level,
       overview: academyCourseForm.overview,
-      prerequisites: academyCourseForm.prerequisitesText.split("\\n").map((item) => item.trim()).filter(Boolean),
-      outcomes: academyCourseForm.outcomesText.split("\\n").map((item) => item.trim()).filter(Boolean),
+      prerequisites: academyCourseForm.prerequisitesText.split("\n").map((item) => item.trim()).filter(Boolean),
+      outcomes: academyCourseForm.outcomesText.split("\n").map((item) => item.trim()).filter(Boolean),
       status: academyCourseForm.status,
       sortOrder: Number(academyCourseForm.sortOrder),
     };
