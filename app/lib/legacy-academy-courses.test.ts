@@ -16,7 +16,7 @@ describe("migrated legacy Academy course catalogue", () => {
   it("keeps the web security syllabus defensive and scoped to owned systems", () => {
     const course = getLegacyAcademyCourse("web-security");
     expect(course?.overview).toContain("محیط شخصی");
-    expect(course?.lessons[0].guide.challenge).toContain("بازبینی دفاعی");
+    expect(course?.lessons[4].guide.challenge).toContain("بازبینی دفاعی مجاز روی پروژه خودت");
     expect(getLegacyAcademyCourse("unknown")).toBeUndefined();
   });
 });
