@@ -253,6 +253,23 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(progressAdapter).toContain("serializeLegacyAcademyProgress");
   });
 
+  it("exposes the legacy JavaScript practice lab without executing submitted code", async () => {
+    const [practiceRoute, practiceView, practiceModule, storageAdapter] = await Promise.all([
+      readFile(new URL("../routes/academy-practice.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../components/legacy-javascript-practice.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-academy-practice.mjs", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-academy-practice-storage.ts", import.meta.url), "utf8"),
+    ]);
+    expect(practiceRoute).toContain('courseId === "javascript"');
+    expect(practiceRoute).toContain("LegacyJavascriptPracticeView");
+    expect(practiceView).toContain("gradeAcademyChallenge");
+    expect(practiceView).toContain("MANUAL OUTPUT CHECK");
+    expect(practiceView).not.toContain("eval(");
+    expect(practiceView).not.toContain("new Function(");
+    expect(practiceModule).toContain("js-variables");
+    expect(storageAdapter).toContain("getAcademyPracticeStorageKey");
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
