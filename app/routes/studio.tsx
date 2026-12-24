@@ -84,6 +84,10 @@ function readLegacyBookmarks(): string[] {
   }
 }
 
+export const links: Route.LinksFunction = () => [
+  { rel: "stylesheet", href: "/page-content.css" },
+];
+
 export default function DigitalStudio() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
