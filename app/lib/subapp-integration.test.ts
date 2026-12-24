@@ -243,6 +243,8 @@ describe("classic integrated FARASOO sub-application", () => {
       expect(academyPage).toContain(`slug: "${id}"`);
       expect(courseData).toContain(id === "web-security" ? '"web-security": {' : `  ${id}: {`);
       expect(detailRoute).toContain("getLegacyAcademyCourse(slug)");
+    expect(detailRoute.indexOf("getPublishedCourseBySlug(env.DB, slug)"))
+      .toBeLessThan(detailRoute.indexOf("if (legacyCourse)"));
     }
     expect(detailRoute).toContain("LegacyAcademyCourseView");
     expect(courseComponent).toContain("readLegacyAcademyCourseProgress");
