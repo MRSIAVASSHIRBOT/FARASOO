@@ -20,6 +20,8 @@ export const siteDirectorySections: SiteDirectorySection[] = [
       { label: "Linux", href: "/academy/linux", description: "خط فرمان، مجوزها، پردازه و شبکه." },
       { label: "امنیت وب", href: "/academy/web-security", description: "آموزش دفاعی و امن‌سازی سامانه‌های خودت." },
       { label: "پروژه‌ها", href: "/projects", description: "چهار محصول اصلی اکوسیستم." },
+      { label: "مرکز محتوا", href: "/content", description: "درگاه خبرها، دانش‌نامه، پژوهش و آکادمی." },
+      { label: "استودیوی دیجیتال", href: "/studio", description: "نمایش محصولات و نشان‌کردن محلی پروژه‌ها." },
       { label: "دانش‌نامه", href: "/knowledge", description: "راهنماهای کوتاه و کاربردی." },
       { label: "خبر و مقاله", href: "/news", description: "مطالب و یادداشت‌های منتشرشده." },
       { label: "پژوهش", href: "/research", description: "پرسش‌ها، روش‌ها و شواهد فنی." },
@@ -42,6 +44,7 @@ export const siteDirectorySections: SiteDirectorySection[] = [
     description: "محیط‌هایی که اکنون در پوستهٔ اصلی فراسو در دسترس‌اند.",
     items: [
       { label: "فهرست ابزارها", href: "/tools", description: "جست‌وجو در ابزارها و محیط‌های بومی." },
+      { label: "رابط عامل‌های هوشمند", href: "/agent", description: "قرارداد عمومی و فقط‌خواندنی برای کشف منابع فراسو." },
       { label: "کارگاه JSON", href: "/json-workbench", description: "اعتبارسنجی و قالب‌بندی محلی JSON." },
       { label: "استودیوی زیرنویس", href: "/subtitle-studio", description: "ویرایش و کنترل کیفیت SRT و WebVTT به‌صورت محلی." },
       { label: "فضای کار", href: "/workspace", description: "یادداشت‌ها و کارهای محلی در مرورگر." },
