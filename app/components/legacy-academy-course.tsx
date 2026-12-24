@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import type { LegacyAcademyCourse } from "../lib/legacy-academy-courses";
 import {
-  LEGACY_ACADEMY_PROGRESS_KEY,
-  parseLegacyAcademyProgress,
-  serializeLegacyAcademyProgress,
-  type LegacyAcademyProgress,
-} from "../lib/legacy-academy-state";
+  readLegacyAcademyCourseProgress,
+  writeLegacyAcademyCourseLesson,
+} from "../lib/legacy-academy-course-progress";
 
 const styles = String.raw`
 .legacy-course-view{display:grid;gap:18px;margin:34px 0}
@@ -29,10 +27,6 @@ const styles = String.raw`
 @media(max-width:600px){.legacy-course-lesson{padding:15px}.legacy-course-lesson-top{display:grid}}
 `;
 
-function emptyProgress(): LegacyAcademyProgress {
-  return { progress: {}, meta: { lastCourse: null, lastLesson: 0, updatedAt: null } };
-}
-
 export function LegacyAcademyCourseView({ course }: { course: LegacyAcademyCourse }) {
   const [completed, setCompleted] = useState<number[]>([]);
   const [ready, setReady] = useState(false);
@@ -42,9 +36,8 @@ export function LegacyAcademyCourseView({ course }: { course: LegacyAcademyCours
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(LEGACY_ACADEMY_PROGRESS_KEY);
-      const parsed = raw ? parseLegacyAcademyProgress(JSON.parse(raw)) : emptyProgress();
-      setCompleted(parsed?.progress[course.id] ?? []);
+      const snapshot = readLegacyAcademyCourseProgress(window.localStorage, course.id);
+      setCompleted(snapshot.completed);
       setStatus("پیشرفت قبلی همین دوره در این مرورگر بازیابی شد.");
     } catch {
       setCompleted([]);
@@ -60,18 +53,7 @@ export function LegacyAcademyCourseView({ course }: { course: LegacyAcademyCours
       : completed.filter((item) => item !== index);
     setCompleted(next);
     try {
-      const raw = window.localStorage.getItem(LEGACY_ACADEMY_PROGRESS_KEY);
-      const current = raw ? parseLegacyAcademyProgress(JSON.parse(raw)) : emptyProgress();
-      if (!current) throw new TypeError("Legacy Academy progress is unavailable.");
-      const nextState: LegacyAcademyProgress = {
-        progress: { ...current.progress, [course.id]: next },
-        meta: {
-          lastCourse: course.id,
-          lastLesson: index,
-          updatedAt: new Date().toISOString(),
-        },
-      };
-      window.localStorage.setItem(LEGACY_ACADEMY_PROGRESS_KEY, serializeLegacyAcademyProgress(nextState));
+      writeLegacyAcademyCourseLesson(window.localStorage, course.id, index, checked);
       setStatus("پیشرفت با همان کلید و ساختار قدیمی آکادمی ذخیره شد.");
     } catch {
       setStatus("ذخیره‌سازی محلی در دسترس نبود؛ تغییر تا پایان این نشست نمایش داده می‌شود.");
