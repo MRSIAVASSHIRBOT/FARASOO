@@ -99,7 +99,7 @@ type AdminPageLoaderData =
     };
 
 const title = "مرکز مدیریت | فراسو";
-const description = "مرکز مدیریت محافظت‌شدهٔ محتوای تحریریه، مدل‌ها، سهمیه‌ها و گزارش عملیات فراسو.";
+const description = "مرکز مدیریت محافظت‌شدهٔ مقاله‌ها، دوره‌ها، مدل‌ها، سهمیه‌ها و گزارش عملیات فراسو.";
 
 export const headers: Route.HeadersFunction = () => ({
   "Cache-Control": "no-store, private",
@@ -515,7 +515,7 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
         <div>
           <span className="eyebrow">FARASOO / PRIVATE CONTROL CENTER</span>
           <h1>مرکز مدیریت</h1>
-          <p>مدیریت محتوا، مدل‌ها، سهمیه‌ها و عملیات سایت</p>
+          <p>مدیریت مقاله‌ها، دوره‌های آموزشی، مدل‌ها، سهمیه‌ها و عملیات سایت</p>
         </div>
         <div className="admin-identity">
           <span>مدیر واردشده</span>
@@ -560,7 +560,8 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
             <p>درگاه تولید پاسخ هنوز فعال نیست. مدل‌هایی که در این پنل ثبت می‌کنی فقط پیش‌نویس‌اند و تا اتصال آداپتور سروری و تأیید انتشار به کاربران نمایش داده نمی‌شوند.</p>
           </div>
           <div className="admin-overview-actions">
-            <button type="button" onClick={() => setTab("articles")}>مدیریت محتوا</button>
+            <button type="button" onClick={() => setTab("articles")}>مدیریت مقاله‌ها</button>
+            <button type="button" onClick={() => setTab("academy")}>مدیریت آکادمی</button>
             <button type="button" onClick={() => setTab("models")}>ثبت مدل تازه</button>
             <button type="button" onClick={() => setTab("quotas")}>تنظیم سیاست سهمیه</button>
           </div>
