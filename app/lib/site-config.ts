@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   name: "فراسو",
   alternateName: "FARASOO",
-  origin: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev",
+  origin: "https://farasoo.cv",
   language: "fa-IR",
   locale: "fa_IR",
   description: "فراسو یک پلتفرم فارسی برای یادگیری پروژه‌محور، ساخت نرم‌افزار، مطالعهٔ فناوری و تبدیل دانش به مهارت است.",
