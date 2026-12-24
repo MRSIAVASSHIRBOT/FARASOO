@@ -4,7 +4,7 @@ import type { Route } from "./+types/content";
 import { curatedArticles } from "../lib/content";
 import { createSocialMetadata } from "../lib/seo";
 
-const CONTENT_API = "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1";
+const CONTENT_API = "/api/published-content";
 const title = "مرکز محتوا | فراسو";
 const description = "درگاه یکپارچهٔ خبرها، دانش‌نامه، پژوهش، دوره‌ها و پروژه‌های منتشرشدهٔ فراسو.";
 const contentTypes = [
