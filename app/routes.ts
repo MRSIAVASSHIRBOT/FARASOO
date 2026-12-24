@@ -7,6 +7,8 @@ export default [
   route("content", "routes/content.tsx"),
   route("studio", "routes/studio.tsx"),
   route("agent", "routes/agent.tsx"),
+  route("api/published-content", "routes/api-published-content.ts"),
+  route("api/published-content/:slug", "routes/api-published-content-detail.ts"),
   route("knowledge", "routes/knowledge.tsx"),
   route("research", "routes/research.tsx"),
   route("contact", "routes/contact.tsx"),
