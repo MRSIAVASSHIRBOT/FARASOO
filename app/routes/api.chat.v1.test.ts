@@ -125,6 +125,33 @@ describe("FARASOO Chat API resource routes", () => {
     });
   });
 
+  it("does not mistake the legacy support Gateway binding for a Chat Provider", async () => {
+    let legacyGatewayCalls = 0;
+    const legacyGateway = {
+      async fetch() {
+        legacyGatewayCalls += 1;
+        return new Response(JSON.stringify({ answer: "legacy support response" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      },
+    };
+
+    const response = await createCompletion({
+      request: postRequest("/api/chat/v1/completions"),
+      context: makeContext({
+        CHAT_API_ENABLED: "true",
+        GATEWAY: legacyGateway,
+      }),
+    } as never);
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      error: { code: "gateway_not_configured", retryable: false },
+    });
+    expect(legacyGatewayCalls).toBe(0);
+  });
+
   it("rejects cross-origin completion requests", async () => {
     const response = await createCompletion({
       request: postRequest("/api/chat/v1/completions", "https://attacker.example"),
