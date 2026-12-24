@@ -26,8 +26,8 @@ The legacy subtree currently contains 31 HTML documents:
 | Learning | `academy.html`, `python.html`, `kali-linux.html`, `ai-academy/index.html` | Native `/learn` checklist route now preserves the legacy `mrsiavash-progress-*` keys; reconcile remaining course content with Academy |
 | Knowledge and editorial | `news/index.html`, `news/gpt-live-1-2-full-duplex-video.html` | Native news/editorial routes; knowledge and research now have native routes |
 | Engineering and lab | — | Native `/ai-engineering`, `/software-engineering`, `/cybersecurity`, and `/lab` routes added in this batch |
-| Tools and studios | `content.html`, `studio.html`, `subtitle-studio.html` | Native `/tools` directory and `/json-workbench` local tool; content and studio workflows remain to migrate |
-| App integration | `agent.html`, `ai-workspace.html` | Integrate as clearly bounded application surfaces; verify local/device permissions |
+| Tools and studios | `content.html`, `studio.html`, `subtitle-studio.html` | Native `/content` hub, `/studio` portfolio, `/tools`, `/json-workbench`, and `/subtitle-studio`; legacy authoring and publishing APIs remain separate |
+| App integration | `agent.html`, `ai-workspace.html` | Public `/agent` UAI discovery is native and read-only; AI Workspace remains noindex and unexposed until its relay, provider-key vault, and server-side authorization receive a dedicated security review |
 | Contact, legal and fallback | `privacy.html`, `404.html` | Contact is native; reconcile legal and not-found routes |
 | Restricted/internal | `admin-support.html`, `academy-content-studio.html`, `academy-runner.html`, `legacy-app.html` | Keep private/noindex; migrate only after access and data boundaries are verified |
 
@@ -39,8 +39,8 @@ There are also shared CSS/JS bundles, a project catalog, a search index, offline
 2. **Engineering reference pages:** native `/ai-engineering`, `/software-engineering`, `/cybersecurity`, and `/lab`, using a shared topic renderer and one structured content catalogue.
 3. **Public information architecture:** news and remaining public landing pages. Reuse existing native About/News routes where suitable.
 4. **Learning parity:** native `/learn` preserves the old local checklist keys; map remaining legacy course entry points to native Academy and migrate missing curriculum without resetting local progress.
-5. **Tools and creative environments:** native `/tools` and `/json-workbench` are in place; migrate the subtitle editor, content tools and Digital Studio with their supporting assets and local-state guarantees.
-6. **Application and restricted surfaces:** evaluate agent/workspace/admin capabilities individually; preserve noindex and enforce authorization on the server, not only in the UI.
+5. **Tools and creative environments:** native `/tools`, `/json-workbench`, `/subtitle-studio`, `/content`, and `/studio` are in place. The content hub aggregates existing public native routes and curated articles; it does not fabricate records or expose the legacy authoring API. The Digital Studio preserves the legacy local bookmark key and maps saved core projects to their current names.
+6. **Application and restricted surfaces:** `/agent` publishes a public read-only UAI contract and native public index. The old Agent index no longer lists AI Workspace. AI Workspace itself remains noindex and is not exposed or migrated; its relay API, provider credential vault, and session boundary require a separate security/authorization review. Admin, support authoring, and private workspace capabilities remain restricted.
 7. **Legacy retirement:** redirect old public URLs, remove duplicate navigation and sitemap entries, then retire only assets proven unused by code search and tests.
 
 ## Acceptance criteria
@@ -70,7 +70,7 @@ The following sections now have native routes using the primary FARASOO shell:
 - `/learn` (retains the legacy localStorage progress keys)
 - `/tools`
 - `/json-workbench` (bounded local processing; no network upload or browser-storage persistence)
-- `/subtitle-studio` (SRT/WebVTT editing, local video preview, quality checks, batch retiming and export; no upload or persistence)
+- `/subtitle-studio` (SRT/WebVTT editing, local video preview, quality checks, batch retiming and export; no upload or persistence)\n- `/content` (native hub for existing public news, knowledge, research, Academy, projects, and curated editorial; no synthetic content)\n- `/studio` (current four-product portfolio, search, and local bookmarks; preserves `mr-siavash-ai.studio.saved.v1`)\n- `/agent` (public read-only UAI interface; no tool execution or private data access)
 
 Their legacy source documents remain in place during the parity period. The rest of the 31-document source inventory is not yet considered migrated.
 
@@ -93,3 +93,4 @@ The native `/academy/python` page preserves all 12 lessons and 12 practical task
 Learning backup format v4 now includes the three legacy Academy stores: course checklist and last-visited metadata, assessment history/project deliverables, and JavaScript practice completion/attempt counts. Only the six known legacy course IDs and six practice IDs are accepted; records are size-bounded and validated. Restore unions completed lesson/project/practice markers, retains the newer assessment result/history, preserves the current local course selection when present, and uses the existing transactional rollback path. Versions 1–3 remain importable.
 
 The six legacy Academy knowledge checks and capstone rubrics are now served by the native assessment route. Their original 80% pass threshold, result history and project-deliverable markers are retained in the original local assessment key. The six old JavaScript practice challenges are available from the native practice route; users run examples in their own local environment and submit output text for comparison. Submitted code/output is not executed or stored, while challenge completion and attempt counts retain the original local practice key. Assessment and practice routes are listed in the native sitemap.
+\n\n### Explicitly deferred private capability\n\nThe former AI Workspace is intentionally not promoted into the public native shell. Its client-side provider vault, model credentials, chat/relay calls, and local session handling have not passed a new server-side authorization and threat-model review. The legacy page continues to carry `noindex,nofollow`; it is excluded from the canonical public Agent index and root `llms.txt`. This is a deliberate security boundary, not a claim that the private Workspace was migrated.\n\nNo D1 schema or production data was changed as part of this migration. The old Gateway content database currently contains no rows with `status = published`, so `/content` uses existing published native sections and curated editorial rather than displaying fabricated results.\n
