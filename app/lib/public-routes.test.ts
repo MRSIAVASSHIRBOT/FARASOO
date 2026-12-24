@@ -39,6 +39,21 @@ describe("public native surfaces", () => {
     expect(route).not.toContain("method: \"DELETE\"");
   });
 
+  it("proxies published content server-side and exposes only bounded GET routes", () => {
+    const listRoute = readFileSync(resolve(root, "app/routes/api-published-content.ts"), "utf8");
+    const detailRoute = readFileSync(resolve(root, "app/routes/api-published-content-detail.ts"), "utf8");
+    for (const route of [listRoute, detailRoute]) {
+      expect(route).toContain('method: "GET"');
+      expect(route).toContain('redirect: "error"');
+      expect(route).toContain("AbortSignal.timeout(10_000)");
+      expect(route).toContain("Cache-Control");
+      expect(route).not.toContain('method: "POST"');
+    }
+    expect(listRoute).toContain('limit: "30"');
+    expect(listRoute).toContain("ALLOWED_TYPES");
+    expect(detailRoute).toContain("Invalid content identifier");
+  });
+
   it("uses the legacy studio bookmark key and only known project mappings", () => {
     const studio = readFileSync(resolve(root, "app/routes/studio.tsx"), "utf8");
     expect(studio).toContain("mr-siavash-ai.studio.saved.v1");
