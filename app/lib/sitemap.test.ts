@@ -13,6 +13,9 @@ describe("dynamic sitemap XML", () => {
   it("includes the migrated native GPT-Live article and excludes legacy news URLs", () => {
     expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain("/news/gpt-live-1-2-full-duplex-video");
     expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain("/academy/python");
+    for (const route of ["/academy/javascript", "/academy/git", "/academy/linux", "/academy/web-security"]) {
+      expect(SITEMAP_STATIC_PUBLIC_PATHS).toContain(route);
+    }
     expect(SITEMAP_STATIC_PUBLIC_PATHS).not.toContain("/mr-siavash-ai/news/index.html");
     expect(SITEMAP_STATIC_PUBLIC_PATHS).not.toContain("/mr-siavash-ai/news/gpt-live-1-2-full-duplex-video.html");
   });
