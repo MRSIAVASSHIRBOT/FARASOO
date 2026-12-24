@@ -4,15 +4,20 @@ import type { Route } from "./+types/academy-practice";
 import { createSocialMetadata } from "../lib/seo";
 import { getExercisesForCourse } from "../lib/practical-exercises";
 import { loadPracticeProgress, savePracticeProgress } from "../lib/practice-storage";
+import { LegacyJavascriptPracticeView } from "../components/legacy-javascript-practice";
 
 const courseTitles = {
   software: "مهندسی نرم‌افزار و Python",
   ai: "هوش مصنوعی و داده",
   systems: "سیستم‌عامل و شبکه",
+  javascript: "JavaScript",
 } as const;
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const courseId = params.courseId;
+  const courseId = params.courseId ?? "";
+  if (courseId === "javascript") {
+    return { mode: "legacy" as const, courseId: "javascript" as const };
+  }
   if (courseId !== "software" && courseId !== "ai" && courseId !== "systems") {
     throw new Response("آزمایشگاه این مسیر پیدا نشد", { status: 404 });
   }
@@ -22,7 +27,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     throw new Response("تمرینی برای این مسیر ثبت نشده است", { status: 404 });
   }
   const validatedCourseId = courseId as keyof typeof courseTitles;
-  return { courseId: validatedCourseId, exercises };
+  return { mode: "native" as const, courseId: validatedCourseId, exercises };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
@@ -38,6 +43,7 @@ export const meta: Route.MetaFunction = ({ loaderData, location }) => {
 };
 
 export default function AcademyPractice({ loaderData }: Route.ComponentProps) {
+  if (loaderData.mode === "legacy") return <LegacyJavascriptPracticeView />;
   const { courseId, exercises } = loaderData;
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [visibleHints, setVisibleHints] = useState(0);

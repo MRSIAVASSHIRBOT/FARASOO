@@ -4,15 +4,14 @@ import type { Route } from "./+types/news";
 import { createSocialMetadata } from "../lib/seo";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { listPublishedArticles } from "../lib/editorial-repository";
-import {
-  articles as fallbackArticles,
-  buildTelegramArticleChatUrl,
-  buildTelegramTeaser,
-} from "../lib/content";
+import { articles as fallbackArticles, buildTelegramArticleChatUrl, buildTelegramTeaser, curatedArticles } from "../lib/content";
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const articles = env.DB ? await listPublishedArticles(env.DB) : fallbackArticles;
+  const articles = env.DB ? await listPublishedArticles(env.DB).then((databaseArticles) => [
+      ...databaseArticles,
+      ...curatedArticles.filter((curated) => !databaseArticles.some((published) => published.slug === curated.slug)),
+    ]) : fallbackArticles;
   return { articles, publicOrigin: new URL(request.url).origin };
 }
 
