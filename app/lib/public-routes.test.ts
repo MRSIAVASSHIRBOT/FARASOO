@@ -32,7 +32,7 @@ describe("public native surfaces", () => {
     expect(route).toContain('mode: "cors"');
     expect(route).toContain("1024 * 1024");
     expect(route).toContain("2 * 1024 * 1024");
-    expect(route).toContain("text: string");
+    expect(route).toContain("body: string");
     expect(route).not.toContain("dangerouslySetInnerHTML");
     expect(route).not.toContain("method: \"POST\"");
     expect(route).not.toContain("method: \"PUT\"");
