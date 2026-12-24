@@ -11,6 +11,10 @@ export const meta: Route.MetaFunction = ({ location }) => [
   ...createSocialMetadata("مهندسی هوش مصنوعی | فراسو", topic.description, location.pathname),
 ];
 
+export const links: Route.LinksFunction = () => [
+  { rel: "stylesheet", href: "/page-content.css" },
+];
+
 export default function TopicRoute() {
   return <EngineeringTopicPage topic={topic} />;
 }
