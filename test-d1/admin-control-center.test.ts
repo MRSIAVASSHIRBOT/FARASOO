@@ -186,6 +186,34 @@ describe("FARASOO admin control center on isolated D1", () => {
       guestMaxOutputTokensPerUtcDay: 6000,
     });
 
+    const siblingModelId = "edit-sibling-" + suffix;
+    await createAdminModelDraft(db, actor, requestId, {
+      modelId: siblingModelId,
+      providerId,
+      providerDisplayName: "Provider Before",
+      providerFamily: "workers_ai",
+      providerModelId: "provider-model-sibling",
+      displayName: "مدل هم‌خانواده",
+      maxOutputTokens: 256,
+      contextWindowTokens: 4096,
+      guestMaxRequestsPerUtcDay: 8,
+      guestMaxInputCharactersPerUtcDay: 3000,
+      guestMaxOutputTokensPerUtcDay: 4000,
+    });
+    await expect(createAdminModelDraft(db, actor, requestId, {
+      modelId: "family-conflict-" + suffix,
+      providerId,
+      providerDisplayName: "Wrong Family",
+      providerFamily: "deepseek",
+      providerModelId: "family-conflict-model",
+      displayName: "ناسازگار",
+      maxOutputTokens: 256,
+      contextWindowTokens: null,
+      guestMaxRequestsPerUtcDay: 8,
+      guestMaxInputCharactersPerUtcDay: 3000,
+      guestMaxOutputTokensPerUtcDay: 4000,
+    })).rejects.toThrow(/invalid_provider_family_mismatch/);
+
     await expect(updateAdminModel(db, actor, requestId, modelId, {
       modelId,
       providerId,
@@ -214,7 +242,10 @@ describe("FARASOO admin control center on isolated D1", () => {
       guestMaxOutputTokensPerUtcDay: 12000,
     });
 
-    const model = (await listAdminModels(db)).find((item) => item.modelId === modelId);
+    const modelsAfterEdit = await listAdminModels(db);
+    const model = modelsAfterEdit.find((item) => item.modelId === modelId);
+    const sibling = modelsAfterEdit.find((item) => item.modelId === siblingModelId);
+    expect(sibling?.providerDisplayName).toBe("Provider After");
     expect(model).toMatchObject({
       modelId,
       providerId,
