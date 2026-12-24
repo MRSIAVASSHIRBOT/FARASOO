@@ -36,7 +36,7 @@ export function createSitemapXml(origin: string, paths: readonly string[]): stri
 /** Public, non-personal pages that are not derived from D1 content. */
 export const SITEMAP_STATIC_PUBLIC_PATHS = [
   "/", "/resume", "/academy", "/academy/html", "/academy/css", "/academy/python", "/academy/javascript", "/academy/git", "/academy/linux", "/academy/web-security", "/academy/html/assessment", "/academy/css/assessment", "/academy/javascript/assessment", "/academy/git/assessment", "/academy/linux/assessment", "/academy/web-security/assessment", "/academy/javascript/practice", "/news", "/news/gpt-live-1-2-full-duplex-video",
-  "/kali-linux", "/projects", "/knowledge", "/research", "/contact", "/ai-engineering", "/software-engineering", "/cybersecurity", "/lab", "/identity", "/site-map", "/learn", "/tools", "/json-workbench", "/subtitle-studio", "/about", "/privacy", "/terms", "/telegram",
+  "/kali-linux", "/projects", "/content", "/studio", "/agent", "/knowledge", "/research", "/contact", "/ai-engineering", "/software-engineering", "/cybersecurity", "/lab", "/identity", "/site-map", "/learn", "/tools", "/json-workbench", "/subtitle-studio", "/about", "/privacy", "/terms", "/telegram",
   "/mr-siavash-ai/academy.html", "/mr-siavash-ai/python.html",
   "/mr-siavash-ai/content.html",
   "/mr-siavash-ai/kali-linux",
