@@ -14,6 +14,10 @@ export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle }, { name: "description", content: pageDescription },
   ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
+export const links: Route.LinksFunction = () => [
+  { rel: "stylesheet", href: "/page-content.css" },
+];
+
 export default function Knowledge() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<KnowledgeFilter>("all");
