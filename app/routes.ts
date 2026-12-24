@@ -14,7 +14,7 @@ export default [
   route("workspace", "routes/workspace.tsx"),
   route("chat", "routes/chat.tsx"),
   route("admin", "routes/admin.tsx"),
-  route("api/admin", "routes/api.admin.tsx"),
+  route("api/admin", "routes/api.admin.ts"),
   route("about", "routes/about.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),
