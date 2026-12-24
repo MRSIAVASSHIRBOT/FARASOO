@@ -232,11 +232,12 @@ describe("classic integrated FARASOO sub-application", () => {
   });
 
   it("serves the four remaining legacy Academy paths through the native course detail page", async () => {
-    const [academyPage, detailRoute, courseComponent, courseData] = await Promise.all([
+    const [academyPage, detailRoute, courseComponent, courseData, progressAdapter] = await Promise.all([
       readFile(new URL("../routes/academy.tsx", import.meta.url), "utf8"),
       readFile(new URL("../routes/academy-detail.tsx", import.meta.url), "utf8"),
       readFile(new URL("../components/legacy-academy-course.tsx", import.meta.url), "utf8"),
       readFile(new URL("./legacy-academy-courses.ts", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-academy-course-progress.ts", import.meta.url), "utf8"),
     ]);
     for (const id of ["javascript", "git", "linux", "web-security"]) {
       expect(academyPage).toContain(`slug: "${id}"`);
@@ -244,8 +245,10 @@ describe("classic integrated FARASOO sub-application", () => {
       expect(detailRoute).toContain("getLegacyAcademyCourse(slug)");
     }
     expect(detailRoute).toContain("LegacyAcademyCourseView");
-    expect(courseComponent).toContain("LEGACY_ACADEMY_PROGRESS_KEY");
-    expect(courseComponent).toContain("serializeLegacyAcademyProgress");
+    expect(courseComponent).toContain("readLegacyAcademyCourseProgress");
+    expect(courseComponent).toContain("writeLegacyAcademyCourseLesson");
+    expect(progressAdapter).toContain("LEGACY_ACADEMY_PROGRESS_KEY");
+    expect(progressAdapter).toContain("serializeLegacyAcademyProgress");
   });
 
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
