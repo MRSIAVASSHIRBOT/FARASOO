@@ -70,7 +70,10 @@ The following sections now have native routes using the primary FARASOO shell:
 - `/learn` (retains the legacy localStorage progress keys)
 - `/tools`
 - `/json-workbench` (bounded local processing; no network upload or browser-storage persistence)
-- `/subtitle-studio` (SRT/WebVTT editing, local video preview, quality checks, batch retiming and export; no upload or persistence)\n- `/content` (native hub for existing public news, knowledge, research, Academy, projects, and curated editorial; no synthetic content)\n- `/studio` (current four-product portfolio, search, and local bookmarks; preserves `mr-siavash-ai.studio.saved.v1`)\n- `/agent` (public read-only UAI interface; no tool execution or private data access)
+- `/subtitle-studio` (SRT/WebVTT editing, local video preview, quality checks, batch retiming and export; no upload or persistence)
+- `/content` (native hub for existing public news, knowledge, research, Academy, projects, and curated editorial; no synthetic content)
+- `/studio` (current four-product portfolio, search, and local bookmarks; preserves `mr-siavash-ai.studio.saved.v1`)
+- `/agent` (public read-only UAI interface; no tool execution or private data access)
 
 Their legacy source documents remain in place during the parity period. The rest of the 31-document source inventory is not yet considered migrated.
 
@@ -93,4 +96,10 @@ The native `/academy/python` page preserves all 12 lessons and 12 practical task
 Learning backup format v4 now includes the three legacy Academy stores: course checklist and last-visited metadata, assessment history/project deliverables, and JavaScript practice completion/attempt counts. Only the six known legacy course IDs and six practice IDs are accepted; records are size-bounded and validated. Restore unions completed lesson/project/practice markers, retains the newer assessment result/history, preserves the current local course selection when present, and uses the existing transactional rollback path. Versions 1–3 remain importable.
 
 The six legacy Academy knowledge checks and capstone rubrics are now served by the native assessment route. Their original 80% pass threshold, result history and project-deliverable markers are retained in the original local assessment key. The six old JavaScript practice challenges are available from the native practice route; users run examples in their own local environment and submit output text for comparison. Submitted code/output is not executed or stored, while challenge completion and attempt counts retain the original local practice key. Assessment and practice routes are listed in the native sitemap.
-\n\n### Explicitly deferred private capability\n\nThe former AI Workspace is intentionally not promoted into the public native shell. Its client-side provider vault, model credentials, chat/relay calls, and local session handling have not passed a new server-side authorization and threat-model review. The legacy page continues to carry `noindex,nofollow`; it is excluded from the canonical public Agent index and root `llms.txt`. This is a deliberate security boundary, not a claim that the private Workspace was migrated.\n\nNo D1 schema or production data was changed as part of this migration. The old Gateway content database currently contains no rows with `status = published`, so `/content` uses existing published native sections and curated editorial rather than displaying fabricated results.\n
+
+
+### Explicitly deferred private capability
+
+The former AI Workspace is intentionally not promoted into the public native shell. Its client-side provider vault, model credentials, chat/relay calls, and local session handling have not passed a new server-side authorization and threat-model review. The legacy page continues to carry `noindex,nofollow`; it is excluded from the canonical public Agent index and root `llms.txt`. This is a deliberate security boundary, not a claim that the private Workspace was migrated.
+
+No D1 schema or production data was changed as part of this migration. The old Gateway content database currently contains no rows with `status = published`, so `/content` uses existing published native sections and curated editorial rather than displaying fabricated results.
