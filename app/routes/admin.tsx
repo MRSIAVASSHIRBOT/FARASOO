@@ -47,6 +47,7 @@ const ADMIN_CSS = String.raw`.admin-page,.admin-locked{max-width:1180px;margin:0
 .admin-field>span{color:var(--muted);font-size:11px}
 .admin-field input,.admin-field textarea,.admin-field select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;color:var(--text);background:var(--panel);font:inherit;font-size:12px;line-height:1.9;outline:none}
 .admin-field input:focus,.admin-field textarea:focus,.admin-field select:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.admin-field input:disabled,.admin-field select:disabled{opacity:.62;cursor:not-allowed}
 .admin-field textarea{resize:vertical}
 .admin-field-inline{max-width:300px}
 .admin-form-actions{display:flex;flex-wrap:wrap;gap:10px}
@@ -183,6 +184,7 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
   const [tab, setTab] = useState<Tab>("overview");
   const [articleForm, setArticleForm] = useState<ArticleForm>(emptyArticle);
   const [modelForm, setModelForm] = useState<ModelForm>(emptyModel);
+  const [editingModelId, setEditingModelId] = useState<string | null>(null);
   const [quotaForm, setQuotaForm] = useState({
     maxRequestsPerUtcDay: String(loaderData.state === "ready" ? loaderData.settings.guestQuota.maxRequestsPerUtcDay : 20),
     maxInputCharactersPerUtcDay: String(loaderData.state === "ready" ? loaderData.settings.guestQuota.maxInputCharactersPerUtcDay : 10000),
@@ -288,20 +290,43 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
     if (ok) setArticleForm(emptyArticle);
   }
 
+  function resetModelForm() {
+    setEditingModelId(null);
+    setModelForm(emptyModel);
+  }
+
+  function editModel(model: (typeof models)[number]) {
+    setEditingModelId(model.modelId);
+    setModelForm({
+      modelId: model.modelId,
+      providerId: model.providerId,
+      providerDisplayName: model.providerDisplayName,
+      providerFamily: model.providerFamily,
+      providerModelId: model.providerModelId,
+      displayName: model.displayName,
+      maxOutputTokens: String(model.maxOutputTokens),
+      contextWindowTokens: model.contextWindowTokens == null ? "" : String(model.contextWindowTokens),
+      guestMaxRequestsPerUtcDay: String(model.guestMaxRequestsPerUtcDay),
+      guestMaxInputCharactersPerUtcDay: String(model.guestMaxInputCharactersPerUtcDay),
+      guestMaxOutputTokensPerUtcDay: String(model.guestMaxOutputTokensPerUtcDay),
+    });
+    setTab("models");
+  }
+
   async function saveModel(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const ok = await sendAdminAction({
-      intent: "model.create_draft",
-      model: {
-        ...modelForm,
-        maxOutputTokens: Number(modelForm.maxOutputTokens),
-        contextWindowTokens: modelForm.contextWindowTokens ? Number(modelForm.contextWindowTokens) : null,
-        guestMaxRequestsPerUtcDay: Number(modelForm.guestMaxRequestsPerUtcDay),
-        guestMaxInputCharactersPerUtcDay: Number(modelForm.guestMaxInputCharactersPerUtcDay),
-        guestMaxOutputTokensPerUtcDay: Number(modelForm.guestMaxOutputTokensPerUtcDay),
-      },
-    });
-    if (ok) setModelForm(emptyModel);
+    const model = {
+      ...modelForm,
+      maxOutputTokens: Number(modelForm.maxOutputTokens),
+      contextWindowTokens: modelForm.contextWindowTokens ? Number(modelForm.contextWindowTokens) : null,
+      guestMaxRequestsPerUtcDay: Number(modelForm.guestMaxRequestsPerUtcDay),
+      guestMaxInputCharactersPerUtcDay: Number(modelForm.guestMaxInputCharactersPerUtcDay),
+      guestMaxOutputTokensPerUtcDay: Number(modelForm.guestMaxOutputTokensPerUtcDay),
+    };
+    const ok = await sendAdminAction(editingModelId
+      ? { intent: "model.update", modelId: editingModelId, model }
+      : { intent: "model.create_draft", model });
+    if (ok) resetModelForm();
   }
 
   async function saveQuota(event: React.FormEvent<HTMLFormElement>) {
@@ -323,6 +348,12 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
 
   async function changeModelStatus(modelId: string, status: "draft" | "pending_review" | "disabled") {
     await sendAdminAction({ intent: "model.set_status", modelId, status });
+  }
+
+  async function removeModelDraft(modelId: string) {
+    if (!window.confirm("این پیش‌نویس مدل برای همیشه حذف می‌شود. فقط رویداد حذف در گزارش مدیر باقی می‌ماند. ادامه می‌دهی؟")) return;
+    const ok = await sendAdminAction({ intent: "model.delete_draft", modelId });
+    if (ok && editingModelId === modelId) resetModelForm();
   }
 
   return (
@@ -443,15 +474,16 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
             <p>این فرم فقط مشخصات مدل و سهمیه را ثبت می‌کند. کلید محرمانه باید جداگانه در Cloudflare Worker Secret نگهداری شود و هیچ‌گاه در مرورگر، D1، Git یا فرم عمومی قرار نمی‌گیرد. مدل تازه تا تکمیل بررسی Provider و اتصال آداپتور سروری منتشر نمی‌شود.</p>
           </div>
           <form className="admin-form" onSubmit={saveModel}>
-            <h3>ثبت پیش‌نویس مدل</h3>
+            <h3>{editingModelId ? "ویرایش مدل" : "ثبت پیش‌نویس مدل"}</h3>
+            {editingModelId && <p className="admin-muted">شناسهٔ مدل، شناسهٔ Provider و خانوادهٔ Provider ثابت هستند. تغییر نام نمایشی Provider روی تمام مدل‌های همان Provider اعمال می‌شود.</p>}
             <div className="admin-form-grid">
-              <Field label="شناسهٔ Provider" value={modelForm.providerId} onChange={(value) => setModelForm({ ...modelForm, providerId: value })} required />
+              <Field label="شناسهٔ Provider" value={modelForm.providerId} onChange={(value) => setModelForm({ ...modelForm, providerId: value })} required disabled={editingModelId !== null} />
               <Field label="نام نمایشی Provider" value={modelForm.providerDisplayName} onChange={(value) => setModelForm({ ...modelForm, providerDisplayName: value })} required />
-              <Field label="شناسهٔ داخلی مدل" value={modelForm.modelId} onChange={(value) => setModelForm({ ...modelForm, modelId: value })} required />
+              <Field label="شناسهٔ داخلی مدل" value={modelForm.modelId} onChange={(value) => setModelForm({ ...modelForm, modelId: value })} required disabled={editingModelId !== null} />
               <Field label="شناسهٔ مدل نزد Provider" value={modelForm.providerModelId} onChange={(value) => setModelForm({ ...modelForm, providerModelId: value })} required />
               <Field label="نام نمایشی مدل" value={modelForm.displayName} onChange={(value) => setModelForm({ ...modelForm, displayName: value })} required />
               <label className="admin-field"><span>خانوادهٔ Provider</span>
-                <select value={modelForm.providerFamily} onChange={(event) => setModelForm({ ...modelForm, providerFamily: event.target.value as ModelForm["providerFamily"] })}>
+                <select value={modelForm.providerFamily} disabled={editingModelId !== null} onChange={(event) => setModelForm({ ...modelForm, providerFamily: event.target.value as ModelForm["providerFamily"] })}>
                   <option value="deepseek">DeepSeek</option><option value="workers_ai">Cloudflare Workers AI</option><option value="openai_compatible">OpenAI-compatible</option>
                 </select>
               </label>
@@ -461,7 +493,14 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
               <Field label="کاراکتر ورودی مهمان در روز" inputMode="numeric" value={modelForm.guestMaxInputCharactersPerUtcDay} onChange={(value) => setModelForm({ ...modelForm, guestMaxInputCharactersPerUtcDay: value })} required />
               <Field label="توکن خروجی مهمان در روز" inputMode="numeric" value={modelForm.guestMaxOutputTokensPerUtcDay} onChange={(value) => setModelForm({ ...modelForm, guestMaxOutputTokensPerUtcDay: value })} required />
             </div>
-            <button type="submit" className="button button-primary" disabled={busy}>{busy ? "در حال ثبت…" : "ثبت پیش‌نویس مدل"}</button>
+            <div className="admin-form-actions">
+              <button type="submit" className="button button-primary" disabled={busy}>
+                {busy ? "در حال ثبت…" : editingModelId ? "ذخیرهٔ تغییرات مدل" : "ثبت پیش‌نویس مدل"}
+              </button>
+              {editingModelId
+                ? <button type="button" className="button button-outline" disabled={busy} onClick={resetModelForm}>انصراف از ویرایش</button>
+                : <button type="button" className="button button-outline" disabled={busy} onClick={resetModelForm}>پاک‌کردن فرم</button>}
+            </div>
           </form>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -473,8 +512,10 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
                   <td><span className={"admin-status status-" + model.status}>{model.status}</span></td>
                   <td>{model.guestMaxRequestsPerUtcDay.toLocaleString("fa-IR")}</td>
                   <td className="admin-row-actions">
-                    {model.status !== "disabled" && <button type="button" className="admin-danger-link" onClick={() => changeModelStatus(model.modelId, "disabled")}>غیرفعال‌کردن</button>}
-                    {model.status === "disabled" && <button type="button" onClick={() => changeModelStatus(model.modelId, "draft")}>بازگردانی به پیش‌نویس</button>}
+                    <button type="button" disabled={busy} onClick={() => editModel(model)}>ویرایش</button>
+                    {model.status !== "disabled" && <button type="button" disabled={busy} className="admin-danger-link" onClick={() => changeModelStatus(model.modelId, "disabled")}>غیرفعال‌کردن</button>}
+                    {model.status === "disabled" && <button type="button" disabled={busy} onClick={() => changeModelStatus(model.modelId, "draft")}>بازگردانی به پیش‌نویس</button>}
+                    {model.status === "draft" && <button type="button" disabled={busy} className="admin-danger-link" onClick={() => removeModelDraft(model.modelId)}>حذف پیش‌نویس</button>}
                   </td>
                 </tr>)}
               </tbody>
@@ -526,15 +567,15 @@ export default function AdminPage({ loaderData }: Route.ComponentProps) {
 }
 
 function Field({
-  label, value, onChange, required = false, inputMode,
+  label, value, onChange, required = false, inputMode, disabled = false,
 }: {
   label: string; value: string; onChange: (value: string) => void; required?: boolean;
-  inputMode?: "text" | "numeric" | "url" | "email";
+  inputMode?: "text" | "numeric" | "url" | "email"; disabled?: boolean;
 }) {
   return (
     <label className="admin-field">
       <span>{label}</span>
-      <input type="text" inputMode={inputMode} value={value} onChange={(event) => onChange(event.target.value)} required={required} />
+      <input type="text" inputMode={inputMode} value={value} onChange={(event) => onChange(event.target.value)} required={required} disabled={disabled} />
     </label>
   );
 }
