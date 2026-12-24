@@ -26,7 +26,7 @@ describe("public native surfaces", () => {
 
   it("keeps the migrated content library read-only and renders untrusted content as text", async () => {
     const route = readFileSync(resolve(root, "app/routes/content.tsx"), "utf8");
-    expect(route).toContain("https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1");
+    expect(route).toContain('const CONTENT_API = "/api/published-content"');
     expect(route).toContain('method: "GET"');
     expect(route).toContain('credentials: "omit"');
     expect(route).toContain('mode: "cors"');
