@@ -69,9 +69,11 @@ export async function verifyAdminAccess(
   options: { now?: number; fetcher?: typeof fetch } = {},
 ): Promise<AdminAccessResult> {
   const teamDomain = environment.CF_ACCESS_TEAM_DOMAIN?.trim().toLowerCase() ?? "";
-  const audience = environment.CF_ACCESS_AUD?.trim() ?? "";
+  const audiences = new Set(
+    (environment.CF_ACCESS_AUD ?? "").split(",").map((value) => value.trim()).filter(Boolean),
+  );
   const allowlist = allowedEmails(environment.ADMIN_ALLOWED_EMAILS ?? "");
-  if (!isTeamDomain(teamDomain) || !audience || allowlist.size === 0) {
+  if (!isTeamDomain(teamDomain) || audiences.size === 0 || allowlist.size === 0) {
     return { ok: false, status: 503, code: "admin_access_not_configured" };
   }
 
@@ -98,7 +100,7 @@ export async function verifyAdminAccess(
 
     if (
       claims.iss !== issuer ||
-      !tokenAudiences.includes(audience) ||
+      !tokenAudiences.some((value) => audiences.has(value)) ||
       typeof claims.exp !== "number" ||
       claims.exp <= nowSeconds ||
       (typeof claims.nbf === "number" && claims.nbf > nowSeconds + 60) ||
