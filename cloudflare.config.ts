@@ -40,7 +40,10 @@ export default defineConfig(({ mode }) => {
           enabled: false,
         },
       },
-      env: {\n        GATEWAY: bindings.worker({ worker: "mr-siavash-ai-gateway" }),\n        ...(databaseBinding ? { DB: databaseBinding } : {}),\n      },
+      env: {
+        GATEWAY: bindings.worker({ worker: "mr-siavash-ai-gateway" }),
+        ...(databaseBinding ? { DB: databaseBinding } : {}),
+      },
     },
   };
 });
