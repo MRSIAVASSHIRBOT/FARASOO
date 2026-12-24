@@ -17,6 +17,10 @@ export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle }, { name: "description", content: pageDescription },
   ...createSocialMetadata(pageTitle, pageDescription, location.pathname),
 ];
+export const links: Route.LinksFunction = () => [
+  { rel: "stylesheet", href: "/page-content.css" },
+];
+
 export default function Research() {
   return <div className="page-wrap">
     <section className="page-hero">
