@@ -13,7 +13,7 @@ describe("createSocialMetadata", () => {
       { property: "og:site_name", content: "فراسو" },
       { property: "og:locale", content: "fa_IR" },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://mr-siavash-www-ai.mrsiavashirbot.workers.dev/academy/ai" },
+      { property: "og:url", content: "https://farasoo.cv/academy/ai" },
       { property: "og:title", content: "آکادمی | فراسو" },
       { property: "og:description", content: "مسیرهای یادگیری پروژه‌محور." },
       { property: "og:image", content: new URL("/og-image.svg", SITE_CONFIG.origin).toString() },
