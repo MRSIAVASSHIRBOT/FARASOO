@@ -270,6 +270,30 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(storageAdapter).toContain("getAcademyPracticeStorageKey");
   });
 
+  it("serves legacy Academy assessments and manual JavaScript practice through native routes", async () => {
+    const [assessmentRoute, assessmentView, assessmentAdapter, assessmentModule, practiceRoute, practiceView, practiceModule] = await Promise.all([
+      readFile(new URL("../routes/academy-assessment.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../components/legacy-academy-assessment.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-academy-assessment-storage.ts", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-academy-assessments.mjs", import.meta.url), "utf8"),
+      readFile(new URL("../routes/academy-practice.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../components/legacy-javascript-practice.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-academy-practice.mjs", import.meta.url), "utf8"),
+    ]);
+    expect(assessmentRoute).toContain("getAcademyCourseIds()");
+    expect(assessmentRoute).toContain("LegacyAcademyAssessmentView");
+    expect(assessmentView).toContain("gradeAcademyAssessment");
+    expect(assessmentView).toContain("حدنصاب: ۸۰٪");
+    expect(assessmentAdapter).toContain('mr-siavash-ai.academy.assessments.v1');
+    expect(assessmentModule).toContain("PASS_PERCENTAGE = 80");
+    expect(practiceRoute).toContain('courseId === "javascript"');
+    expect(practiceView).toContain("gradeAcademyChallenge");
+    expect(practiceView).toContain("MANUAL OUTPUT CHECK");
+    expect(practiceView).not.toContain("eval(");
+    expect(practiceView).not.toContain("new Function(");
+    expect(practiceModule).toContain("js-variables");
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
