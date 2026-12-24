@@ -241,7 +241,7 @@ describe("classic integrated FARASOO sub-application", () => {
     ]);
     for (const id of ["javascript", "git", "linux", "web-security"]) {
       expect(academyPage).toContain(`slug: "${id}"`);
-      expect(courseData).toContain(`  ${id}: {`);
+      expect(courseData).toContain(id === "web-security" ? '"web-security": {' : `  ${id}: {`);
       expect(detailRoute).toContain("getLegacyAcademyCourse(slug)");
     }
     expect(detailRoute).toContain("LegacyAcademyCourseView");
