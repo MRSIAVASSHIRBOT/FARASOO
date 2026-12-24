@@ -103,3 +103,10 @@ The six legacy Academy knowledge checks and capstone rubrics are now served by t
 The former AI Workspace is intentionally not promoted into the public native shell. Its client-side provider vault, model credentials, chat/relay calls, and local session handling have not passed a new server-side authorization and threat-model review. The legacy page continues to carry `noindex,nofollow`; it is excluded from the canonical public Agent index and root `llms.txt`. This is a deliberate security boundary, not a claim that the private Workspace was migrated.
 
 No D1 schema or production data was changed as part of this migration. The old Gateway content database currently contains no rows with `status = published`, so `/content` uses existing published native sections and curated editorial rather than displaying fabricated results.
+
+
+### Published-content proxy — production
+
+The public content library reads the legacy Gateway only through the same-origin routes /api/published-content and /api/published-content/:slug. Both routes accept GET only, enforce bounded query values and response sizes, and call the existing mr-siavash-ai-gateway Worker through the GATEWAY service binding. The production Worker enables the fetch_redirect_error compatibility flag so redirects are rejected rather than followed implicitly. The UI renders returned body text as text, permits only HTTPS references, and does not expose create, edit, upload, publish, or administrative operations.
+
+The current Gateway content table has no published records, so the public endpoint correctly returns an empty list (items: [], count: 0). This integration does not migrate or mutate D1 data and does not create placeholder content.
