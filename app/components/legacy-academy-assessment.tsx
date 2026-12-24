@@ -99,7 +99,7 @@ export function LegacyAcademyAssessmentView({ courseId, assessment }:{ courseId:
       {assessment.questions.map((question,index)=>{
         const detail=result?.details[index];
         return <fieldset className="legacy-assessment-question" key={question.id} disabled={Boolean(result)}>
-          <legend><h3>{String(index+1).toLocaleString("fa-IR")}. {question.prompt}</h3></legend>
+          <legend><h3>{(index+1).toLocaleString("fa-IR")}. {question.prompt}</h3></legend>
           <div className="legacy-assessment-options">
             {question.options.map((option,optionIndex)=><label className={"legacy-assessment-option"+(answers[question.id]===optionIndex?" is-selected":"")} key={optionIndex}>
               <input type="radio" name={question.id} checked={answers[question.id]===optionIndex} onChange={()=>setAnswers(current=>({...current,[question.id]:optionIndex}))}/>
