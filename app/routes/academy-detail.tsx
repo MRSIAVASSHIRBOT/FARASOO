@@ -67,6 +67,16 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     };
   }
 
+  if (env.DB) {
+    const path = await getPublishedCourseBySlug(env.DB, slug);
+    if (path) return {
+      path,
+      contentSource: "database" as const,
+      ...getLearningProgressCatalog(slug),
+    };
+    if (slug !== "ai" && !legacyCourse) throw new Response("مسیر آموزشی پیدا نشد", { status: 404 });
+  }
+
   const legacyCourse = getLegacyAcademyCourse(slug);
   if (legacyCourse) {
     return {
@@ -86,16 +96,6 @@ export async function loader({ params, context }: Route.LoaderArgs) {
       legacyCourse,
       ...getLearningProgressCatalog(slug),
     };
-  }
-
-  if (env.DB) {
-    const path = await getPublishedCourseBySlug(env.DB, slug);
-    if (path) return {
-      path,
-      contentSource: "database" as const,
-      ...getLearningProgressCatalog(slug),
-    };
-    if (slug !== "ai") throw new Response("مسیر آموزشی پیدا نشد", { status: 404 });
   }
 
   const source = getLearningPathDetails(slug);
