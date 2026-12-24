@@ -4,6 +4,7 @@ import {
   LEARNING_BACKUP_FORMAT,
   LEARNING_BACKUP_VERSION,
   PREVIOUS_LEARNING_BACKUP_VERSION,
+  SECONDARY_LEARNING_BACKUP_VERSION,
   LEGACY_LEARNING_BACKUP_VERSION,
   LearningBackupRestoreError,
   MAX_LEARNING_BACKUP_FILE_BYTES,
@@ -85,6 +86,17 @@ describe("learning backup", () => {
       "mrsiavash-progress-python": JSON.stringify(["setup", "data"]),
       "mrsiavash-progress-web": JSON.stringify(["html"]),
       "mr-siavash-ai.python-course.v1": JSON.stringify({ v: 1, current: 5, done: [0, 1, 4] }),
+      "mr-siavash-ai.academy.v1": JSON.stringify({
+        html: [0, 1], javascript: [2],
+        _meta: { lastCourse: "javascript", lastLesson: 3, updatedAt: "2026-12-22T10:00:00.000Z" },
+      }),
+      "mr-siavash-ai.academy.assessments.v1": JSON.stringify({
+        results: { html: { score: 80, attempts: 2, completedAt: "2026-12-20T10:00:00.000Z", history: [{ score: 80, correct: 4, total: 5, completedAt: "2026-12-20T10:00:00.000Z" }] } },
+        projects: { html: [0, 2] },
+      }),
+      "mr-siavash-ai.academy.practice.v1": JSON.stringify({
+        version: 1, completed: ["js-variables"], attempts: { "js-variables": 4 },
+      }),
       "unrelated-setting": "dark",
     });
 
@@ -109,6 +121,11 @@ describe("learning backup", () => {
     ]);
     expect(backup.legacyPythonCourse).toEqual({ current: 5, done: [0, 1, 4] });
     expect(backup.legacyPythonCourse).toEqual({ current: 5, done: [0, 1, 4] });
+    expect(backup.legacyAcademy.progress?.progress.html).toEqual([0, 1]);
+    expect(backup.legacyAcademy.progress?.meta.lastCourse).toBe("javascript");
+    expect(backup.legacyAcademy.assessments?.results.html?.passed).toBe(true);
+    expect(backup.legacyAcademy.assessments?.projects.html).toEqual([0, 2]);
+    expect(backup.legacyAcademy.practice?.completed).toEqual(["js-variables"]);
     expect(backup.lastLessonVisit?.lessonSlug).toBe("conditions-loops");
     expect(serialized).not.toContain("dark");
   });
@@ -127,6 +144,7 @@ describe("learning backup", () => {
     expect(empty.legacyChecklists).toEqual([]);
     expect(empty.legacyPythonCourse).toBeNull();
     expect(empty.legacyPythonCourse).toBeNull();
+    expect(empty.legacyAcademy).toEqual({ progress: null, assessments: null, practice: null });
     expect(empty.lastLessonVisit).toBeNull();
   });
 
@@ -136,7 +154,7 @@ describe("learning backup", () => {
     expect(() => parseLearningBackup(" ".repeat(MAX_LEARNING_BACKUP_LENGTH + 1))).toThrow(/too large/);
 
     const valid = JSON.parse(createLearningBackup(createStorage()));
-    expect(() => parseLearningBackup(JSON.stringify({ ...valid, version: 4 }))).toThrow(/Unsupported/);
+    expect(() => parseLearningBackup(JSON.stringify({ ...valid, version: 5 }))).toThrow(/Unsupported/);
     expect(() => parseLearningBackup(JSON.stringify({
       ...valid,
       lessonProgress: [
@@ -223,6 +241,7 @@ describe("learning backup", () => {
     legacy.version = LEGACY_LEARNING_BACKUP_VERSION;
     delete legacy.legacyChecklists;
     delete legacy.legacyPythonCourse;
+    delete legacy.legacyAcademy;
 
     const parsed = parseLearningBackup(JSON.stringify(legacy));
     expect(parsed.version).toBe(LEARNING_BACKUP_VERSION);
@@ -231,11 +250,68 @@ describe("learning backup", () => {
 
   it("imports version-2 backups without the Python course field", () => {
     const previous = JSON.parse(createLearningBackup(createStorage()));
-    previous.version = PREVIOUS_LEARNING_BACKUP_VERSION;
+    previous.version = SECONDARY_LEARNING_BACKUP_VERSION;
     delete previous.legacyPythonCourse;
+    delete previous.legacyAcademy;
     const parsed = parseLearningBackup(JSON.stringify(previous));
     expect(parsed.version).toBe(LEARNING_BACKUP_VERSION);
     expect(parsed.legacyPythonCourse).toBeNull();
+  });
+
+  it("imports version-3 backups without the legacy Academy stores", () => {
+    const previous = JSON.parse(createLearningBackup(createStorage()));
+    previous.version = PREVIOUS_LEARNING_BACKUP_VERSION;
+    delete previous.legacyAcademy;
+    const parsed = parseLearningBackup(JSON.stringify(previous));
+    expect(parsed.version).toBe(LEARNING_BACKUP_VERSION);
+    expect(parsed.legacyPythonCourse).toBeNull();
+    expect(parsed.legacyAcademy).toEqual({ progress: null, assessments: null, practice: null });
+  });
+
+  it("rejects malformed legacy Academy stores rather than dropping records", () => {
+    const valid = JSON.parse(createLearningBackup(createStorage()));
+    for (const legacyAcademy of [
+      { progress: { unknown: [0] }, assessments: null, practice: null },
+      { progress: null, assessments: { projects: { html: [5] } }, practice: null },
+      { progress: null, assessments: null, practice: { version: 1, completed: ["unknown"], attempts: {} } },
+    ]) {
+      expect(() => parseLearningBackup(JSON.stringify({ ...valid, legacyAcademy })))
+        .toThrow(/Legacy Academy/);
+    }
+  });
+
+  it("unions legacy Academy lessons, projects and practice without discarding local state", () => {
+    const current = {
+      progress: { progress: { html: [0, 1] }, meta: { lastCourse: "html", lastLesson: 2, updatedAt: "2026-12-20T00:00:00.000Z" } },
+      assessments: { results: { html: { score: 80, passed: true, attempts: 2, completedAt: "2026-12-20T00:00:00.000Z", history: [] } }, projects: { html: [0] } },
+      practice: { version: 1, completed: ["js-variables"], attempts: { "js-variables": 2 } },
+    };
+    const external = {
+      progress: { progress: { html: [1, 2], css: [0] }, meta: { lastCourse: "css", lastLesson: 1, updatedAt: "2026-12-22T00:00:00.000Z" } },
+      assessments: { results: { html: { score: 100, passed: true, attempts: 3, completedAt: "2026-12-21T00:00:00.000Z", history: [] } }, projects: { html: [0, 2] } },
+      practice: { version: 1, completed: ["js-object"], attempts: { "js-variables": 3, "js-object": 1 } },
+    };
+    const storage = createStorage({
+      "mr-siavash-ai.academy.v1": JSON.stringify({ html: [0, 1], _meta: current.progress.meta }),
+      "mr-siavash-ai.academy.assessments.v1": JSON.stringify(current.assessments),
+      "mr-siavash-ai.academy.practice.v1": JSON.stringify(current.practice),
+    });
+    const externalStorage = createStorage({
+      "mr-siavash-ai.academy.v1": JSON.stringify({ html: [1, 2], css: [0], _meta: external.progress.meta }),
+      "mr-siavash-ai.academy.assessments.v1": JSON.stringify(external.assessments),
+      "mr-siavash-ai.academy.practice.v1": JSON.stringify(external.practice),
+    });
+
+    const summary = restoreLearningBackup(storage, createLearningBackup(externalStorage));
+    expect(JSON.parse(storage.getItem("mr-siavash-ai.academy.v1") ?? "{}").html).toEqual([0, 1, 2]);
+    expect(JSON.parse(storage.getItem("mr-siavash-ai.academy.v1") ?? "{}")._meta.lastCourse).toBe("css");
+    expect(JSON.parse(storage.getItem("mr-siavash-ai.academy.assessments.v1") ?? "{}").results.html.score).toBe(100);
+    expect(JSON.parse(storage.getItem("mr-siavash-ai.academy.assessments.v1") ?? "{}").projects.html).toEqual([0, 2]);
+    expect(JSON.parse(storage.getItem("mr-siavash-ai.academy.practice.v1") ?? "{}").completed)
+      .toEqual(["js-variables", "js-object"]);
+    expect(summary.legacyAcademyCourses).toBe(2);
+    expect(summary.legacyAcademyAssessments).toBe(1);
+    expect(summary.legacyAcademyPracticeChallenges).toBe(1);
   });
 
   it("rejects malformed or duplicate legacy Python course progress", () => {
