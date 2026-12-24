@@ -24,9 +24,9 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   }
 
   try {
-    const upstreamRequest = new Request("https://gateway.internal" + UPSTREAM_PATH + "/" + encodeURIComponent(slug), {
+    const upstreamRequest = new Request("https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev" + UPSTREAM_PATH + "/" + encodeURIComponent(slug), {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", Origin: "https://farasoo.cv" },
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(10_000),
