@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { LegacyAcademyCourseView } from "./legacy-academy-course";
 import { getLegacyAcademyCourse } from "../lib/legacy-academy-courses";
