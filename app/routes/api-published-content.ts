@@ -38,7 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       redirect: "error",
       signal: AbortSignal.timeout(10_000),
     });
-    if (!upstream.ok) return jsonResponse({ error: "Published content service is unavailable." }, 502);
+    if (!upstream.ok) { console.warn("[farasoo-content-proxy] upstream-response", { status: upstream.status, contentType: upstream.headers.get("content-type") }); return jsonResponse({ error: "Published content service is unavailable." }, 502); }
     const length = Number(upstream.headers.get("content-length") || 0);
     if (length > MAX_RESPONSE_BYTES) return jsonResponse({ error: "Upstream response is too large." }, 502);
     const raw = await upstream.text();
@@ -54,7 +54,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       return jsonResponse({ error: "Upstream response shape is invalid." }, 502);
     }
     return jsonResponse(record);
-  } catch {
+  } catch (error) {
+    console.warn("[farasoo-content-proxy] fetch-error", { name: error instanceof Error ? error.name : "UnknownError", message: error instanceof Error ? error.message : "Unknown error" });
     return jsonResponse({ error: "Published content service is temporarily unreachable." }, 502);
   }
 }
