@@ -5,13 +5,20 @@ import type { Route } from "./+types/academy-assessment";
 import { createSocialMetadata } from "../lib/seo";
 import { courseAssessments, scoreAssessment } from "../lib/assessments";
 import { saveAssessmentResult } from "../lib/assessment-progress";
+import { getAcademyAssessment, getAcademyCourseIds } from "../lib/legacy-academy-assessments.mjs";
+import { LegacyAcademyAssessmentView } from "../components/legacy-academy-assessment";
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const courseId = params.courseId;
+  const courseId = params.courseId ?? "";
+  const legacyCourseId = getAcademyCourseIds().find((id) => id === courseId);
+  if (legacyCourseId) {
+    const assessment = getAcademyAssessment(legacyCourseId);
+    if (assessment) return { mode: "legacy" as const, courseId: legacyCourseId, assessment };
+  }
   if (courseId !== "software" && courseId !== "ai" && courseId !== "systems") {
     throw new Response("ارزیابی پیدا نشد", { status: 404 });
   }
-  return { assessment: courseAssessments[courseId] };
+  return { mode: "native" as const, assessment: courseAssessments[courseId] };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
@@ -25,6 +32,13 @@ export const meta: Route.MetaFunction = ({ loaderData, location }) => {
 };
 
 export default function AcademyAssessment({ loaderData }: Route.ComponentProps) {
+  if (loaderData.mode === "legacy") {
+    return <div className="page-wrap assessment-page">
+      <nav className="article-breadcrumb"><Link to="/academy">آکادمی</Link><span>/</span><Link to={"/academy/" + loaderData.courseId}>مسیر آموزشی</Link><span>/</span><span>ارزیابی</span></nav>
+      <header className="page-hero assessment-hero"><span className="eyebrow">FRASO ACADEMY / LEGACY KNOWLEDGE CHECK</span><h1>{loaderData.assessment.title}</h1><p className="page-lead">آزمون پنج‌پرسشی این مسیر با حدنصاب اصلی ۸۰٪، همراه با چک‌لیست تحویل‌دادنی‌های پروژه.</p></header>
+      <LegacyAcademyAssessmentView courseId={loaderData.courseId} assessment={loaderData.assessment} />
+    </div>;
+  }
   const { assessment } = loaderData;
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
