@@ -6,16 +6,23 @@ import type { AdminDatabase } from "../lib/admin-repository";
 import {
   archiveAdminArticle,
   createAdminArticle,
+  createAdminCourse,
+  createAdminCourseModule,
+  createAdminLesson,
   createAdminModelDraft,
   deleteAdminModelDraft,
   getAdminDashboardSummary,
   getAdminSettings,
+  listAdminAcademy,
   listAdminArticles,
   listAdminAuditEvents,
   listAdminModels,
   saveAdminSetting,
   setAdminModelStatus,
   updateAdminArticle,
+  updateAdminCourse,
+  updateAdminCourseModule,
+  updateAdminLesson,
   updateAdminModel,
 } from "../lib/admin-repository";
 import {
@@ -42,12 +49,13 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
   try {
     const db = env.DB as unknown as AdminDatabase;
-    const [summary, articles, models, settings, auditEvents] = await Promise.all([
+    const [summary, articles, models, settings, auditEvents, academy] = await Promise.all([
       getAdminDashboardSummary(db),
       listAdminArticles(db, 60),
       listAdminModels(db),
       getAdminSettings(db),
       listAdminAuditEvents(db, 40),
+      listAdminAcademy(db),
     ]);
     return adminJsonResponse({
       state: "ready",
@@ -57,6 +65,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       models,
       settings,
       auditEvents,
+      academy,
     }, 200, requestId);
   } catch {
     return adminJsonResponse({ state: "admin_data_unavailable" }, 503, requestId);
@@ -107,6 +116,33 @@ export async function action({ request, context }: Route.ActionArgs) {
         const created = await createAdminModelDraft(db, access.identity, requestId, record.model);
         return adminJsonResponse({ ok: true, ...created }, 201, requestId);
       }
+      case "academy.course.create": {
+        const created = await createAdminCourse(db, access.identity, requestId, record.course);
+        return adminJsonResponse({ ok: true, ...created }, 201, requestId);
+      }
+      case "academy.course.update": {
+        const courseId = typeof record.courseId === "string" ? record.courseId : "";
+        await updateAdminCourse(db, access.identity, requestId, courseId, record.course);
+        return adminJsonResponse({ ok: true }, 200, requestId);
+      }
+      case "academy.module.create": {
+        const created = await createAdminCourseModule(db, access.identity, requestId, record.module);
+        return adminJsonResponse({ ok: true, ...created }, 201, requestId);
+      }
+      case "academy.module.update": {
+        const moduleId = typeof record.moduleId === "string" ? record.moduleId : "";
+        await updateAdminCourseModule(db, access.identity, requestId, moduleId, record.module);
+        return adminJsonResponse({ ok: true }, 200, requestId);
+      }
+      case "academy.lesson.create": {
+        const created = await createAdminLesson(db, access.identity, requestId, record.lesson);
+        return adminJsonResponse({ ok: true, ...created }, 201, requestId);
+      }
+      case "academy.lesson.update": {
+        const lessonId = typeof record.lessonId === "string" ? record.lessonId : "";
+        await updateAdminLesson(db, access.identity, requestId, lessonId, record.lesson);
+        return adminJsonResponse({ ok: true }, 200, requestId);
+      }
       case "model.set_status": {
         const modelId = typeof record.modelId === "string" ? record.modelId : "";
         const status = record.status;
@@ -139,7 +175,9 @@ export async function action({ request, context }: Route.ActionArgs) {
     }
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
-    if (code === "article_not_found" || code === "article_not_found_or_archived" || code === "model_not_found") {
+    if (code === "article_not_found" || code === "article_not_found_or_archived" ||
+        code === "model_not_found" || code === "course_not_found" ||
+        code === "module_not_found" || code === "lesson_not_found") {
       return adminErrorResponse(404, code, requestId);
     }
     if (code === "model_not_draft") {
