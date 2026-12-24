@@ -28,6 +28,14 @@ The Preview configuration does not turn on the Chat routes. Until a separate sec
 
 The absence of a D1 binding must also leave the Guest-session route fail-closed. A Provider without a server-owned daily quota policy must fail closed before any upstream call.
 
+## Legacy Gateway boundary
+
+The root Worker has a service binding named `GATEWAY` that targets `mr-siavash-ai-gateway`. That binding is currently used by the published-content proxy routes; it is not the Provider Adapter for the new Guest Chat API.
+
+The legacy Worker endpoint `/v1/assistant/chat` is a separate website-support flow: it requires its own `DB` binding, retrieves answers from the site's verified FAQ/module knowledge, and may optionally use its own Workers AI binding. Its request and response contract does not implement the new Chat API's model registry, validated Guest-session digest, provider-specific cloud consent, or D1 quota reservation/settlement contract.
+
+Therefore, do not proxy `/api/chat/v1/completions` to the legacy endpoint or assume that the `GATEWAY` service binding is a ready chat provider. A future integration must add a dedicated adapter that explicitly maps the new contract, preserves Guest-session validation and consent, and passes the server-owned quota checks before any upstream inference. Until then, the completion route remains deliberately unavailable with `503 gateway_not_configured`, including when `CHAT_API_ENABLED=true`.
+
 ## Validation
 
 The normal verification pipeline runs:
