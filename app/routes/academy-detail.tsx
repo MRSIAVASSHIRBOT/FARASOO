@@ -67,6 +67,8 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     };
   }
 
+  const legacyCourse = getLegacyAcademyCourse(slug);
+
   if (env.DB) {
     const path = await getPublishedCourseBySlug(env.DB, slug);
     if (path) return {
@@ -77,7 +79,6 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     if (slug !== "ai" && !legacyCourse) throw new Response("مسیر آموزشی پیدا نشد", { status: 404 });
   }
 
-  const legacyCourse = getLegacyAcademyCourse(slug);
   if (legacyCourse) {
     return {
       path: {
