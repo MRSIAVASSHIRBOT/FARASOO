@@ -24,6 +24,21 @@ describe("public native surfaces", () => {
     expect(legacy).toMatch(/name=["']robots["'][^>]*content=["']noindex,nofollow["']/i);
   });
 
+  it("keeps the migrated content library read-only and renders untrusted content as text", async () => {
+    const route = readFileSync(resolve(root, "app/routes/content.tsx"), "utf8");
+    expect(route).toContain("https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1");
+    expect(route).toContain('method: "GET"');
+    expect(route).toContain('credentials: "omit"');
+    expect(route).toContain('mode: "cors"');
+    expect(route).toContain("1024 * 1024");
+    expect(route).toContain("2 * 1024 * 1024");
+    expect(route).toContain("text: string");
+    expect(route).not.toContain("dangerouslySetInnerHTML");
+    expect(route).not.toContain("method: \"POST\"");
+    expect(route).not.toContain("method: \"PUT\"");
+    expect(route).not.toContain("method: \"DELETE\"");
+  });
+
   it("uses the legacy studio bookmark key and only known project mappings", () => {
     const studio = readFileSync(resolve(root, "app/routes/studio.tsx"), "utf8");
     expect(studio).toContain("mr-siavash-ai.studio.saved.v1");
