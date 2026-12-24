@@ -4,6 +4,7 @@ import type { Route } from "./+types/academy-practice";
 import { createSocialMetadata } from "../lib/seo";
 import { getExercisesForCourse } from "../lib/practical-exercises";
 import { loadPracticeProgress, savePracticeProgress } from "../lib/practice-storage";
+import { LegacyJavascriptPracticeView } from "../components/legacy-javascript-practice";
 
 const courseTitles = {
   software: "مهندسی نرم‌افزار و Python",
