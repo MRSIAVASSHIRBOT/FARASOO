@@ -173,25 +173,39 @@ export async function updateAdminArticle(
 export async function archiveAdminArticle(
   db: AdminDatabase, actor: AdminIdentity, requestId: string, articleId: string,
 ): Promise<void> {
+  const current = await db.prepare(
+    "SELECT revision_number, status FROM articles WHERE id=? LIMIT 1",
+  ).bind(articleId).first<{ revision_number: number; status: string }>();
+  if (!current || current.status === "archived") throw new Error("article_not_found_or_archived");
+
   const now = nowIso();
-  const result = await db.prepare(
-    "UPDATE articles SET status='archived', archived_at=?, revision_number=revision_number+1, updated_at=? " +
-    "WHERE id=? AND status<>'archived' RETURNING id",
-  ).bind(now, now, articleId).first<{ id: string }>();
-  if (!result) throw new Error("article_not_found_or_archived");
-  await db.batch([audit(db, actor, requestId, "article.archived", "article", articleId, { reversible: true })]);
+  const nextRevision = current.revision_number + 1;
+  await db.batch([
+    db.prepare(
+      "UPDATE articles SET status='archived', archived_at=?, revision_number=?, updated_at=? " +
+      "WHERE id=? AND status<>'archived' AND revision_number=?",
+    ).bind(now, nextRevision, now, articleId, current.revision_number),
+    db.prepare(
+      "INSERT INTO audit_events (id, actor_type, actor_id, action, resource_type, resource_id, request_id, metadata_json) " +
+      "SELECT ?, 'user', ?, 'article.archived', 'article', ?, ?, ? WHERE changes()=1",
+    ).bind(newId(), actor.email, articleId, requestId, JSON.stringify({ reversible: true })),
+  ]);
+  const archived = await db.prepare(
+    "SELECT id FROM articles WHERE id=? AND status='archived' AND revision_number=? AND updated_at=? LIMIT 1",
+  ).bind(articleId, nextRevision, now).first<{ id: string }>();
+  if (!archived) throw new Error("article_not_found_or_archived");
 }
 
 export async function getAdminDashboardSummary(db: AdminDatabase) {
   const [articles, models, guests] = await Promise.all([
     db.prepare(
-      "SELECT COUNT(*) AS total, SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published, " +
-      "SUM(CASE WHEN status='draft' THEN 1 ELSE 0 END) AS drafts, " +
-      "SUM(CASE WHEN status='review' THEN 1 ELSE 0 END) AS review, " +
-      "SUM(CASE WHEN status='archived' THEN 1 ELSE 0 END) AS archived FROM articles",
+      "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN status='published' THEN 1 ELSE 0 END),0) AS published, " +
+      "COALESCE(SUM(CASE WHEN status='draft' THEN 1 ELSE 0 END),0) AS drafts, " +
+      "COALESCE(SUM(CASE WHEN status='review' THEN 1 ELSE 0 END),0) AS review, " +
+      "COALESCE(SUM(CASE WHEN status='archived' THEN 1 ELSE 0 END),0) AS archived FROM articles",
     ).first<{ total: number; published: number; drafts: number; review: number; archived: number }>(),
     db.prepare("SELECT COUNT(*) AS total FROM chat_admin_models WHERE status <> 'disabled'").first<{ total: number }>(),
-    db.prepare("SELECT COUNT(*) AS total FROM chat_guest_sessions WHERE revoked_at IS NULL").first<{ total: number }>(),
+    db.prepare("SELECT COUNT(*) AS total FROM chat_guest_sessions WHERE revoked_at IS NULL AND expires_at > CURRENT_TIMESTAMP").first<{ total: number }>(),
   ]);
   return {
     totalArticles: articles?.total ?? 0, publishedArticles: articles?.published ?? 0,
@@ -276,11 +290,19 @@ export async function setAdminModelStatus(
 ): Promise<void> {
   if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(modelId)) throw new TypeError("invalid_model_id");
   const now = nowIso();
-  const result = await db.prepare(
-    "UPDATE chat_admin_models SET status=?, updated_at=? WHERE model_id=? RETURNING model_id",
-  ).bind(status, now, modelId).first<{ model_id: string }>();
-  if (!result) throw new Error("model_not_found");
-  await db.batch([audit(db, actor, requestId, "chat_model.status_changed", "chat_model", modelId, { status })]);
+  await db.batch([
+    db.prepare(
+      "UPDATE chat_admin_models SET status=?, updated_at=? WHERE model_id=?",
+    ).bind(status, now, modelId),
+    db.prepare(
+      "INSERT INTO audit_events (id, actor_type, actor_id, action, resource_type, resource_id, request_id, metadata_json) " +
+      "SELECT ?, 'user', ?, 'chat_model.status_changed', 'chat_model', ?, ?, ? WHERE changes()=1",
+    ).bind(newId(), actor.email, modelId, requestId, JSON.stringify({ status })),
+  ]);
+  const model = await db.prepare(
+    "SELECT model_id FROM chat_admin_models WHERE model_id=? LIMIT 1",
+  ).bind(modelId).first<{ model_id: string }>();
+  if (!model) throw new Error("model_not_found");
 }
 
 const DEFAULT_QUOTA = { maxRequestsPerUtcDay: 20, maxInputCharactersPerUtcDay: 10_000, maxOutputTokensPerUtcDay: 2_048 };
