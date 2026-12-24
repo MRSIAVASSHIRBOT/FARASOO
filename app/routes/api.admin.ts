@@ -7,6 +7,7 @@ import {
   archiveAdminArticle,
   createAdminArticle,
   createAdminModelDraft,
+  deleteAdminModelDraft,
   getAdminDashboardSummary,
   getAdminSettings,
   listAdminArticles,
@@ -15,6 +16,7 @@ import {
   saveAdminSetting,
   setAdminModelStatus,
   updateAdminArticle,
+  updateAdminModel,
 } from "../lib/admin-repository";
 import {
   adminErrorResponse,
@@ -114,6 +116,16 @@ export async function action({ request, context }: Route.ActionArgs) {
         await setAdminModelStatus(db, access.identity, requestId, modelId, status);
         return adminJsonResponse({ ok: true }, 200, requestId);
       }
+      case "model.update": {
+        const modelId = typeof record.modelId === "string" ? record.modelId : "";
+        await updateAdminModel(db, access.identity, requestId, modelId, record.model);
+        return adminJsonResponse({ ok: true }, 200, requestId);
+      }
+      case "model.delete_draft": {
+        const modelId = typeof record.modelId === "string" ? record.modelId : "";
+        await deleteAdminModelDraft(db, access.identity, requestId, modelId);
+        return adminJsonResponse({ ok: true }, 200, requestId);
+      }
       case "settings.save_quota": {
         await saveAdminSetting(db, access.identity, requestId, "guest_chat_quota", record.value);
         return adminJsonResponse({ ok: true, active: false }, 200, requestId);
@@ -129,6 +141,9 @@ export async function action({ request, context }: Route.ActionArgs) {
     const code = error instanceof Error ? error.message : "";
     if (code === "article_not_found" || code === "article_not_found_or_archived" || code === "model_not_found") {
       return adminErrorResponse(404, code, requestId);
+    }
+    if (code === "model_not_draft") {
+      return adminErrorResponse(409, code, requestId);
     }
     if (code.startsWith("invalid_") || code.startsWith("too_many_")) {
       return adminErrorResponse(400, code, requestId);
