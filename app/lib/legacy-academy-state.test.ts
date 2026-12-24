@@ -7,6 +7,7 @@ import {
   parseLegacyAcademyAssessments,
   parseLegacyAcademyPractice,
   parseLegacyAcademyProgress,
+  parseLegacyAcademyBackup,
   readLegacyAcademyBackup,
 } from "./legacy-academy-state";
 
@@ -59,6 +60,25 @@ describe("legacy Academy local state", () => {
     };
     expect(readLegacyAcademyBackup(storage).progress?.progress.html).toEqual([1]);
     expect(readLegacyAcademyBackup(storage).practice?.completed).toEqual([]);
+  });
+
+  it("round-trips normalized legacy Academy state through a backup record", () => {
+    const backup = parseLegacyAcademyBackup({
+      progress: {
+        progress: { html: [0, 1], javascript: [2] },
+        meta: { lastCourse: "javascript", lastLesson: 3, updatedAt: "2026-12-22T10:00:00.000Z" },
+      },
+      assessments: {
+        results: { html: { score: 80, attempts: 2, completedAt: "2026-12-20T10:00:00.000Z", history: [] } },
+        projects: { html: [0, 2] },
+      },
+      practice: { version: 1, completed: ["js-variables"], attempts: { "js-variables": 4 } },
+    });
+    expect(backup.progress?.progress.html).toEqual([0, 1]);
+    expect(backup.progress?.meta.lastCourse).toBe("javascript");
+    expect(backup.assessments?.results.html?.passed).toBe(true);
+    expect(backup.assessments?.projects.html).toEqual([0, 2]);
+    expect(backup.practice?.completed).toEqual(["js-variables"]);
   });
 
   it("merges completed lessons and practice without discarding current progress", () => {
