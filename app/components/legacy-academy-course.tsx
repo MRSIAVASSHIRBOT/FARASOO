@@ -82,7 +82,7 @@ export function LegacyAcademyCourseView({ course }: { course: LegacyAcademyCours
     <style>{styles}</style>
     <article className="legacy-course-summary">
       <span className="eyebrow">LEGACY CURRICULUM / PRESERVED CONTENT</span>
-      <h2>پیشرفت و درس‌های این مسیر</h2>
+      <h2>{course.title}</h2><p>{course.overview}</p><h3>پیشرفت و درس‌های این مسیر</h3>
       <div className="legacy-course-progress"><span>{completed.length.toLocaleString("fa-IR")} از {course.lessons.length.toLocaleString("fa-IR")} درس تکمیل‌شده</span><strong>{ready ? progressPercent.toLocaleString("fa-IR") + "٪" : "—"}</strong></div>
       <div className="legacy-course-progress-track" role="progressbar" aria-label={"پیشرفت دورهٔ " + course.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}><span style={{ width: progressPercent + "%" }} /></div>
       <h3>خروجی‌های یادگیری</h3>
