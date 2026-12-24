@@ -11,18 +11,19 @@ export type AdminAccessEnvironment = {
 export type AdminAccessResult =
   | { ok: true; identity: AdminIdentity }
   | { ok: false; status: 401 | 403 | 503; code: string };
-type JsonWebKeySet = { keys?: JsonWebKey[] };
+type AccessJwk = JsonWebKey & { kid?: string; alg?: string; use?: string };
+type JsonWebKeySet = { keys?: AccessJwk[] };
 type JwtRecord = Record<string, unknown>;
 
-let cachedJwks: { url: string; expiresAt: number; keys: JsonWebKey[] } | null = null;
+let cachedJwks: { url: string; expiresAt: number; keys: AccessJwk[] } | null = null;
 const encoder = new TextEncoder();
 
-function decodeBase64Url(value: string): Uint8Array {
+function decodeBase64Url(value: string): ArrayBuffer {
   if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new TypeError("invalid_base64url");
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
   const binary = atob(padded);
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0)).buffer as ArrayBuffer;
 }
 function decodeJsonSegment(value: string): JwtRecord {
   const decoded = new TextDecoder().decode(decodeBase64Url(value));
@@ -39,7 +40,7 @@ function allowedEmails(value: string): Set<string> {
 function isTeamDomain(value: string): boolean {
   return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com$/i.test(value);
 }
-async function loadJwks(url: string, fetcher: typeof fetch, now: number): Promise<JsonWebKey[]> {
+async function loadJwks(url: string, fetcher: typeof fetch, now: number): Promise<AccessJwk[]> {
   if (cachedJwks && cachedJwks.url === url && cachedJwks.expiresAt > now) return cachedJwks.keys;
   const response = await fetcher(url, {
     method: "GET",
