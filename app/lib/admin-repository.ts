@@ -238,9 +238,21 @@ export async function listAdminModels(db: AdminDatabase) {
   }));
 }
 
-export async function createAdminModelDraft(
-  db: AdminDatabase, actor: AdminIdentity, requestId: string, value: unknown,
-) {
+type AdminModelInput = {
+  modelId: string;
+  providerId: string;
+  providerDisplayName: string;
+  providerFamily: "deepseek" | "workers_ai" | "openai_compatible";
+  providerModelId: string;
+  displayName: string;
+  maxOutputTokens: number;
+  contextWindowTokens: number | null;
+  guestMaxRequestsPerUtcDay: number;
+  guestMaxInputCharactersPerUtcDay: number;
+  guestMaxOutputTokensPerUtcDay: number;
+};
+
+function validateAdminModelInput(value: unknown): AdminModelInput {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("invalid_model");
   const row = value as Record<string, unknown>;
   const allowedFields = new Set([
@@ -252,6 +264,7 @@ export async function createAdminModelDraft(
   if (Object.keys(row).some((key) => !allowedFields.has(key))) {
     throw new TypeError("invalid_model_fields");
   }
+
   const modelId = text(row.modelId, "model_id", 64);
   const providerId = text(row.providerId, "provider_id", 64);
   if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(modelId) || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(providerId)) {
@@ -266,31 +279,122 @@ export async function createAdminModelDraft(
     if (!Number.isSafeInteger(value) || value < min || value > max) throw new RangeError("invalid_" + name);
     return value;
   };
-  const displayName = text(row.displayName, "model_name", 120);
-  const providerDisplayName = text(row.providerDisplayName, "provider_name", 100);
-  const providerModelId = text(row.providerModelId, "provider_model_id", 128);
-  const maxOutputTokens = integer("maxOutputTokens", 1, 2048);
-  const contextWindowTokens = row.contextWindowTokens == null || row.contextWindowTokens === ""
-    ? null : integer("contextWindowTokens", 1, 1_000_000);
-  const requests = integer("guestMaxRequestsPerUtcDay", 1, 10_000);
-  const inputChars = integer("guestMaxInputCharactersPerUtcDay", 1, 1_000_000);
-  const outputTokens = integer("guestMaxOutputTokensPerUtcDay", 1, 1_000_000);
+
+  return {
+    modelId,
+    providerId,
+    providerDisplayName: text(row.providerDisplayName, "provider_name", 100),
+    providerFamily: family,
+    providerModelId: text(row.providerModelId, "provider_model_id", 128),
+    displayName: text(row.displayName, "model_name", 120),
+    maxOutputTokens: integer("maxOutputTokens", 1, 2048),
+    contextWindowTokens: row.contextWindowTokens == null || row.contextWindowTokens === ""
+      ? null : integer("contextWindowTokens", 1, 1_000_000),
+    guestMaxRequestsPerUtcDay: integer("guestMaxRequestsPerUtcDay", 1, 10_000),
+    guestMaxInputCharactersPerUtcDay: integer("guestMaxInputCharactersPerUtcDay", 1, 1_000_000),
+    guestMaxOutputTokensPerUtcDay: integer("guestMaxOutputTokensPerUtcDay", 1, 1_000_000),
+  };
+}
+
+export async function createAdminModelDraft(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, value: unknown,
+) {
+  const input = validateAdminModelInput(value);
+  const existingProvider = await db.prepare(
+    "SELECT provider_family FROM chat_admin_providers WHERE provider_id=? LIMIT 1",
+  ).bind(input.providerId).first<{ provider_family: string }>();
+  if (existingProvider && existingProvider.provider_family !== input.providerFamily) {
+    throw new TypeError("invalid_provider_family_mismatch");
+  }
+
   const now = nowIso();
   await db.batch([
     db.prepare(
       "INSERT INTO chat_admin_providers (provider_id, display_name, provider_family, status, credential_state, created_by, created_at, updated_at) " +
       "VALUES (?, ?, ?, 'draft', 'not_configured', ?, ?, ?) " +
-      "ON CONFLICT(provider_id) DO UPDATE SET display_name=excluded.display_name, provider_family=excluded.provider_family, updated_at=excluded.updated_at",
-    ).bind(providerId, providerDisplayName, family, actor.email, now, now),
+      "ON CONFLICT(provider_id) DO UPDATE SET display_name=excluded.display_name, updated_at=excluded.updated_at",
+    ).bind(input.providerId, input.providerDisplayName, input.providerFamily, actor.email, now, now),
     db.prepare(
       "INSERT INTO chat_admin_models (model_id, provider_id, provider_model_id, display_name, max_output_tokens, context_window_tokens, " +
       "guest_max_requests_per_utc_day, guest_max_input_characters_per_utc_day, guest_max_output_tokens_per_utc_day, status, created_by, created_at, updated_at) " +
       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?)",
-    ).bind(modelId, providerId, providerModelId, displayName, maxOutputTokens, contextWindowTokens,
-      requests, inputChars, outputTokens, actor.email, now, now),
-    audit(db, actor, requestId, "chat_model.draft_created", "chat_model", modelId, { provider_id: providerId, status: "draft" }),
+    ).bind(input.modelId, input.providerId, input.providerModelId, input.displayName,
+      input.maxOutputTokens, input.contextWindowTokens, input.guestMaxRequestsPerUtcDay,
+      input.guestMaxInputCharactersPerUtcDay, input.guestMaxOutputTokensPerUtcDay,
+      actor.email, now, now),
+    audit(db, actor, requestId, "chat_model.draft_created", "chat_model", input.modelId, {
+      provider_id: input.providerId, status: "draft",
+    }),
   ]);
-  return { modelId };
+  return { modelId: input.modelId };
+}
+
+export async function updateAdminModel(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string,
+  modelId: string, value: unknown,
+): Promise<void> {
+  if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(modelId)) throw new TypeError("invalid_model_id");
+  const input = validateAdminModelInput(value);
+  if (input.modelId !== modelId) throw new TypeError("invalid_model_identity");
+
+  const current = await db.prepare(
+    "SELECT m.provider_id, p.provider_family FROM chat_admin_models m " +
+    "INNER JOIN chat_admin_providers p ON p.provider_id=m.provider_id WHERE m.model_id=? LIMIT 1",
+  ).bind(modelId).first<{ provider_id: string; provider_family: string }>();
+  if (!current) throw new Error("model_not_found");
+  if (input.providerId !== current.provider_id) throw new TypeError("invalid_model_provider_change");
+  if (input.providerFamily !== current.provider_family) throw new TypeError("invalid_provider_family_change");
+
+  const now = nowIso();
+  await db.batch([
+    db.prepare(
+      "UPDATE chat_admin_models SET provider_model_id=?, display_name=?, max_output_tokens=?, " +
+      "context_window_tokens=?, guest_max_requests_per_utc_day=?, guest_max_input_characters_per_utc_day=?, " +
+      "guest_max_output_tokens_per_utc_day=?, updated_at=? WHERE model_id=? AND provider_id=?",
+    ).bind(input.providerModelId, input.displayName, input.maxOutputTokens, input.contextWindowTokens,
+      input.guestMaxRequestsPerUtcDay, input.guestMaxInputCharactersPerUtcDay,
+      input.guestMaxOutputTokensPerUtcDay, now, modelId, current.provider_id),
+    db.prepare(
+      "INSERT INTO audit_events (id, actor_type, actor_id, action, resource_type, resource_id, request_id, metadata_json) " +
+      "SELECT ?, 'user', ?, 'chat_model.updated', 'chat_model', ?, ?, ? WHERE changes()=1",
+    ).bind(newId(), actor.email, modelId, requestId, JSON.stringify({
+      provider_id: current.provider_id, provider_name_updated: true,
+    })),
+    db.prepare(
+      "UPDATE chat_admin_providers SET display_name=?, updated_at=? WHERE provider_id=?",
+    ).bind(input.providerDisplayName, now, current.provider_id),
+  ]);
+
+  const updated = await db.prepare(
+    "SELECT model_id FROM chat_admin_models WHERE model_id=? AND updated_at=? LIMIT 1",
+  ).bind(modelId, now).first<{ model_id: string }>();
+  if (!updated) throw new Error("model_not_found");
+}
+
+export async function deleteAdminModelDraft(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, modelId: string,
+): Promise<void> {
+  if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(modelId)) throw new TypeError("invalid_model_id");
+  const current = await db.prepare(
+    "SELECT status FROM chat_admin_models WHERE model_id=? LIMIT 1",
+  ).bind(modelId).first<{ status: string }>();
+  if (!current) throw new Error("model_not_found");
+  if (current.status !== "draft") throw new Error("model_not_draft");
+
+  await db.batch([
+    db.prepare("DELETE FROM chat_admin_models WHERE model_id=? AND status='draft'").bind(modelId),
+    db.prepare(
+      "INSERT INTO audit_events (id, actor_type, actor_id, action, resource_type, resource_id, request_id, metadata_json) " +
+      "SELECT ?, 'user', ?, 'chat_model.draft_deleted', 'chat_model', ?, ?, ? WHERE changes()=1",
+    ).bind(newId(), actor.email, modelId, requestId, JSON.stringify({
+      previous_status: "draft", permanent: true,
+    })),
+  ]);
+
+  const remaining = await db.prepare(
+    "SELECT model_id FROM chat_admin_models WHERE model_id=? LIMIT 1",
+  ).bind(modelId).first<{ model_id: string }>();
+  if (remaining) throw new Error("model_not_draft");
 }
 
 export async function setAdminModelStatus(
