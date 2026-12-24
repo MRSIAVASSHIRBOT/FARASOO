@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { LegacyAcademyAssessment, LegacyAcademyAssessmentCourseId, LegacyAcademyAssessmentResult } from "../lib/legacy-academy-assessments.mjs";
+import { gradeAcademyAssessment, type LegacyAcademyAssessment, type LegacyAcademyAssessmentCourseId, type LegacyAcademyAssessmentResult } from "../lib/legacy-academy-assessments.mjs";
 import {
   readLegacyAcademyAssessmentState,
   saveLegacyAcademyAssessmentResult,
@@ -35,13 +35,7 @@ const styles=String.raw`
 @media(max-width:600px){.legacy-assessment-card{padding:15px}.legacy-assessment-options{grid-template-columns:1fr}}
 `;
 
-export function LegacyAcademyAssessmentView({
-  courseId,
-  assessment,
-}:{
-  courseId: LegacyAcademyAssessmentCourseId;
-  assessment: LegacyAcademyAssessment;
-}) {
+export function LegacyAcademyAssessmentView({ courseId, assessment }:{ courseId: LegacyAcademyAssessmentCourseId; assessment: LegacyAcademyAssessment }) {
   const [answers,setAnswers]=useState<Record<string,number>>({});
   const [result,setResult]=useState<LegacyAcademyAssessmentResult|null>(null);
   const [projectChecks,setProjectChecks]=useState<number[]>([]);
@@ -65,7 +59,8 @@ export function LegacyAcademyAssessmentView({
 
   function submit(){
     if(!ready||answeredCount!==assessment.questions.length)return;
-    const gradedModule = requireGrade(assessment,answers);
+    const gradedModule = gradeAcademyAssessment(courseId,answers);
+    if (!gradedModule) return;
     setResult(gradedModule);
     try{
       const state=saveLegacyAcademyAssessmentResult(window.localStorage,courseId,gradedModule);
@@ -140,20 +135,3 @@ export function LegacyAcademyAssessmentView({
   </section>;
 }
 
-function requireGrade(assessment: LegacyAcademyAssessment,answers:Record<string,number>):LegacyAcademyAssessmentResult{
-  const {gradeAcademyAssessment}=requireLegacyAssessmentModule();
-  const result=gradeAcademyAssessment(getCourseId(assessment),answers);
-  if(!result)throw new Error("Assessment course was not found.");
-  return result;
-}
-function getCourseId(assessment:LegacyAcademyAssessment):LegacyAcademyAssessmentCourseId {
-  const {getAcademyCourseIds,getAcademyAssessment}=requireLegacyAssessmentModule();
-  const course=getAcademyCourseIds().find(id=>getAcademyAssessment(id)===assessment||getAcademyAssessment(id)?.title===assessment.title);
-  if(!course)throw new Error("Assessment course id is unavailable.");
-  return course;
-}
-function requireLegacyAssessmentModule(){
-  // Functions are supplied by the statically imported module below.
-  return {gradeAcademyAssessment, getAcademyCourseIds, getAcademyAssessment};
-}
-import {gradeAcademyAssessment,getAcademyCourseIds,getAcademyAssessment} from "../lib/legacy-academy-assessments.mjs";
