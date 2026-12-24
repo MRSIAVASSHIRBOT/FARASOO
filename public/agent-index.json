@@ -1,0 +1,33 @@
+{
+  "schema": "farasoo/public-content-index",
+  "version": "1.0.0",
+  "generated_at": "2026-12-24",
+  "language": "fa-IR",
+  "direction": "rtl",
+  "access": "public_read_only",
+  "canonical_base_url": "https://farasoo.cv/",
+  "pages": [
+    {"id":"home","title":"خانهٔ فراسو","summary":"نمای کلی مسیرهای یادگیری، پروژه‌ها و محتوای عمومی.","category":"landing","url":"https://farasoo.cv/","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"identity","title":"پروفایل دیجیتال","summary":"حوزه‌های یادگیری و شواهد عمومی فعالیت فنی.","category":"profile","url":"https://farasoo.cv/identity","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"learn","title":"مسیرهای یادگیری","summary":"چک‌لیست‌های آموزشی و پیشرفت محلی.","category":"learning","url":"https://farasoo.cv/learn","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"academy","title":"آکادمی","summary":"دوره‌ها، درس‌ها، تمرین‌ها و ارزیابی‌ها.","category":"learning","url":"https://farasoo.cv/academy","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"projects","title":"پروژه‌ها","summary":"چهار محصول اصلی اکوسیستم با پیوند مخازن.","category":"projects","url":"https://farasoo.cv/projects","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"content","title":"مرکز محتوا","summary":"درگاه خبرها، دانش‌نامه، پژوهش، آکادمی و مطالب منتخب.","category":"editorial","url":"https://farasoo.cv/content","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"news","title":"خبر و مقاله","summary":"خبرهای فناوری و یادداشت‌های تحریریه.","category":"editorial","url":"https://farasoo.cv/news","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"knowledge","title":"دانش‌نامه","summary":"راهنماها و یادداشت‌های فنی عمومی.","category":"knowledge","url":"https://farasoo.cv/knowledge","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"research","title":"پژوهش","summary":"پرسش‌های پژوهشی، روش ارزیابی و شواهد فنی.","category":"research","url":"https://farasoo.cv/research","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"ai-engineering","title":"مهندسی هوش مصنوعی","summary":"مرجع چرخهٔ عمر، ارزیابی و ریسک سامانه‌های هوشمند.","category":"engineering","url":"https://farasoo.cv/ai-engineering","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"software-engineering","title":"مهندسی نرم‌افزار","summary":"معماری، آزمون، قرارداد و نگهداری نرم‌افزار.","category":"engineering","url":"https://farasoo.cv/software-engineering","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"cybersecurity","title":"امنیت دفاعی","summary":"مفاهیم و کنترل‌های دفاعی در محیط‌های مجاز.","category":"security","url":"https://farasoo.cv/cybersecurity","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"lab","title":"آزمایشگاه فنی","summary":"ثبت پرسش، روش، شواهد و محدودیت آزمایش‌ها.","category":"lab","url":"https://farasoo.cv/lab","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"tools","title":"ابزارها","summary":"فهرست ابزارها و محیط‌های بومی فراسو.","category":"tools","url":"https://farasoo.cv/tools","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"json-workbench","title":"کارگاه JSON","summary":"اعتبارسنجی و قالب‌بندی JSON به‌صورت محلی.","category":"tool","url":"https://farasoo.cv/json-workbench","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"subtitle-studio","title":"استودیوی زیرنویس","summary":"ویرایش SRT و WebVTT و کنترل کیفیت محلی.","category":"tool","url":"https://farasoo.cv/subtitle-studio","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"studio","title":"استودیوی دیجیتال","summary":"نمایش محصولات و نشان‌کردن محلی پروژه‌ها.","category":"portfolio","url":"https://farasoo.cv/studio","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"agent","title":"رابط عامل‌های هوشمند","summary":"قرارداد عمومی و فقط‌خواندنی برای کشف منابع فراسو.","category":"agent-interface","url":"https://farasoo.cv/agent","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"contact","title":"ارتباط","summary":"راه‌های ارتباط عمومی.","category":"contact","url":"https://farasoo.cv/contact","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"privacy","title":"حریم خصوصی","summary":"سیاست‌ها و کنترل‌های حریم خصوصی.","category":"policy","url":"https://farasoo.cv/privacy","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"terms","title":"شرایط استفاده","summary":"قواعد و محدودیت‌های استفاده از فراسو.","category":"policy","url":"https://farasoo.cv/terms","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"},
+    {"id":"site-map","title":"نقشهٔ سایت","summary":"فهرست دسته‌بندی‌شدهٔ مسیرهای عمومی.","category":"navigation","url":"https://farasoo.cv/site-map","content_type":"text/html","language":"fa-IR","visibility":"public","access":"read_only"}
+  ]
+}
