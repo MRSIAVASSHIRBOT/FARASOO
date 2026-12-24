@@ -112,6 +112,17 @@ export function parseLegacyAcademyProgress(value: unknown): LegacyAcademyProgres
   };
 }
 
+function parseLegacyAcademyProgressRecord(value: unknown): LegacyAcademyProgress | null {
+  if (value === null) return null;
+  if (!isRecord(value) || !isRecord(value.progress) || !isRecord(value.meta)) {
+    throw new TypeError("Legacy Academy progress backup record is invalid.");
+  }
+  return parseLegacyAcademyProgress({
+    ...value.progress,
+    _meta: value.meta,
+  });
+}
+
 export function parseLegacyAcademyAssessments(value: unknown): LegacyAcademyAssessments | null {
   if (value === null) return null;
   if (!isRecord(value) || (value.results !== undefined && !isRecord(value.results)) ||
@@ -197,7 +208,7 @@ export function parseLegacyAcademyBackup(value: unknown): LegacyAcademyBackup {
     throw new TypeError("Legacy Academy backup section is invalid.");
   }
   return {
-    progress: parseLegacyAcademyProgress(value.progress),
+    progress: parseLegacyAcademyProgressRecord(value.progress),
     assessments: parseLegacyAcademyAssessments(value.assessments),
     practice: parseLegacyAcademyPractice(value.practice),
   };
