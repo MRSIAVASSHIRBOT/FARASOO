@@ -5,6 +5,7 @@ import {
   archiveAdminArticle,
   createAdminArticle,
   createAdminModelDraft,
+  deleteAdminModelDraft,
   getAdminDashboardSummary,
   getAdminSettings,
   listAdminArticles,
@@ -13,6 +14,7 @@ import {
   saveAdminSetting,
   setAdminModelStatus,
   updateAdminArticle,
+  updateAdminModel,
 } from "../app/lib/admin-repository";
 import { listPublishedArticles, getPublishedArticleBySlug } from "../app/lib/editorial-repository";
 
@@ -164,6 +166,114 @@ describe("FARASOO admin control center on isolated D1", () => {
       guestMaxOutputTokensPerUtcDay: 1000,
       apiKey: "must-not-be-accepted",
     })).rejects.toThrow(/invalid_model_fields/);
+  });
+
+  it("edits model metadata without changing provider identity or family", async () => {
+    const suffix = crypto.randomUUID().slice(0, 8);
+    const modelId = "edit-model-" + suffix;
+    const providerId = "edit-provider-" + suffix;
+    await createAdminModelDraft(db, actor, requestId, {
+      modelId,
+      providerId,
+      providerDisplayName: "Provider Before",
+      providerFamily: "workers_ai",
+      providerModelId: "provider-model-before",
+      displayName: "مدل قبل",
+      maxOutputTokens: 512,
+      contextWindowTokens: 8192,
+      guestMaxRequestsPerUtcDay: 10,
+      guestMaxInputCharactersPerUtcDay: 5000,
+      guestMaxOutputTokensPerUtcDay: 6000,
+    });
+
+    await expect(updateAdminModel(db, actor, requestId, modelId, {
+      modelId,
+      providerId,
+      providerDisplayName: "Provider After",
+      providerFamily: "deepseek",
+      providerModelId: "provider-model-after",
+      displayName: "مدل بعد",
+      maxOutputTokens: 768,
+      contextWindowTokens: 16384,
+      guestMaxRequestsPerUtcDay: 18,
+      guestMaxInputCharactersPerUtcDay: 9000,
+      guestMaxOutputTokensPerUtcDay: 12000,
+    })).rejects.toThrow(/invalid_provider_family_change/);
+
+    await updateAdminModel(db, actor, requestId, modelId, {
+      modelId,
+      providerId,
+      providerDisplayName: "Provider After",
+      providerFamily: "workers_ai",
+      providerModelId: "provider-model-after",
+      displayName: "مدل بعد",
+      maxOutputTokens: 768,
+      contextWindowTokens: 16384,
+      guestMaxRequestsPerUtcDay: 18,
+      guestMaxInputCharactersPerUtcDay: 9000,
+      guestMaxOutputTokensPerUtcDay: 12000,
+    });
+
+    const model = (await listAdminModels(db)).find((item) => item.modelId === modelId);
+    expect(model).toMatchObject({
+      modelId,
+      providerId,
+      providerDisplayName: "Provider After",
+      providerFamily: "workers_ai",
+      providerModelId: "provider-model-after",
+      displayName: "مدل بعد",
+      maxOutputTokens: 768,
+      contextWindowTokens: 16384,
+      guestMaxRequestsPerUtcDay: 18,
+      status: "draft",
+    });
+
+    const events = await db.prepare(
+      "SELECT action FROM audit_events WHERE resource_type='chat_model' AND resource_id=?",
+    ).bind(modelId).all<{ action: string }>();
+    expect(events.results.map((event) => event.action)).toContain("chat_model.updated");
+  });
+
+  it("permanently deletes only draft model metadata and retains an audit event", async () => {
+    const suffix = crypto.randomUUID().slice(0, 8);
+    const modelId = "delete-model-" + suffix;
+    const providerId = "delete-provider-" + suffix;
+    const input = {
+      modelId,
+      providerId,
+      providerDisplayName: "Provider Delete Test",
+      providerFamily: "deepseek" as const,
+      providerModelId: "delete-test-model",
+      displayName: "مدل برای حذف",
+      maxOutputTokens: 256,
+      contextWindowTokens: null,
+      guestMaxRequestsPerUtcDay: 5,
+      guestMaxInputCharactersPerUtcDay: 2000,
+      guestMaxOutputTokensPerUtcDay: 1000,
+    };
+    await createAdminModelDraft(db, actor, requestId, input);
+    await deleteAdminModelDraft(db, actor, requestId, modelId);
+    expect((await listAdminModels(db)).some((item) => item.modelId === modelId)).toBe(false);
+
+    const deletedEvent = await db.prepare(
+      "SELECT action, metadata_json FROM audit_events WHERE resource_type='chat_model' AND resource_id=?",
+    ).bind(modelId).first<{ action: string; metadata_json: string }>();
+    expect(deletedEvent?.action).toBe("chat_model.draft_deleted");
+    expect(JSON.parse(deletedEvent!.metadata_json)).toMatchObject({
+      previous_status: "draft",
+      permanent: true,
+    });
+
+    const protectedModelId = "keep-model-" + suffix;
+    await createAdminModelDraft(db, actor, requestId, {
+      ...input,
+      modelId: protectedModelId,
+      providerId: "keep-provider-" + suffix,
+    });
+    await setAdminModelStatus(db, actor, requestId, protectedModelId, "pending_review");
+    await expect(deleteAdminModelDraft(db, actor, requestId, protectedModelId))
+      .rejects.toThrow(/model_not_draft/);
+    expect((await listAdminModels(db)).some((item) => item.modelId === protectedModelId)).toBe(true);
   });
 
   it("provides safe aggregate dashboard counts", async () => {
