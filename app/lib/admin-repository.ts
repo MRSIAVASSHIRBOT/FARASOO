@@ -243,6 +243,15 @@ export async function createAdminModelDraft(
 ) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("invalid_model");
   const row = value as Record<string, unknown>;
+  const allowedFields = new Set([
+    "modelId", "providerId", "providerDisplayName", "providerFamily",
+    "providerModelId", "displayName", "maxOutputTokens", "contextWindowTokens",
+    "guestMaxRequestsPerUtcDay", "guestMaxInputCharactersPerUtcDay",
+    "guestMaxOutputTokensPerUtcDay",
+  ]);
+  if (Object.keys(row).some((key) => !allowedFields.has(key))) {
+    throw new TypeError("invalid_model_fields");
+  }
   const modelId = text(row.modelId, "model_id", 64);
   const providerId = text(row.providerId, "provider_id", 64);
   if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(modelId) || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(providerId)) {
