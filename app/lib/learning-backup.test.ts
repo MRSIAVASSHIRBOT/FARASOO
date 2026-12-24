@@ -120,7 +120,6 @@ describe("learning backup", () => {
       { trackId: "web", completedLessonIds: ["html"] },
     ]);
     expect(backup.legacyPythonCourse).toEqual({ current: 5, done: [0, 1, 4] });
-    expect(backup.legacyPythonCourse).toEqual({ current: 5, done: [0, 1, 4] });
     expect(backup.legacyAcademy.progress?.progress.html).toEqual([0, 1]);
     expect(backup.legacyAcademy.progress?.meta.lastCourse).toBe("javascript");
     expect(backup.legacyAcademy.assessments?.results.html?.passed).toBe(true);
@@ -142,7 +141,6 @@ describe("learning backup", () => {
     expect(empty.practiceProgress).toEqual([]);
     expect(empty.assessmentResults).toEqual([]);
     expect(empty.legacyChecklists).toEqual([]);
-    expect(empty.legacyPythonCourse).toBeNull();
     expect(empty.legacyPythonCourse).toBeNull();
     expect(empty.legacyAcademy).toEqual({ progress: null, assessments: null, practice: null });
     expect(empty.lastLessonVisit).toBeNull();
