@@ -312,20 +312,30 @@ export async function createAdminModelDraft(
     db.prepare(
       "INSERT INTO chat_admin_providers (provider_id, display_name, provider_family, status, credential_state, created_by, created_at, updated_at) " +
       "VALUES (?, ?, ?, 'draft', 'not_configured', ?, ?, ?) " +
-      "ON CONFLICT(provider_id) DO UPDATE SET display_name=excluded.display_name, updated_at=excluded.updated_at",
+      "ON CONFLICT(provider_id) DO UPDATE SET display_name=excluded.display_name, updated_at=excluded.updated_at " +
+      "WHERE chat_admin_providers.provider_family=excluded.provider_family",
     ).bind(input.providerId, input.providerDisplayName, input.providerFamily, actor.email, now, now),
     db.prepare(
       "INSERT INTO chat_admin_models (model_id, provider_id, provider_model_id, display_name, max_output_tokens, context_window_tokens, " +
       "guest_max_requests_per_utc_day, guest_max_input_characters_per_utc_day, guest_max_output_tokens_per_utc_day, status, created_by, created_at, updated_at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?)",
+      "SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ? " +
+      "WHERE EXISTS (SELECT 1 FROM chat_admin_providers WHERE provider_id=? AND provider_family=?)",
     ).bind(input.modelId, input.providerId, input.providerModelId, input.displayName,
       input.maxOutputTokens, input.contextWindowTokens, input.guestMaxRequestsPerUtcDay,
       input.guestMaxInputCharactersPerUtcDay, input.guestMaxOutputTokensPerUtcDay,
-      actor.email, now, now),
-    audit(db, actor, requestId, "chat_model.draft_created", "chat_model", input.modelId, {
+      actor.email, now, now, input.providerId, input.providerFamily),
+    db.prepare(
+      "INSERT INTO audit_events (id, actor_type, actor_id, action, resource_type, resource_id, request_id, metadata_json) " +
+      "SELECT ?, 'user', ?, 'chat_model.draft_created', 'chat_model', ?, ?, ? WHERE changes()=1",
+    ).bind(newId(), actor.email, input.modelId, requestId, JSON.stringify({
       provider_id: input.providerId, status: "draft",
-    }),
+    })),
   ]);
+
+  const created = await db.prepare(
+    "SELECT model_id FROM chat_admin_models WHERE model_id=? LIMIT 1",
+  ).bind(input.modelId).first<{ model_id: string }>();
+  if (!created) throw new TypeError("invalid_provider_family_mismatch");
   return { modelId: input.modelId };
 }
 
@@ -361,8 +371,9 @@ export async function updateAdminModel(
       provider_id: current.provider_id, provider_name_updated: true,
     })),
     db.prepare(
-      "UPDATE chat_admin_providers SET display_name=?, updated_at=? WHERE provider_id=?",
-    ).bind(input.providerDisplayName, now, current.provider_id),
+      "UPDATE chat_admin_providers SET display_name=?, updated_at=? WHERE provider_id=? " +
+      "AND EXISTS (SELECT 1 FROM chat_admin_models WHERE model_id=? AND provider_id=?)",
+    ).bind(input.providerDisplayName, now, current.provider_id, modelId, current.provider_id),
   ]);
 
   const updated = await db.prepare(
