@@ -44,6 +44,7 @@ describe("public native surfaces", () => {
     const detailRoute = readFileSync(resolve(root, "app/routes/api-published-content-detail.ts"), "utf8");
     const cloudflareConfig = readFileSync(resolve(root, "cloudflare.config.ts"), "utf8");
     expect(cloudflareConfig).toContain('GATEWAY: bindings.worker({ worker: "mr-siavash-ai-gateway" })');
+    expect(cloudflareConfig).toContain('"fetch_redirect_error"');
     for (const route of [listRoute, detailRoute]) {
       expect(route).toContain('method: "GET"');
       expect(route).toContain('redirect: "error"');
