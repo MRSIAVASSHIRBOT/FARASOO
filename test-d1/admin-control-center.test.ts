@@ -287,7 +287,8 @@ describe("FARASOO admin control center on isolated D1", () => {
     expect((await listAdminModels(db)).some((item) => item.modelId === modelId)).toBe(false);
 
     const deletedEvent = await db.prepare(
-      "SELECT action, metadata_json FROM audit_events WHERE resource_type='chat_model' AND resource_id=?",
+      "SELECT action, metadata_json FROM audit_events WHERE resource_type='chat_model' AND resource_id=? " +
+      "AND action='chat_model.draft_deleted' LIMIT 1",
     ).bind(modelId).first<{ action: string; metadata_json: string }>();
     expect(deletedEvent?.action).toBe("chat_model.draft_deleted");
     expect(JSON.parse(deletedEvent!.metadata_json)).toMatchObject({
