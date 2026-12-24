@@ -231,6 +231,23 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(legacyKeys).toContain('LEGACY_PYTHON_COURSE_KEY = "mr-siavash-ai.python-course.v1"');
   });
 
+  it("serves the four remaining legacy Academy paths through the native course detail page", async () => {
+    const [academyPage, detailRoute, courseComponent, courseData] = await Promise.all([
+      readFile(new URL("../routes/academy.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../routes/academy-detail.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../components/legacy-academy-course.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./legacy-academy-courses.ts", import.meta.url), "utf8"),
+    ]);
+    for (const id of ["javascript", "git", "linux", "web-security"]) {
+      expect(academyPage).toContain(`slug: "${id}"`);
+      expect(courseData).toContain(`  ${id}: {`);
+      expect(detailRoute).toContain("getLegacyAcademyCourse(slug)");
+    }
+    expect(detailRoute).toContain("LegacyAcademyCourseView");
+    expect(courseComponent).toContain("LEGACY_ACADEMY_PROGRESS_KEY");
+    expect(courseComponent).toContain("serializeLegacyAcademyProgress");
+  });
+
   it("keeps administration, authoring, legacy and workspace surfaces out of search indexes", async () => {
     const privatePages = await Promise.all([
       readFile(new URL("admin-support.html", subAppRoot), "utf8"),
