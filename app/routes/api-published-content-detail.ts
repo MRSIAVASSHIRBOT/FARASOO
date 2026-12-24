@@ -1,6 +1,6 @@
-import type { Route } from "./+types/api-published-content-detail";
+import type { Route } from "./+types/api-published-content-detail";\nimport { cloudflareContext } from "../lib/cloudflare-context";
 
-const UPSTREAM_BASE = "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/content";
+const UPSTREAM_PATH = "/v1/content";
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -14,7 +14,7 @@ function jsonResponse(payload: unknown, status = 200): Response {
   });
 }
 
-export async function loader({ request, params }: Route.LoaderArgs) {
+export async function loader({ request, params, context }: Route.LoaderArgs) {\n  const { env } = context.get(cloudflareContext);
   if (request.method !== "GET") return jsonResponse({ error: "Method not allowed." }, 405);
   const slug = params.slug || "";
   if (slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
