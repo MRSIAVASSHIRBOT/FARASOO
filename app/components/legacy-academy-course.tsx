@@ -75,7 +75,10 @@ export function LegacyAcademyCourseView({ course }: { course: LegacyAcademyCours
       <span className="eyebrow">ASSESSMENT / CAPSTONE</span>
       <h2>سنجش مفهومی و پروژهٔ پایانی</h2>
       <p>پس از مرور درس‌ها، آزمون مفهومی و چک‌لیست تحویل‌دادنی‌های این مسیر را تکمیل کن.</p>
-      <div className="closing-actions"><a className="button button-primary" href={"/academy/" + course.id + "/assessment"}>ورود به ارزیابی و پروژه</a></div>
+      <div className="closing-actions">
+        <a className="button button-primary" href={"/academy/" + course.id + "/assessment"}>ورود به ارزیابی و پروژه</a>
+        {course.id === "javascript" && <a className="button button-outline" href="/academy/javascript/practice">ورود به تمرینگاه JavaScript</a>}
+      </div>
     </article>
     {course.lessons.map((lesson, index) => <article className="legacy-course-lesson" id={"legacy-lesson-" + (index + 1)} key={lesson.title}>
       <div className="legacy-course-lesson-top"><div><span className="eyebrow">LESSON {String(index + 1).padStart(2, "0")} / 05</span><h2>{lesson.title}</h2><p>{lesson.description}</p></div><span className="card-overline">{course.level}</span></div>
