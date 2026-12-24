@@ -429,6 +429,333 @@ export async function setAdminModelStatus(
   if (!model) throw new Error("model_not_found");
 }
 
+
+export type AdminCourseInput = {
+  slug: string;
+  title: string;
+  summary: string;
+  level: string;
+  overview: string;
+  prerequisites: string[];
+  outcomes: string[];
+  status: "draft" | "published" | "archived";
+  sortOrder: number;
+};
+
+export type AdminModuleInput = {
+  courseId: string;
+  title: string;
+  outcome: string;
+  sortOrder: number;
+};
+
+export type AdminLessonInput = {
+  courseId: string;
+  moduleId: string;
+  slug: string;
+  title: string;
+  summary: string;
+  bodyMarkdown: string;
+  contentType: "article" | "video" | "exercise" | "project";
+  sortOrder: number;
+  status: "draft" | "published" | "archived";
+};
+
+function boundedStringArray(value: unknown, field: string): string[] {
+  if (!Array.isArray(value) || value.length > 30) throw new TypeError("invalid_" + field);
+  const items = value.map((item) => text(item, field + "_item", 240));
+  if (new Set(items).size !== items.length) throw new TypeError("duplicate_" + field);
+  return items;
+}
+
+function integerValue(value: unknown, field: string, min: number, max: number): number {
+  const number = Number(value);
+  if (!Number.isSafeInteger(number) || number < min || number > max) {
+    throw new RangeError("invalid_" + field);
+  }
+  return number;
+}
+
+function validateAdminCourseInput(value: unknown): AdminCourseInput {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("invalid_course");
+  const row = value as Record<string, unknown>;
+  const allowed = new Set([
+    "slug", "title", "summary", "level", "overview",
+    "prerequisites", "outcomes", "status", "sortOrder",
+  ]);
+  if (Object.keys(row).some((key) => !allowed.has(key))) throw new TypeError("invalid_course_fields");
+
+  const slug = text(row.slug, "course_slug", 100);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new TypeError("invalid_course_slug");
+  if (row.status !== "draft" && row.status !== "published" && row.status !== "archived") {
+    throw new TypeError("invalid_course_status");
+  }
+  return {
+    slug,
+    title: text(row.title, "course_title", 180),
+    summary: text(row.summary, "course_summary", 700, true),
+    level: text(row.level, "course_level", 80),
+    overview: text(row.overview, "course_overview", 12_000, true),
+    prerequisites: boundedStringArray(row.prerequisites, "prerequisites"),
+    outcomes: boundedStringArray(row.outcomes, "outcomes"),
+    status: row.status,
+    sortOrder: integerValue(row.sortOrder, "course_sort_order", 0, 100_000),
+  };
+}
+
+function validateAdminModuleInput(value: unknown): AdminModuleInput {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("invalid_module");
+  const row = value as Record<string, unknown>;
+  const allowed = new Set(["courseId", "title", "outcome", "sortOrder"]);
+  if (Object.keys(row).some((key) => !allowed.has(key))) throw new TypeError("invalid_module_fields");
+  return {
+    courseId: text(row.courseId, "module_course_id", 64),
+    title: text(row.title, "module_title", 160),
+    outcome: text(row.outcome, "module_outcome", 500, true),
+    sortOrder: integerValue(row.sortOrder, "module_sort_order", 0, 100_000),
+  };
+}
+
+function validateAdminLessonInput(value: unknown): AdminLessonInput {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("invalid_lesson");
+  const row = value as Record<string, unknown>;
+  const allowed = new Set([
+    "courseId", "moduleId", "slug", "title", "summary", "bodyMarkdown",
+    "contentType", "sortOrder", "status",
+  ]);
+  if (Object.keys(row).some((key) => !allowed.has(key))) throw new TypeError("invalid_lesson_fields");
+  const slug = text(row.slug, "lesson_slug", 120);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new TypeError("invalid_lesson_slug");
+  if (row.contentType !== "article" && row.contentType !== "video" &&
+      row.contentType !== "exercise" && row.contentType !== "project") {
+    throw new TypeError("invalid_lesson_content_type");
+  }
+  if (row.status !== "draft" && row.status !== "published" && row.status !== "archived") {
+    throw new TypeError("invalid_lesson_status");
+  }
+  return {
+    courseId: text(row.courseId, "lesson_course_id", 64),
+    moduleId: text(row.moduleId, "lesson_module_id", 64),
+    slug,
+    title: text(row.title, "lesson_title", 180),
+    summary: text(row.summary, "lesson_summary", 700, true),
+    bodyMarkdown: text(row.bodyMarkdown, "lesson_body", 60_000, true),
+    contentType: row.contentType,
+    sortOrder: integerValue(row.sortOrder, "lesson_sort_order", 0, 100_000),
+    status: row.status,
+  };
+}
+
+export async function listAdminAcademy(db: AdminDatabase) {
+  const courses = await db.prepare(
+    "SELECT id, slug, title, summary, level, status, sort_order, overview, prerequisites_json, outcomes_json, updated_at " +
+    "FROM courses ORDER BY sort_order ASC, title ASC LIMIT 100",
+  ).all<Record<string, unknown>>();
+  const courseIds = courses.results.map((row) => String(row.id));
+  if (courseIds.length === 0) return [];
+
+  const placeholders = courseIds.map(() => "?").join(",");
+  const [modules, lessons] = await Promise.all([
+    db.prepare(
+      "SELECT id, course_id, title, outcome, sort_order, updated_at FROM course_modules " +
+      "WHERE course_id IN (" + placeholders + ") ORDER BY course_id, sort_order, title",
+    ).bind(...courseIds).all<Record<string, unknown>>(),
+    db.prepare(
+      "SELECT id, course_id, module_id, slug, title, summary, body_markdown, content_type, sort_order, status, updated_at " +
+      "FROM lessons WHERE course_id IN (" + placeholders + ") ORDER BY course_id, sort_order, title",
+    ).bind(...courseIds).all<Record<string, unknown>>(),
+  ]);
+
+  const safeArray = (raw: unknown): string[] => {
+    try {
+      const parsed: unknown = JSON.parse(String(raw ?? "[]"));
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+    } catch { return []; }
+  };
+
+  return courses.results.map((course) => {
+    const id = String(course.id);
+    const courseModules = modules.results
+      .filter((module) => module.course_id === id)
+      .map((module) => ({
+        id: String(module.id),
+        title: String(module.title),
+        outcome: String(module.outcome),
+        sortOrder: Number(module.sort_order),
+        updatedAt: String(module.updated_at),
+      }));
+    const courseLessons = lessons.results
+      .filter((lesson) => lesson.course_id === id)
+      .map((lesson) => ({
+        id: String(lesson.id),
+        moduleId: lesson.module_id == null ? null : String(lesson.module_id),
+        slug: String(lesson.slug),
+        title: String(lesson.title),
+        summary: String(lesson.summary),
+        bodyMarkdown: String(lesson.body_markdown),
+        contentType: String(lesson.content_type),
+        sortOrder: Number(lesson.sort_order),
+        status: String(lesson.status),
+        updatedAt: String(lesson.updated_at),
+      }));
+    return {
+      id,
+      slug: String(course.slug),
+      title: String(course.title),
+      summary: String(course.summary),
+      level: String(course.level),
+      status: String(course.status),
+      sortOrder: Number(course.sort_order),
+      overview: String(course.overview),
+      prerequisites: safeArray(course.prerequisites_json),
+      outcomes: safeArray(course.outcomes_json),
+      updatedAt: String(course.updated_at),
+      modules: courseModules,
+      lessons: courseLessons,
+    };
+  });
+}
+
+export async function createAdminCourse(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, value: unknown,
+) {
+  const input = validateAdminCourseInput(value);
+  const id = newId();
+  const now = nowIso();
+  await db.batch([
+    db.prepare(
+      "INSERT INTO courses (id, slug, title, summary, level, status, sort_order, overview, prerequisites_json, outcomes_json, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(id, input.slug, input.title, input.summary, input.level, input.status, input.sortOrder,
+      input.overview, JSON.stringify(input.prerequisites), JSON.stringify(input.outcomes), now, now),
+    audit(db, actor, requestId, "academy.course_created", "academy_course", id, {
+      status: input.status, slug: input.slug,
+    }),
+  ]);
+  return { courseId: id };
+}
+
+export async function updateAdminCourse(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, courseId: string, value: unknown,
+): Promise<void> {
+  const input = validateAdminCourseInput(value);
+  const current = await db.prepare("SELECT id FROM courses WHERE id=? LIMIT 1")
+    .bind(courseId).first<{ id: string }>();
+  if (!current) throw new Error("course_not_found");
+
+  const now = nowIso();
+  await db.batch([
+    db.prepare(
+      "UPDATE courses SET slug=?, title=?, summary=?, level=?, status=?, sort_order=?, overview=?, " +
+      "prerequisites_json=?, outcomes_json=?, updated_at=? WHERE id=?",
+    ).bind(input.slug, input.title, input.summary, input.level, input.status, input.sortOrder,
+      input.overview, JSON.stringify(input.prerequisites), JSON.stringify(input.outcomes), now, courseId),
+    audit(db, actor, requestId, "academy.course_updated", "academy_course", courseId, {
+      status: input.status, slug: input.slug,
+    }),
+  ]);
+}
+
+export async function createAdminCourseModule(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, value: unknown,
+) {
+  const input = validateAdminModuleInput(value);
+  const course = await db.prepare("SELECT id FROM courses WHERE id=? LIMIT 1")
+    .bind(input.courseId).first<{ id: string }>();
+  if (!course) throw new Error("course_not_found");
+  const moduleId = newId();
+  const now = nowIso();
+  await db.batch([
+    db.prepare(
+      "INSERT INTO course_modules (id, course_id, title, outcome, sort_order, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).bind(moduleId, input.courseId, input.title, input.outcome, input.sortOrder, now, now),
+    audit(db, actor, requestId, "academy.module_created", "academy_module", moduleId, {
+      course_id: input.courseId, sort_order: input.sortOrder,
+    }),
+  ]);
+  return { moduleId };
+}
+
+export async function updateAdminCourseModule(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, moduleId: string, value: unknown,
+): Promise<void> {
+  const input = validateAdminModuleInput(value);
+  const current = await db.prepare("SELECT id, course_id FROM course_modules WHERE id=? LIMIT 1")
+    .bind(moduleId).first<{ id: string; course_id: string }>();
+  if (!current) throw new Error("module_not_found");
+  if (current.course_id !== input.courseId) throw new TypeError("invalid_module_course_change");
+  const now = nowIso();
+  await db.batch([
+    db.prepare(
+      "UPDATE course_modules SET title=?, outcome=?, sort_order=?, updated_at=? WHERE id=? AND course_id=?",
+    ).bind(input.title, input.outcome, input.sortOrder, now, moduleId, input.courseId),
+    audit(db, actor, requestId, "academy.module_updated", "academy_module", moduleId, {
+      course_id: input.courseId, sort_order: input.sortOrder,
+    }),
+  ]);
+}
+
+async function assertLessonPublishable(db: AdminDatabase, input: AdminLessonInput): Promise<void> {
+  if (input.status !== "published") return;
+  if (!input.bodyMarkdown.trim()) throw new TypeError("invalid_published_lesson_body");
+  const course = await db.prepare("SELECT status FROM courses WHERE id=? LIMIT 1")
+    .bind(input.courseId).first<{ status: string }>();
+  if (!course) throw new Error("course_not_found");
+  if (course.status !== "published") throw new TypeError("invalid_published_lesson_course");
+}
+
+async function assertLessonModule(db: AdminDatabase, input: AdminLessonInput): Promise<void> {
+  const module = await db.prepare(
+    "SELECT id FROM course_modules WHERE id=? AND course_id=? LIMIT 1",
+  ).bind(input.moduleId, input.courseId).first<{ id: string }>();
+  if (!module) throw new TypeError("invalid_lesson_module");
+}
+
+export async function createAdminLesson(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, value: unknown,
+) {
+  const input = validateAdminLessonInput(value);
+  await assertLessonModule(db, input);
+  await assertLessonPublishable(db, input);
+  const id = newId();
+  const now = nowIso();
+  await db.batch([
+    db.prepare(
+      "INSERT INTO lessons (id, course_id, module_id, slug, title, summary, body_markdown, content_type, sort_order, status, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(id, input.courseId, input.moduleId, input.slug, input.title, input.summary,
+      input.bodyMarkdown, input.contentType, input.sortOrder, input.status, now, now),
+    audit(db, actor, requestId, "academy.lesson_created", "academy_lesson", id, {
+      course_id: input.courseId, module_id: input.moduleId, status: input.status,
+    }),
+  ]);
+  return { lessonId: id };
+}
+
+export async function updateAdminLesson(
+  db: AdminDatabase, actor: AdminIdentity, requestId: string, lessonId: string, value: unknown,
+): Promise<void> {
+  const input = validateAdminLessonInput(value);
+  const current = await db.prepare("SELECT id, course_id FROM lessons WHERE id=? LIMIT 1")
+    .bind(lessonId).first<{ id: string; course_id: string }>();
+  if (!current) throw new Error("lesson_not_found");
+  if (current.course_id !== input.courseId) throw new TypeError("invalid_lesson_course_change");
+  await assertLessonModule(db, input);
+  await assertLessonPublishable(db, input);
+  const now = nowIso();
+  await db.batch([
+    db.prepare(
+      "UPDATE lessons SET module_id=?, slug=?, title=?, summary=?, body_markdown=?, content_type=?, " +
+      "sort_order=?, status=?, updated_at=? WHERE id=? AND course_id=?",
+    ).bind(input.moduleId, input.slug, input.title, input.summary, input.bodyMarkdown,
+      input.contentType, input.sortOrder, input.status, now, lessonId, input.courseId),
+    audit(db, actor, requestId, "academy.lesson_updated", "academy_lesson", lessonId, {
+      course_id: input.courseId, module_id: input.moduleId, status: input.status,
+    }),
+  ]);
+}
+
 const DEFAULT_QUOTA = { maxRequestsPerUtcDay: 20, maxInputCharactersPerUtcDay: 10_000, maxOutputTokensPerUtcDay: 2_048 };
 const DEFAULT_MAINTENANCE = { enabled: false, message: "فراسو موقتاً در حال به‌روزرسانی است." };
 
