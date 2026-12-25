@@ -1,6 +1,7 @@
 {
   "include": [
     "app/**/*.ts", "app/**/*.tsx", "workers/**/*.ts",
+    "video-worker/**/*.ts",
     "test-d1/**/*.ts", "vitest.d1.config.ts",
     "vite.config.ts", "react-router.config.ts", "cloudflare.config.ts",
     ".cloudflare/types/**/*.d.ts", ".react-router/types/**/*.d.ts"

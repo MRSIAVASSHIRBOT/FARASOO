@@ -1,0 +1,11 @@
+{
+  "name": "farasoo-video-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "test": "vitest run --config vitest.config.ts",
+    "check": "npm run build && npm run test"
+  }
+}
