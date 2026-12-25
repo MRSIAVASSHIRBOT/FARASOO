@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { submitZskyVideo, ZskyApiError } from "../src/zsky-client";
+import { isTrustedResultUrl, submitZskyVideo, ZskyApiError } from "../src/zsky-client";
 
 describe("ZSky API client", () => {
   it("sends the documented video payload with the API key header", async () => {
@@ -46,6 +46,12 @@ describe("ZSky API client", () => {
       status: 503,
       ambiguous: true,
     });
+  });
+
+  it("accepts only HTTPS signed R2 result URLs", () => {
+    expect(isTrustedResultUrl("https://bucket.r2.cloudflarestorage.com/path?signature=x")).toBe(true);
+    expect(isTrustedResultUrl("https://attacker.example/video.mp4")).toBe(false);
+    expect(isTrustedResultUrl("http://bucket.r2.cloudflarestorage.com/video.mp4")).toBe(false);
   });
 
   it("treats an explicit client rejection as non-ambiguous", async () => {
