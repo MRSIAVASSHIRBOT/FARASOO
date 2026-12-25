@@ -16,7 +16,6 @@ interface Env {
 }
 
 interface JobRow {
-  [key: string]: string | number | null;
   id: string;
   title: string;
   status: JobStatus;
@@ -260,51 +259,66 @@ export class VideoScheduler extends DurableObject<Env> {
   }
 
   async alarm(): Promise<void> {
-    const active = this.getActiveRow();
+    let row = this.getActiveRow();
 
-    if (active) {
-      if (
-        active.status === "submission_unknown" ||
-        active.status === "polling_paused" ||
-        active.status === "asset_storage_failed"
-      ) {
-        return;
-      }
-
-      // A persisted "submitting" phase observed by a later alarm means the
-      // prior execution may have reached ZSky without saving its job ID.
-      // Treat it as unknown; never issue a second generation POST.
-      if (active.phase === "submitting") {
-        this.update(active.id, {
-          status: "submission_unknown",
-          error: "submission_interrupted_before_provider_job_id_was_saved",
-        });
-        return;
-      }
-      if (active.phase === "polling") {
-        await this.pollCurrentScene(active);
-        return;
-      }
-      if (active.phase === "downloading") {
-        await this.downloadCurrentScene(active);
-        return;
-      }
-      this.update(active.id, {
-        status: "submission_unknown",
-        error: "scheduler_state_unrecognized",
-      });
+    if (
+      row &&
+      (row.status === "submission_unknown" ||
+        row.status === "polling_paused" ||
+        row.status === "asset_storage_failed")
+    ) {
       return;
     }
 
-    const queued = this.getQueuedRow();
-    if (!queued) return;
-    this.update(queued.id, {
-      status: "running",
-      phase: "submitting",
-      error: null,
-    });
-    const started = this.getRow(queued.id);
-    if (started) await this.submitCurrentScene(started);
+    if (!row) {
+      row = this.getQueuedRow();
+      if (!row) return;
+      this.update(row.id, {
+        status: "running",
+        phase: "submitting",
+        error: null,
+      });
+      row = this.getRow(row.id);
+      if (!row) return;
+    }
+
+    if (row.phase === "submitting") {
+      // A previous execution may have stopped after persisting this phase.
+      // Never repeat a generation POST whose outcome may be unknown.
+      if (row.provider_job_id) {
+        this.update(row.id, { phase: "polling" });
+        await this.schedule(1_000);
+      } else if (row.updated_at < Date.now() - 30_000) {
+        this.update(row.id, {
+          status: "submission_unknown",
+          error: "submission_interrupted_before_provider_job_id_was_saved",
+        });
+      } else {
+        await this.submitCurrentScene(row);
+      }
+      return;
+    }
+
+    if (row.phase === "polling") {
+      await this.pollCurrentScene(row);
+      return;
+    }
+
+    if (row.phase === "downloading") {
+      await this.downloadCurrentScene(row);
+      return;
+    }
+
+    const scenes = parseArray<CreateJobInput["scenes"][number]>(row.scenes_json);
+    if (row.scene_index >= scenes.length) {
+      this.update(row.id, { status: "ready_for_assembly", phase: "idle" });
+      await this.schedule(1_000);
+      return;
+    }
+
+    this.update(row.id, { phase: "submitting" });
+    const refreshed = this.getRow(row.id);
+    if (refreshed) await this.submitCurrentScene(refreshed);
   }
 
   private async submitCurrentScene(row: JobRow): Promise<void> {
@@ -462,12 +476,7 @@ export class VideoScheduler extends DurableObject<Env> {
         results_json: JSON.stringify(results),
         error: null,
       });
-      if (finished) {
-        await this.schedule(1_000);
-      } else {
-        const nextScene = this.getRow(row.id);
-        if (nextScene) await this.submitCurrentScene(nextScene);
-      }
+      await this.schedule(1_000);
     } catch (error) {
       const attempts = row.storage_attempts + 1;
       this.update(row.id, {

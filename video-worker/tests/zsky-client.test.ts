@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { isTrustedResultUrl, submitZskyVideo, ZskyApiError } from "../src/zsky-client";
+import { isTrustedResultUrl, submitZskyVideo } from "../src/zsky-client";
 
 describe("ZSky API client", () => {
   it("sends the documented video payload with the API key header", async () => {
@@ -67,7 +67,7 @@ describe("ZSky API client", () => {
         { prompt: "scene", duration: 5, width: 1280, height: 720 },
         fetcher,
       ),
-    ).rejects.toMatchObject<Partial<ZskyApiError>>({
+    ).rejects.toMatchObject({
       status: 422,
       ambiguous: false,
     });
