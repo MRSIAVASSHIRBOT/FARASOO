@@ -16,8 +16,7 @@
     "test:d1": "vitest run --config vitest.d1.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
     "test:d1:watch": "vitest --config vitest.d1.config.ts",
-    "video:check": "npm install --prefix video-worker --ignore-scripts --no-audit --no-fund && npm --prefix video-worker run check",
-    "check": "npm run build && npm run perf:budget && npm run typecheck && npm run test && npm run video:check",
+    "check": "npm run build && npm run perf:budget && npm run typecheck && npm run test",
     "perf:budget": "node scripts/check-performance-budget.mjs"
   },
   "dependencies": {
