@@ -1,3 +1,4 @@
+import type { CreateJobInput } from "./contracts";
 import { parseCreateJobInput } from "./contracts";
 import { VideoScheduler } from "./scheduler";
 
@@ -30,30 +31,12 @@ function json(data: unknown, status = 200): Response {
 async function readBoundedJson(request: Request): Promise<unknown> {
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (declaredLength > 65_536) throw new Error("request_too_large");
-  if (!request.body) throw new Error("invalid_json");
-
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    totalBytes += value.byteLength;
-    if (totalBytes > 65_536) {
-      await reader.cancel();
-      throw new Error("request_too_large");
-    }
-    chunks.push(value);
-  }
-
-  const bytes = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
+  const text = await request.text();
+  if (new TextEncoder().encode(text).byteLength > 65_536) {
+    throw new Error("request_too_large");
   }
   try {
-    return JSON.parse(new TextDecoder().decode(bytes));
+    return JSON.parse(text);
   } catch {
     throw new Error("invalid_json");
   }
@@ -63,6 +46,10 @@ function isAuthorized(request: Request, token: string): boolean {
   const authorization = request.headers.get("authorization") ?? "";
   const match = /^Bearer\s+(.+)$/i.exec(authorization);
   return Boolean(match && token && constantTimeEqual(match[1], token));
+}
+
+function isCreateInput(value: unknown): value is CreateJobInput {
+  return parseCreateJobInput(value).ok;
 }
 
 export { VideoScheduler };

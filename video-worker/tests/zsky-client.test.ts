@@ -3,9 +3,11 @@ import { isTrustedResultUrl, submitZskyVideo, ZskyApiError } from "../src/zsky-c
 
 describe("ZSky API client", () => {
   it("sends the documented video payload with the API key header", async () => {
-    const fetcher = vi.fn<typeof fetch>(async () =>
-      Response.json({ job_id: "provider-job-1", status: "queued", kind: "video" }),
+    const mockFetch = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({ job_id: "provider-job-1", status: "queued", kind: "video" }),
     );
+    const fetcher = mockFetch as unknown as typeof fetch;
 
     const result = await submitZskyVideo(
       "test-api-key",
@@ -19,7 +21,7 @@ describe("ZSky API client", () => {
     );
 
     expect(result.job_id).toBe("provider-job-1");
-    const [url, init] = fetcher.mock.calls[0];
+    const [url, init] = mockFetch.mock.calls[0];
     expect(String(url)).toBe("https://zsky.ai/api/v1/videos/generate");
     expect(new Headers(init?.headers).get("X-API-Key")).toBe("test-api-key");
     expect(new Headers(init?.headers).get("User-Agent")).toContain("FARASOO");
@@ -32,9 +34,9 @@ describe("ZSky API client", () => {
   });
 
   it("marks server errors as ambiguous so generation is never auto-submitted again", async () => {
-    const fetcher = vi.fn<typeof fetch>(async () =>
+    const fetcher = vi.fn(async () =>
       new Response("temporarily unavailable", { status: 503 }),
-    );
+    ) as unknown as typeof fetch;
 
     await expect(
       submitZskyVideo(
@@ -42,7 +44,7 @@ describe("ZSky API client", () => {
         { prompt: "scene", duration: 5, width: 1280, height: 720 },
         fetcher,
       ),
-    ).rejects.toMatchObject<Partial<ZskyApiError>>({
+    ).rejects.toMatchObject({
       status: 503,
       ambiguous: true,
     });
@@ -55,9 +57,9 @@ describe("ZSky API client", () => {
   });
 
   it("treats an explicit client rejection as non-ambiguous", async () => {
-    const fetcher = vi.fn<typeof fetch>(async () =>
+    const fetcher = vi.fn(async () =>
       Response.json({ error: "invalid_request" }, { status: 422 }),
-    );
+    ) as unknown as typeof fetch;
 
     await expect(
       submitZskyVideo(

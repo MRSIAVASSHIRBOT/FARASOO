@@ -16,6 +16,7 @@ interface Env {
 }
 
 interface JobRow {
+  [key: string]: string | number | null;
   id: string;
   title: string;
   status: JobStatus;
