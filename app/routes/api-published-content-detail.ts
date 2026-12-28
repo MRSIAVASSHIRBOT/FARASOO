@@ -1,6 +1,6 @@
 import type { Route } from "./+types/api-published-content-detail";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { readBoundedResponseText } from "../lib/bounded-response";
+import { readBoundedResponseText, ResponseBodyLimitError } from "../lib/bounded-response";
 
 const UPSTREAM_PATH = "/v1/content";
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
@@ -39,7 +39,15 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
         upstream.status === 404 ? 404 : 502,
       );
     }
-    const raw = await readBoundedResponseText(upstream, MAX_RESPONSE_BYTES);
+    let raw: string;
+    try {
+      raw = await readBoundedResponseText(upstream, MAX_RESPONSE_BYTES);
+    } catch (error) {
+      if (error instanceof ResponseBodyLimitError) {
+        return jsonResponse({ error: "Upstream response is too large." }, 502);
+      }
+      throw error;
+    }
     const payload: unknown = JSON.parse(raw);
     if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
       return jsonResponse({ error: "Upstream response shape is invalid." }, 502);
