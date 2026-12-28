@@ -66,7 +66,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   } catch (error) {
     console.warn("[farasoo-content-proxy] fetch-error", {
       name: error instanceof Error ? error.name : "UnknownError",
-      message: error instanceof Error ? error.message : "Unknown error",
     });
     return jsonResponse({ error: "Published content service is temporarily unreachable." }, 502);
   }
