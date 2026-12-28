@@ -42,6 +42,25 @@ describe("published-content proxy error privacy", () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain(privateQuery);
   });
 
+  it("returns a stable size error when the upstream declares an oversized body", async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      new Response("ignored", {
+        headers: { "Content-Length": String(1024 * 1024 + 1) },
+      }),
+    );
+
+    const response = await listLoader({
+      request: new Request("https://farasoo.cv/api/published-content"),
+      params: {},
+      context: createContext(fetch),
+    } as never);
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({
+      error: "Upstream response is too large.",
+    });
+  });
+
   it("does not log upstream exception details for content detail requests", async () => {
     const privateDetail = "private-document-slug";
     const fetch = vi.fn().mockRejectedValue(
