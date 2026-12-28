@@ -29,6 +29,18 @@ describe("readBoundedResponseText", () => {
     expect(cancel).toHaveBeenCalledTimes(1);
   });
 
+  it("preserves the size-limit error if stream cancellation itself fails", async () => {
+    const response = new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(9));
+      },
+      cancel() {
+        throw new Error("cancel failed");
+      },
+    }));
+    await expect(readBoundedResponseText(response, 8)).rejects.toBeInstanceOf(ResponseBodyLimitError);
+  });
+
   it("rejects malformed content-length metadata", async () => {
     const response = new Response("ok", {
       headers: { "Content-Length": "8, 8" },
