@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { readBoundedResponseText } from "./bounded-response";
+import { readBoundedResponseText, ResponseBodyLimitError } from "./bounded-response";
 
 describe("readBoundedResponseText", () => {
   it("reads valid UTF-8 when the declared size is within the limit", async () => {
@@ -13,7 +13,7 @@ describe("readBoundedResponseText", () => {
     const response = new Response("too large", {
       headers: { "Content-Length": "9" },
     });
-    await expect(readBoundedResponseText(response, 8)).rejects.toThrow(/byte limit/);
+    await expect(readBoundedResponseText(response, 8)).rejects.toBeInstanceOf(ResponseBodyLimitError);
   });
 
   it("cancels a chunked stream as soon as the actual byte limit is exceeded", async () => {
@@ -25,7 +25,7 @@ describe("readBoundedResponseText", () => {
       },
       cancel,
     }));
-    await expect(readBoundedResponseText(response, 8)).rejects.toThrow(/byte limit/);
+    await expect(readBoundedResponseText(response, 8)).rejects.toBeInstanceOf(ResponseBodyLimitError);
     expect(cancel).toHaveBeenCalledTimes(1);
   });
 
