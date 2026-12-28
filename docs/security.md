@@ -29,6 +29,10 @@ As checked on 2026-12-23, the live Production Worker has Workers Logs enabled, i
 
 The repository's `cloudflare.config.ts` now declares `redactQueryString: true` alongside the existing logging settings so subsequent Worker deployments retain the same privacy behavior. Cloudflare documents the effect and the remaining limits of heuristic redaction here: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
 
+## Upstream proxy error logging
+
+The public-content proxy may receive search terms in query parameters. When an upstream request fails, log only the bounded error class/name and the operation label; never log exception messages, raw URLs, query strings, response bodies, or request headers. Exception messages can embed the full upstream URL and accidentally disclose a search term even when Cloudflare's invocation-log query redaction is enabled. The list and detail proxy routes enforce this rule, and regression tests assert that representative private query values and upstream trace text do not appear in application logs.
+
 ## Browser response security headers
 
 The Worker applies a baseline header set to its responses:
