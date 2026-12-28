@@ -1,3 +1,10 @@
+export class ResponseBodyLimitError extends RangeError {
+  constructor() {
+    super("The upstream response exceeds the configured byte limit.");
+    this.name = "ResponseBodyLimitError";
+  }
+}
+
 /**
  * Read an upstream response as UTF-8 while enforcing a hard byte limit during
  * streaming. Checking only after response.text() would buffer an unbounded body.
@@ -16,7 +23,7 @@ export async function readBoundedResponseText(
       throw new TypeError("The upstream response has an invalid content length.");
     }
     if (Number(declaredLength) > maxBytes) {
-      throw new RangeError("The upstream response exceeds the configured byte limit.");
+      throw new ResponseBodyLimitError();
     }
   }
 
