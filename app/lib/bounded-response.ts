@@ -39,8 +39,13 @@ export async function readBoundedResponseText(
       if (done) break;
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes) {
-        await reader.cancel();
-        throw new RangeError("The upstream response exceeds the configured byte limit.");
+        const limitError = new ResponseBodyLimitError();
+        try {
+          await reader.cancel();
+        } catch {
+          // A failed cancellation must not mask the byte-limit violation.
+        }
+        throw limitError;
       }
       chunks.push(value);
     }
