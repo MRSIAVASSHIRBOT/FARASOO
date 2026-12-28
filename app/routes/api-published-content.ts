@@ -1,5 +1,6 @@
 import type { Route } from "./+types/api-published-content";
 import { cloudflareContext } from "../lib/cloudflare-context";
+import { readBoundedResponseText } from "../lib/bounded-response";
 
 const UPSTREAM_PATH = "/v1/content";
 const ALLOWED_TYPES = new Set(["lesson", "article", "research-note", "project-showcase", "tool-guide"]);
@@ -48,12 +49,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       });
       return jsonResponse({ error: "Published content service is unavailable." }, 502);
     }
-    const length = Number(upstream.headers.get("content-length") || 0);
-    if (length > MAX_RESPONSE_BYTES) return jsonResponse({ error: "Upstream response is too large." }, 502);
-    const raw = await upstream.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_RESPONSE_BYTES) {
-      return jsonResponse({ error: "Upstream response is too large." }, 502);
-    }
+    const raw = await readBoundedResponseText(upstream, MAX_RESPONSE_BYTES);
     const payload: unknown = JSON.parse(raw);
     if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
       return jsonResponse({ error: "Upstream response shape is invalid." }, 502);
