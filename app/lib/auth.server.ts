@@ -14,6 +14,13 @@ export const ADULT_TERMS_VERSION = "2027-01";
 function escapeHtml(value:string):string {
   return value.replace(/[&<>"']/g,(char)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char));
 }
+export function isAuthReady(env:AuthEnv):boolean {
+  return env.AUTH_ENABLED==="true"
+    && Boolean(env.PRIVATE_DB)
+    && typeof env.BETTER_AUTH_SECRET==="string"
+    && env.BETTER_AUTH_SECRET.length>=32;
+}
+
 // Build an auth instance per request; Cloudflare bindings are request-scoped.
 export function createAuth(env:AuthEnv) {
   if(!env.PRIVATE_DB) throw new Error("Private auth database is unavailable");
