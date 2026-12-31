@@ -63,7 +63,8 @@ describe("provider credential envelope encryption", () => {
 
   it("rejects tampered ciphertext", async () => {
     const envelope = await encryptProviderCredential("test-secret-value", context, masterKey, "vault-key-2026-01");
-    const tampered = { ...envelope, ciphertext: envelope.ciphertext.slice(0, -1) + (envelope.ciphertext.endsWith("A") ? "B" : "A") };
+    const replacement = envelope.ciphertext[0] === "A" ? "B" : "A";
+    const tampered = { ...envelope, ciphertext: replacement + envelope.ciphertext.slice(1) };
     await expect(
       decryptProviderCredential(tampered, context, masterKey, "vault-key-2026-01"),
     ).rejects.toThrow("Credential decryption failed");
