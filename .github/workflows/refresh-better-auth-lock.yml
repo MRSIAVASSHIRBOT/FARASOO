@@ -12,8 +12,8 @@ jobs:
       - name: Checkout PR branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.head_ref }}
-          token: \${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -28,7 +28,7 @@ jobs:
           git add package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync Better Auth dependency lockfile"
-            git push origin "HEAD:\${{ github.head_ref }}"
+            git push origin "HEAD:${{ github.head_ref }}"
           fi
       - name: Install locked dependencies
         run: npm ci
