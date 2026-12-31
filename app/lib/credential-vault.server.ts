@@ -133,27 +133,25 @@ export async function encryptProviderCredential(
     throw new RangeError("Credential exceeds the 8192-byte limit");
   }
 
-  const masterKey = await importMasterKey(masterKeyBase64Url);
   const rawDek = randomBytes(32);
-  const dek = await importAesKey(rawDek, ["encrypt", "decrypt"]);
   const nonce = randomBytes(GCM_NONCE_BYTES);
   const wrapNonce = randomBytes(GCM_NONCE_BYTES);
 
   let ciphertext: ArrayBuffer;
   let wrappedDek: ArrayBuffer;
   try {
-    [ciphertext, wrappedDek] = await Promise.all([
-      crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: nonce, additionalData: associatedData(context, "credential"), tagLength: 128 },
-        dek,
-        plaintextBytes,
-      ),
-      crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: wrapNonce, additionalData: associatedData(context, "dek"), tagLength: 128 },
-        masterKey,
-        rawDek,
-      ),
-    ]);
+    const masterKey = await importMasterKey(masterKeyBase64Url);
+    const dek = await importAesKey(rawDek, ["encrypt"]);
+    ciphertext = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: nonce, additionalData: associatedData(context, "credential"), tagLength: 128 },
+      dek,
+      plaintextBytes,
+    );
+    wrappedDek = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: wrapNonce, additionalData: associatedData(context, "dek"), tagLength: 128 },
+      masterKey,
+      rawDek,
+    );
   } finally {
     rawDek.fill(0);
     plaintextBytes.fill(0);
@@ -208,10 +206,9 @@ export async function decryptProviderCredential(
       masterKey,
       wrappedDek,
     ));
-    if (rawDek.byteLength !== 32) throw new Error("Invalid wrapped data key");
-
     let dek: CryptoKey;
     try {
+      if (rawDek.byteLength !== 32) throw new Error("Invalid wrapped data key");
       dek = await importAesKey(rawDek, ["decrypt"]);
     } finally {
       rawDek.fill(0);
