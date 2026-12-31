@@ -95,7 +95,7 @@ export function createAuth(env:AuthEnv) {
 
 export async function getAuthenticatedAdultOwner(request:Request,env:AuthEnv):Promise<{userId:string;email:string}|null> {
   if(!isAuthReady(env) || !env.PRIVATE_DB) return null;
-  const auth=createAuth(env,false);
+  const auth=createAuth(env);
   const session=await auth.api.getSession({headers:request.headers});
   if(!session || !session.user.emailVerified) return null;
   const eligibility=await env.PRIVATE_DB.prepare(
