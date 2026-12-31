@@ -9,6 +9,7 @@ export type CloudflareRuntimeContext = {
     PRIVATE_DB?: D1Database;
     BETTER_AUTH_SECRET?: string;
     CREDENTIAL_MASTER_KEY?: string;
+    CREDENTIAL_KEY_ID?: string;
     AUTH_ENABLED?: string;
     AUTH_BASE_URL?: string;
     AUTH_EMAIL_FROM?: string;
