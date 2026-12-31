@@ -49,7 +49,9 @@ function assertKeyId(keyId: string): void {
   }
 }
 
-function decodeBase64Url(value: string, maxBytes: number): Uint8Array {
+type Bytes = Uint8Array<ArrayBuffer>;
+
+function decodeBase64Url(value: string, maxBytes: number): Bytes {
   if (
     typeof value !== "string" ||
     value.length === 0 ||
@@ -79,7 +81,7 @@ function encodeBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-function associatedData(context: CredentialContext, purpose: "credential" | "dek"): Uint8Array {
+function associatedData(context: CredentialContext, purpose: "credential" | "dek"): Bytes {
   return encoder.encode(JSON.stringify([
     "farasoo-provider-credential",
     1,
@@ -90,7 +92,7 @@ function associatedData(context: CredentialContext, purpose: "credential" | "dek
   ]));
 }
 
-async function importAesKey(raw: Uint8Array, usages: KeyUsage[]): Promise<CryptoKey> {
+async function importAesKey(raw: Bytes, usages: KeyUsage[]): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, usages);
 }
 
@@ -102,7 +104,7 @@ async function importMasterKey(masterKeyBase64Url: string): Promise<CryptoKey> {
   return importAesKey(raw, ["encrypt", "decrypt"]);
 }
 
-function randomBytes(length: number): Uint8Array {
+function randomBytes(length: number): Bytes {
   return crypto.getRandomValues(new Uint8Array(length));
 }
 
