@@ -3,6 +3,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force_upload:
+        description: "Use only to resolve the verified Cloudflare script-API upload conflict"
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -31,7 +37,11 @@ jobs:
         run: npm ci
       - name: Build, typecheck and test
         run: npm run check
-      - name: Deploy Worker
+      - name: Deploy Worker normally
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.force_upload != true }}
+        run: npm run deploy
+      - name: Deploy Worker with explicit conflict override
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.force_upload == true }}
         run: npm run deploy -- --force
       - name: Smoke test public routes
         run: |
