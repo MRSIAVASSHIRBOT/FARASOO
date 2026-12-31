@@ -9,7 +9,7 @@ async function handle(request:Request,context:Route.LoaderArgs["context"]):Promi
   const {env}=context.get(cloudflareContext);
   if(!isAuthReady(env)) return unavailable();
   try {
-    return await createAuth(env,false).handler(request);
+    return await createAuth(env).handler(request);
   } catch {
     return Response.json({error:"Authentication service is temporarily unavailable."},{status:503,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   }
