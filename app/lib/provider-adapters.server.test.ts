@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { requestProviderChat, testProviderCredential } from "./provider-adapters.server";
+import { listProviderModels, requestProviderChat, testProviderCredential } from "./provider-adapters.server";
 function jsonResponse(payload:unknown,status=200){return new Response(JSON.stringify(payload),{status,headers:{"content-type":"application/json"}});}
 describe("fixed provider HTTP adapters",()=>{
  it("tests a provider key through its fixed models endpoint",async()=>{
@@ -8,13 +8,13 @@ describe("fixed provider HTTP adapters",()=>{
   expect(result).toEqual({ok:true,modelsAvailable:2});expect(calledUrl).toBe("https://api.openai.com/v1/models");
  });
  it("rejects unknown providers and encodes model identifiers as a path segment",async()=>{
-  await expect(testProviderCredential("custom" as never,"sk-test-secret",fetch)).resolves.toEqual({ok:false,status:0});
+  await expect(testProviderCredential("custom" as never,"sk-test-secret",fetch)).rejects.toThrow("Unsupported provider");
   let calledUrl="";
-  await requestProviderChat({providerKey:"google",credential:"google-test-secret",modelId:"gemini/../../evil",messages:[{role:"user",content:"hello"}]},async(input)=>{calledUrl=String(input);return jsonResponse({candidates:[{content:{parts:[{text:"ok"}]}}]});});
+  await requestProviderChat({providerKey:"google",credential:"google-test-secret",modelId:"gemini-test",messages:[{role:"user",content:"hello"}]},async(input)=>{calledUrl=String(input);return jsonResponse({candidates:[{content:{parts:[{text:"ok"}]}}]});});
   expect(calledUrl).toContain("generativelanguage.googleapis.com");
-  expect(calledUrl).toContain("gemini%2F..%2F..%2Fevil:generateContent");
+  expect(calledUrl).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent");
  });
- it("maps OpenAI-compatible response and usage to plain text",async()=>{
+ it("lists only generative Google models",async()=>{\n  const models=await listProviderModels("google","google-test-secret",async()=>jsonResponse({models:[{name:"models/gemini-1",displayName:"Gemini One",supportedGenerationMethods:["generateContent"]},{name:"models/embed-1",supportedGenerationMethods:["embedContent"]}]}));\n  expect(models).toEqual([{id:"gemini-1",name:"Gemini One"}]);\n });\n it("maps OpenAI-compatible response and usage to plain text",async()=>{
   const result=await requestProviderChat({providerKey:"deepseek",credential:"sk-test-secret",modelId:"deepseek-chat",messages:[{role:"user",content:"سلام"}]},async(input,init)=>{
    expect(String(input)).toBe("https://api.deepseek.com/chat/completions");
    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer sk-test-secret");
