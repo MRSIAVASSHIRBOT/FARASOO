@@ -60,6 +60,7 @@ export default defineConfig(({ mode }) => {
       },
       env: {
         GATEWAY: bindings.worker({ worker: "mr-siavash-ai-gateway" }),
+        EMAIL: bindings.sendEmail({}),
         ...(databaseBinding ? { DB: databaseBinding } : {}),
         ...(privateDatabaseBinding ? { PRIVATE_DB: privateDatabaseBinding } : {}),
       },
