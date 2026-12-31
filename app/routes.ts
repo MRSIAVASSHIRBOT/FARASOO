@@ -32,6 +32,7 @@ export default [
   route("news/:slug", "routes/news-detail.tsx"),
   route("search", "routes/search.tsx"),
   route("workspace", "routes/workspace.tsx"),
+  route("ai-studio", "routes/ai-studio.tsx"),
   route("about", "routes/about.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("terms", "routes/terms.tsx"),
