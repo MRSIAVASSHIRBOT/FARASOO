@@ -84,6 +84,6 @@ export async function recordProviderUsageEvent(input:{
  if(!/^[A-Za-z0-9._:-]{1,160}$/.test(input.modelId))throw new TypeError("Invalid model identifier");
  const safeTokens=(n:number)=>Number.isInteger(n)&&n>=0&&n<=10_000_000?n:0;
  const duration=Number.isInteger(input.durationMs)&&input.durationMs>=0&&input.durationMs<=300_000?input.durationMs:0;
- await input.db.prepare("INSERT INTO provider_usage_events (id,ownerUserId,connectionId,providerKey,modelId,inputTokens,outputTokens,status,durationMs,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?)")
-  .bind(crypto.randomUUID(),input.ownerUserId,input.connectionId,input.providerKey,input.modelId,safeTokens(input.inputTokens),safeTokens(input.outputTokens),input.status,duration,new Date().toISOString()).run();
+ await input.db.prepare("INSERT INTO provider_usage_events (id,ownerUserId,connectionId,providerKey,modelId,inputTokens,outputTokens,status,durationMs,createdAt) VALUES (?,?,(SELECT id FROM provider_connections WHERE id = ? AND ownerUserId = ?),?,?,?,?,?,?,?)")
+  .bind(crypto.randomUUID(),input.ownerUserId,input.connectionId,input.ownerUserId,input.providerKey,input.modelId,safeTokens(input.inputTokens),safeTokens(input.outputTokens),input.status,duration,new Date().toISOString()).run();
 }
