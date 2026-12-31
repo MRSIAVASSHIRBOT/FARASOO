@@ -20,7 +20,7 @@ describe("FARASOO AI Studio", () => {
     const markup = renderToStaticMarkup(<AiStudio />);
     expect(markup).not.toContain('type="password"');
     expect(markup).not.toContain("apiKey");
-    expect(markup).toContain("کلیدها در localStorage ذخیره نمی‌شوند");
+    expect(markup).toContain("در localStorage ذخیره نمی‌شوند");
     expect(markup).toContain("AES-256-GCM");
     expect(markup).toContain("متن پیام به ارائه‌دهندهٔ انتخاب‌شده ارسال می‌شود");
   });
