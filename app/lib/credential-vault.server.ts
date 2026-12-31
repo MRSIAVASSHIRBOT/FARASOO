@@ -101,7 +101,11 @@ async function importMasterKey(masterKeyBase64Url: string): Promise<CryptoKey> {
   if (raw.byteLength !== MASTER_KEY_BYTES) {
     throw new RangeError("The credential vault master key must be exactly 32 bytes");
   }
-  return importAesKey(raw, ["encrypt", "decrypt"]);
+  try {
+    return await importAesKey(raw, ["encrypt", "decrypt"]);
+  } finally {
+    raw.fill(0);
+  }
 }
 
 function randomBytes(length: number): Bytes {
@@ -135,21 +139,25 @@ export async function encryptProviderCredential(
   const nonce = randomBytes(GCM_NONCE_BYTES);
   const wrapNonce = randomBytes(GCM_NONCE_BYTES);
 
-  const [ciphertext, wrappedDek] = await Promise.all([
-    crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: nonce, additionalData: associatedData(context, "credential"), tagLength: 128 },
-      dek,
-      plaintextBytes,
-    ),
-    crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: wrapNonce, additionalData: associatedData(context, "dek"), tagLength: 128 },
-      masterKey,
-      rawDek,
-    ),
-  ]);
-
-  rawDek.fill(0);
-  plaintextBytes.fill(0);
+  let ciphertext: ArrayBuffer;
+  let wrappedDek: ArrayBuffer;
+  try {
+    [ciphertext, wrappedDek] = await Promise.all([
+      crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: nonce, additionalData: associatedData(context, "credential"), tagLength: 128 },
+        dek,
+        plaintextBytes,
+      ),
+      crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: wrapNonce, additionalData: associatedData(context, "dek"), tagLength: 128 },
+        masterKey,
+        rawDek,
+      ),
+    ]);
+  } finally {
+    rawDek.fill(0);
+    plaintextBytes.fill(0);
+  }
 
   return {
     version: 1,
@@ -202,14 +210,22 @@ export async function decryptProviderCredential(
     ));
     if (rawDek.byteLength !== 32) throw new Error("Invalid wrapped data key");
 
-    const dek = await importAesKey(rawDek, ["decrypt"]);
-    rawDek.fill(0);
-    const plaintext = await crypto.subtle.decrypt(
+    let dek: CryptoKey;
+    try {
+      dek = await importAesKey(rawDek, ["decrypt"]);
+    } finally {
+      rawDek.fill(0);
+    }
+    const plaintext = new Uint8Array(await crypto.subtle.decrypt(
       { name: "AES-GCM", iv: nonce, additionalData: associatedData(context, "credential"), tagLength: 128 },
       dek,
       ciphertext,
-    );
-    return new TextDecoder("utf-8", { fatal: true }).decode(plaintext);
+    ));
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(plaintext);
+    } finally {
+      plaintext.fill(0);
+    }
   } catch {
     // Avoid leaking whether the owner, key, nonce, ciphertext or context failed.
     throw new Error("Credential decryption failed");
