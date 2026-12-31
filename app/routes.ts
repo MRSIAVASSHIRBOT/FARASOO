@@ -7,7 +7,6 @@ export default [
   route("content", "routes/content.tsx"),
   route("studio", "routes/studio.tsx"),
   route("agent", "routes/agent.tsx"),
-  route("api/auth/register", "routes/api.auth.register.ts"),
   route("api/auth/*", "routes/api.auth.$.ts"),
   route("api/provider-connections/:connectionId/models", "routes/api.provider-connections.$connectionId.models.ts"),
   route("api/provider-connections/:connectionId/test", "routes/api.provider-connections.$connectionId.verify.ts"),
