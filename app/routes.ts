@@ -10,7 +10,7 @@ export default [
   route("api/auth/register", "routes/api.auth.register.ts"),
   route("api/auth/*", "routes/api.auth.$.ts"),
   route("api/provider-connections/:connectionId/models", "routes/api.provider-connections.$connectionId.models.ts"),
-  route("api/provider-connections/:connectionId/test", "routes/api.provider-connections.$connectionId.test.ts"),
+  route("api/provider-connections/:connectionId/test", "routes/api.provider-connections.$connectionId.verify.ts"),
   route("api/provider-connections/:connectionId", "routes/api.provider-connections.$connectionId.ts"),
   route("api/provider-connections", "routes/api.provider-connections.ts"),
   route("api/chat", "routes/api.chat.ts"),
