@@ -39,6 +39,30 @@ async function readJson(response: Response, maxBytes: number): Promise<Record<st
 function record(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
+export async function listProviderModels(providerKey: ProviderKey, credential: string, fetcher: typeof fetch = fetch): Promise<{id:string;name:string}[]> {
+  const provider = definition(providerKey);
+  if (typeof credential !== "string" || credential.length < 8 || credential.length > 8192) throw new TypeError("Invalid provider credential");
+  const response = await fetcher(provider.origin + provider.modelsPath, {
+    method:"GET", headers:headersFor(provider, credential), redirect:"error", signal:AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error("Provider model list unavailable");
+  const payload = await readJson(response, MAX_MODELS_RESPONSE_BYTES);
+  const rows = Array.isArray(payload.data) ? payload.data : Array.isArray(payload.models) ? payload.models : [];
+  const models = rows.flatMap((item) => {
+    const model = record(item);
+    if (!model) return [];
+    if (provider.protocol === "google") {
+      const name = typeof model.name === "string" ? model.name.replace(/^models\\//, "") : "";
+      const methods = Array.isArray(model.supportedGenerationMethods) ? model.supportedGenerationMethods : [];
+      if (!name || !methods.includes("generateContent")) return [];
+      return [{id:name,name:typeof model.displayName === "string" ? model.displayName : name}];
+    }
+    const id = typeof model.id === "string" ? model.id : "";
+    if (!id || !/^[A-Za-z0-9._:-]{1,160}$/.test(id)) return [];
+    return [{id,name:typeof model.display_name === "string" ? model.display_name : id}];
+  });
+  return models.slice(0,100);
+}
 export async function testProviderCredential(providerKey: ProviderKey, credential: string, fetcher: typeof fetch = fetch): Promise<{ok:true;modelsAvailable:number}|{ok:false;status:number}> {
   const provider = definition(providerKey);
   if (typeof credential !== "string" || credential.length < 8 || credential.length > 8192) throw new TypeError("Invalid provider credential");
@@ -86,7 +110,7 @@ export async function requestProviderChat(input: {
 }, fetcher: typeof fetch = fetch): Promise<{text:string;inputTokens?:number;outputTokens?:number}> {
   const provider = definition(input.providerKey);
   if (typeof input.credential !== "string" || input.credential.length < 8 || input.credential.length > 8192) throw new TypeError("Invalid provider credential");
-  if (typeof input.modelId !== "string" || !/^[A-Za-z0-9._:/-]{1,160}$/.test(input.modelId)) throw new TypeError("Invalid model identifier");
+  if (typeof input.modelId !== "string" || !/^[A-Za-z0-9._:-]{1,160}$/.test(input.modelId)) throw new TypeError("Invalid model identifier");
   validateMessages(input.messages);
   const maxOutputTokens = input.maxOutputTokens ?? 1024;
   if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 1 || maxOutputTokens > 4096) throw new RangeError("Output token limit is outside the supported range");
