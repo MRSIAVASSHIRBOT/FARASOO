@@ -45,7 +45,7 @@ export function isAuthReady(env:AuthEnv):boolean {
 }
 
 // Build an auth instance per request; Cloudflare bindings are request-scoped.
-export function createAuth(env:AuthEnv,allowSignUp=false) {
+export function createAuth(env:AuthEnv) {
   if(!env.PRIVATE_DB) throw new Error("Private auth database is unavailable");
   if(!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length<32) throw new Error("Auth secret is not configured");
   const baseURL=env.AUTH_BASE_URL || "https://farasoo.cv";
@@ -58,7 +58,7 @@ export function createAuth(env:AuthEnv,allowSignUp=false) {
       enabled:true,
       requireEmailVerification:true,
       autoSignIn:false,
-      disableSignUp:!allowSignUp,
+      disableSignUp:true,
       minPasswordLength:12,
       maxPasswordLength:128,
       sendResetPassword:async({user,url})=>{
@@ -73,8 +73,8 @@ export function createAuth(env:AuthEnv,allowSignUp=false) {
     },
     user:{
       additionalFields:{
-        adultConfirmedAt:{type:"string",required:true,input:true,returned:false},
-        termsVersion:{type:"string",required:true,input:true,returned:false},
+        adultEligibilityVerifiedAt:{type:"string",required:false,input:false,returned:false},
+        termsVersion:{type:"string",required:false,input:false,returned:false},
       },
     },
     rateLimit:{
@@ -95,12 +95,12 @@ export function createAuth(env:AuthEnv,allowSignUp=false) {
 
 export async function getAuthenticatedAdultOwner(request:Request,env:AuthEnv):Promise<{userId:string;email:string}|null> {
   if(!isAuthReady(env) || !env.PRIVATE_DB) return null;
-  const auth=createAuth(env,false);
+  const auth=createAuth(env);
   const session=await auth.api.getSession({headers:request.headers});
   if(!session || !session.user.emailVerified) return null;
   const eligibility=await env.PRIVATE_DB.prepare(
-    "SELECT adultConfirmedAt, termsVersion FROM user WHERE id = ? LIMIT 1",
-  ).bind(session.user.id).first<{adultConfirmedAt:string|null;termsVersion:string|null}>();
-  if(!eligibility?.adultConfirmedAt || eligibility.termsVersion!==ADULT_TERMS_VERSION) return null;
+    "SELECT adultEligibilityVerifiedAt, termsVersion FROM user WHERE id = ? LIMIT 1",
+  ).bind(session.user.id).first<{adultEligibilityVerifiedAt:string|null;termsVersion:string|null}>();
+  if(!eligibility?.adultEligibilityVerifiedAt || eligibility.termsVersion!==ADULT_TERMS_VERSION) return null;
   return {userId:session.user.id,email:session.user.email};
 }
