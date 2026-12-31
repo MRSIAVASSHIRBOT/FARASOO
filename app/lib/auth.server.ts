@@ -33,10 +33,36 @@ export function createAuth(env:AuthEnv) {
     emailAndPassword:{
       enabled:true,
       requireEmailVerification:false,
+      sendResetPassword:async({user,url})=>{
+        if(!env.EMAIL) throw new Error("Cloudflare Email Service binding is unavailable");
+        const safeUrl=escapeHtml(url);
+        await env.EMAIL.send({
+          from:"FARASOO <no-reply@notify.farasoo.cv>",
+          to:user.email,
+          subject:"بازیابی گذرواژه حساب FARASOO",
+          text:`برای تعیین گذرواژه جدید، این پیوند را باز کنید: ${url}`,
+          html:`<div dir="rtl" style="font-family:Arial,sans-serif;line-height:2"><h2>بازیابی گذرواژه FARASOO</h2><p>برای تعیین گذرواژه جدید روی پیوند زیر بزنید:</p><p><a href="${safeUrl}">تغییر گذرواژه</a></p><p>اگر این درخواست را شما ثبت نکرده‌اید، این ایمیل را نادیده بگیرید.</p></div>`,
+        });
+      },
       autoSignIn:false,
       disableSignUp:false,
       minPasswordLength:12,
       maxPasswordLength:128,
+    },
+    emailVerification:{
+      expiresIn:3600,
+      autoSignInAfterVerification:false,
+      sendVerificationEmail:async({user,url})=>{
+        if(!env.EMAIL) throw new Error("Cloudflare Email Service binding is unavailable");
+        const safeUrl=escapeHtml(url);
+        await env.EMAIL.send({
+          from:"FARASOO <no-reply@notify.farasoo.cv>",
+          to:user.email,
+          subject:"تأیید نشانی ایمیل در FARASOO",
+          text:`برای تأیید ایمیل خود، این پیوند را باز کنید: ${url}\n\nاگر شما در FARASOO ثبت‌نام نکرده‌اید، این پیام را نادیده بگیرید.`,
+          html:`<div dir="rtl" style="font-family:Arial,sans-serif;line-height:2"><h2>تأیید ایمیل FARASOO</h2><p>برای تأیید نشانی ایمیل خود روی پیوند زیر بزنید:</p><p><a href="${safeUrl}">تأیید ایمیل</a></p><p>این پیوند تا یک ساعت معتبر است. اگر شما ثبت‌نام نکرده‌اید، ایمیل را نادیده بگیرید.</p></div>`,
+        });
+      },
     },
     user:{
       additionalFields:{
