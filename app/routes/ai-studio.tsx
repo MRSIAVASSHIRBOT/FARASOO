@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Route } from "./+types/ai-studio";
 import { createSocialMetadata } from "../lib/seo";
+import "./ai-studio.css";
 
 const title = "FARASOO AI Studio | استودیوی هوش مصنوعی فراسو";
 const description = "محیط آزمایشی گفت‌وگوی چندمدلی فراسو؛ پیش‌نمایش رابط کاربری بدون اتصال به سرویس خارجی.";
