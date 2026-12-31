@@ -44,6 +44,7 @@ export function isAuthReady(env:AuthEnv):boolean {
     && env.AUTH_EMAIL_FROM.includes("@");
 }
 
+// Build an auth instance per request; Cloudflare bindings are request-scoped.
 export function createAuth(env:AuthEnv,allowSignUp=false) {
   if(!env.PRIVATE_DB) throw new Error("Private auth database is unavailable");
   if(!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length<32) throw new Error("Auth secret is not configured");
