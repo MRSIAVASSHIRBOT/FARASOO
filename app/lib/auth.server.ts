@@ -39,6 +39,7 @@ export function isAuthReady(env:AuthEnv):boolean {
     && typeof env.BETTER_AUTH_SECRET==="string"
     && env.BETTER_AUTH_SECRET.length>=32
     && Boolean(env.EMAIL)
+    && env.AUTH_EMAIL_VERIFIED==="true"
     && typeof env.AUTH_EMAIL_FROM==="string"
     && env.AUTH_EMAIL_FROM.includes("@");
 }
