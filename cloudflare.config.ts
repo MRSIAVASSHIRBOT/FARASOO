@@ -4,7 +4,9 @@ import * as entrypoint from "./workers/app.ts" with { type: "cf-worker" };
 export default defineConfig(({ mode }) => {
   const localDevelopment = mode === "development" || mode === "test";
   const databaseId = process.env.FRASO_D1_DATABASE_ID;
-  const privateDatabaseId = process.env.FRASO_PRIVATE_D1_DATABASE_ID;
+  // Dedicated private D1 for authentication and encrypted provider credentials.
+  // This database is separate from the public editorial DB by design.
+  const privateDatabaseId = "9e790ac3-5159-4883-a1ef-70dcfd6ddbeb";
 
   // Local development gets an isolated local D1 binding.
   // Production is deliberately unbound until an existing database ID is
