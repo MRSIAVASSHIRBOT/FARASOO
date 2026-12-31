@@ -14,7 +14,11 @@ describe("fixed provider HTTP adapters",()=>{
   expect(calledUrl).toContain("generativelanguage.googleapis.com");
   expect(calledUrl).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent");
  });
- it("lists only generative Google models",async()=>{\n  const models=await listProviderModels("google","google-test-secret",async()=>jsonResponse({models:[{name:"models/gemini-1",displayName:"Gemini One",supportedGenerationMethods:["generateContent"]},{name:"models/embed-1",supportedGenerationMethods:["embedContent"]}]}));\n  expect(models).toEqual([{id:"gemini-1",name:"Gemini One"}]);\n });\n it("maps OpenAI-compatible response and usage to plain text",async()=>{
+ it("lists only generative Google models",async()=>{
+  const models=await listProviderModels("google","google-test-secret",async()=>jsonResponse({models:[{name:"models/gemini-1",displayName:"Gemini One",supportedGenerationMethods:["generateContent"]},{name:"models/embed-1",supportedGenerationMethods:["embedContent"]}]}));
+  expect(models).toEqual([{id:"gemini-1",name:"Gemini One"}]);
+ });
+ it("maps OpenAI-compatible response and usage to plain text",async()=>{
   const result=await requestProviderChat({providerKey:"deepseek",credential:"sk-test-secret",modelId:"deepseek-chat",messages:[{role:"user",content:"سلام"}]},async(input,init)=>{
    expect(String(input)).toBe("https://api.deepseek.com/chat/completions");
    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer sk-test-secret");
