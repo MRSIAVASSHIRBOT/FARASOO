@@ -19,7 +19,7 @@ export type PrivateVaultD1 = Pick<D1Database,"prepare">;
 function assertOwner(owner:string){if(typeof owner!=="string"||owner.length<1||owner.length>128)throw new TypeError("Invalid owner identity");}
 function assertProvider(key:string):asserts key is ProviderKey {if(!Object.prototype.hasOwnProperty.call(PROVIDERS,key))throw new TypeError("Unsupported provider");}
 function displayName(value:string){const v=value.trim();if(!v||v.length>80||/[\u0000-\u001f\u007f]/.test(v))throw new TypeError("Invalid connection name");return v;}
-function modelId(value:string|null|undefined):string|null {if(value==null||value==="")return null;if(typeof value!=="string"||!/^[A-Za-z0-9._:/-]{1,160}$/.test(value))throw new TypeError("Invalid model identifier");return value;}
+function modelId(value:string|null|undefined):string|null {if(value==null||value==="")return null;if(typeof value!=="string"||!/^[A-Za-z0-9._:-]{1,160}$/.test(value))throw new TypeError("Invalid model identifier");return value;}
 function summary(row:ConnectionRow):ProviderConnectionSummary{return {id:row.id,providerKey:row.providerKey,providerName:PROVIDERS[row.providerKey].name,displayName:row.displayName,defaultModel:row.defaultModel,status:row.status,lastTestAt:row.lastTestAt,createdAt:row.createdAt,updatedAt:row.updatedAt};}
 function envelope(row:ConnectionRow):CredentialEnvelopeV1{return {version:1,keyId:row.keyId,ciphertext:row.credentialCiphertext,nonce:row.credentialNonce,wrappedDek:row.wrappedDek,wrapNonce:row.wrapNonce};}
 export async function createProviderConnection(input:{
