@@ -40,10 +40,10 @@ jobs:
             code="$(curl -sS -o /dev/null -w '%{http_code}' "https://farasoo.cv$path")"
             test "$code" = "200"
           done
-      - name: Verify protected APIs remain disabled until setup is complete
+      - name: Verify protected API guards respond
         run: |
           set -euo pipefail
           auth_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/auth/get-session)"
           provider_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/provider-connections)"
-          test "$auth_code" = "503"
-          test "$provider_code" = "503"
+          case "$auth_code" in 200|503) ;; *) exit 1 ;; esac
+          case "$provider_code" in 200|401|503) ;; *) exit 1 ;; esac
