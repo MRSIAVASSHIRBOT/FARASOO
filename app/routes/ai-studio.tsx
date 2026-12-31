@@ -106,7 +106,6 @@ export default function AiStudio(){
 
  const active=sessions.find(s=>s.id===activeId)||sessions[0];
  const selectedConnection=connections.find(c=>c.id===selectedConnectionId)||null;
- const selectedModel=models.find(m=>m.id===selectedModelId)||null;
 
  function newChat(){
   const next=createSession();setSessions(current=>[next,...current]);setActiveId(next.id);setDraft("");
