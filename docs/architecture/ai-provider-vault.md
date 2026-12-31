@@ -65,3 +65,15 @@ The imported `/mr-siavash-ai/ai-workspace.html` currently contains experimental 
 ## Eligibility and provider terms
 
 The application must not bypass a provider's minimum-age, identity, geographic, billing, or other eligibility requirements. Before a provider adapter is offered, review that provider's current official terms and API policy. The site must make clear that users are responsible for complying with the provider's requirements. Do not collect identity documents or unnecessary age data merely to enable API connections.
+
+## Current code checkpoint
+
+The branch now contains an isolated server-only primitive at `app/lib/credential-vault.server.ts`:
+
+- AES-256-GCM encryption with a fresh 256-bit DEK per credential.
+- The DEK is wrapped with a 256-bit master key supplied only by Worker secret configuration.
+- 96-bit random nonces and 128-bit authentication tags are used for both encryption layers.
+- Authenticated additional data binds ciphertext and wrapped DEK to the owner ID, connection ID, provider key, and purpose.
+- Temporary raw key and plaintext byte buffers are cleared in `finally` blocks where possible.
+
+This is a cryptographic primitive only. It is not connected to a database, authentication route, credential form, provider adapter, or inference endpoint. A key ring, key rotation/re-encryption workflow, schema, repository, audit events, and runtime integration tests are still required. Unit tests have been added but are not yet verified by a successful CI run. Do not treat the module as production-ready or accept real credentials until those gates pass.
