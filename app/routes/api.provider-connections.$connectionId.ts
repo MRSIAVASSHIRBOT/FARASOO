@@ -15,6 +15,8 @@ export async function loader({request,context,params}:Route.LoaderArgs) {
   return connection?apiJson({connection}):apiJson({error:"اتصال پیدا نشد."},404);
 }
 export async function action({request,context,params}:Route.ActionArgs) {
+  const connectionId=params.connectionId;
+  if(!connectionId) return apiJson({error:"اتصال پیدا نشد."},404);
   if(!isSameOriginMutation(request)) return apiJson({error:"درخواست نامعتبر است."},403);
   const {env}=context.get(cloudflareContext);
   const gate=await requireProviderAccess(request,env);
