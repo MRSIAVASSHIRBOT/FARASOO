@@ -22,6 +22,7 @@ export default function AccountPage(){
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [messageKind,setMessageKind]=useState<"error"|"success">("success");
+ const [verificationPending,setVerificationPending]=useState(false);
  async function refreshSession(){
   try{
    const response=await fetch("/api/auth/get-session",{credentials:"same-origin",headers:{accept:"application/json"}});
@@ -43,11 +44,25 @@ export default function AccountPage(){
    if(!response.ok){setMessage(data.message||data.error||(mode==="sign-up"?"ثبت‌نام انجام نشد.":"ورود انجام نشد."));setMessageKind("error");return;}
    setPassword("");
    if(mode==="sign-up"){
-    setMessage("حساب شما ساخته شد. اکنون با ایمیل و گذرواژه وارد شوید.");setMessageKind("success");setMode("sign-in");
+    setMode("sign-in");setVerificationPending(true);
+    const verifyResponse=await fetch("/api/auth/send-verification-email",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json",accept:"application/json"},body:JSON.stringify({email,callbackURL:"https://farasoo.cv/account"})});
+    if(verifyResponse.ok){setMessage("حساب ساخته شد. درخواست ارسال لینک تأیید ایمیل ثبت شد؛ صندوق ورودی و هرزنامه را بررسی کنید. سپس وارد شوید.");setMessageKind("success");}
+    else{const verifyData=await verifyResponse.json().catch(()=>({})) as {message?:string;error?:string};setMessage("حساب ساخته شد، اما Cloudflare فعلاً ارسال به نشانی‌های تأییدنشده را محدود کرده است. می‌توانید وارد شوید؛ تأیید ایمیل و قابلیت‌های وابسته تا رفع محدودیت ارسال فعال نمی‌شوند. "+(verifyData.message||verifyData.error||""));setMessageKind("error");}
    }else{
     setMessage("ورود با موفقیت انجام شد.");setMessageKind("success");await refreshSession();
    }
   }catch{setMessage("ارتباط با سرویس حساب کاربری برقرار نشد.");setMessageKind("error");}
+  finally{setBusy(false);}
+ }
+ async function resendVerification(){
+  if(!email||busy)return;
+  setBusy(true);setMessage("");
+  try{
+   const response=await fetch("/api/auth/send-verification-email",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json",accept:"application/json"},body:JSON.stringify({email,callbackURL:"https://farasoo.cv/account"})});
+   const data=await response.json().catch(()=>({})) as {message?:string;error?:string};
+   if(!response.ok){setMessage(data.message||data.error||"ارسال ایمیل تأیید ممکن نشد. محدودیت ارسال ایمیل Cloudflare را بررسی کنید.");setMessageKind("error");}
+   else{setMessage("درخواست ارسال ایمیل تأیید ثبت شد. صندوق ورودی و پوشهٔ هرزنامه را بررسی کنید.");setMessageKind("success");}
+  }catch{setMessage("ارتباط با سرویس ارسال ایمیل برقرار نشد.");setMessageKind("error");}
   finally{setBusy(false);}
  }
  async function signOut(){
@@ -78,6 +93,7 @@ export default function AccountPage(){
     <button type="submit" disabled={busy}>{busy?"لطفاً صبر کنید…":mode==="sign-up"?"ساخت حساب":"ورود به حساب"}</button>
    </form>
    <p className="account-hint">گذرواژه باید حداقل ۱۲ نویسه داشته باشد. از گذرواژه‌ای منحصربه‌فرد استفاده کنید.</p>
+   {verificationPending&&<button className="account-switch" type="button" disabled={busy||!email} onClick={()=>void resendVerification()}>ارسال دوبارهٔ ایمیل تأیید</button>}
    <button className="account-switch" type="button" disabled={busy} onClick={()=>{setMode(mode==="sign-up"?"sign-in":"sign-up");setMessage("");setPassword("");}}>{mode==="sign-up"?"قبلاً حساب ساخته‌اید؟ ورود":"حساب ندارید؟ ثبت‌نام کنید"}</button>
   </section>}
   {message&&<p className={"account-status "+(messageKind==="error"?"account-error":"account-success")} role="status">{message}</p>}
