@@ -1,8 +1,21 @@
-# Fraso release readiness
+# FARASOO release readiness
 
-Last verified: 2026-12-23  
-Target source branch: `main`
-- The main-branch deployment was confirmed successful in Cloudflare Workers Builds on 2026-12-20.
+Last verified: 2027-01-01
+
+## Current implementation snapshot — 2027-01-01
+
+- The canonical production site is `https://farasoo.cv`, served by Worker `mr-siavash-www-ai`.
+- The dedicated private D1 database `farasoo-private-auth-vault` is provisioned and bound as `PRIVATE_DB`. It is separate from the public editorial D1.
+- The private D1 schema now includes Better Auth tables, the encrypted provider-credential vault, usage/audit records, Better Auth rate limits, and per-user provider API rate limits. Migrations 0003–0005 have been applied and the schema was re-read.
+- Better Auth 1.7.32, owner-scoped provider connection APIs, server-side model discovery/tests, the authenticated chat proxy, the account sign-in page, and the live AI Studio interface are merged into `main` (PRs #23, #24 and #26).
+- The latest merged source passed GitHub Verify (run 53040872232).
+- **These merged changes are not yet deployed to the Production Worker.** The active Worker version is still `f302a363-fe44-41a7-9d2a-f8015ab52eea`, created before PRs #23–#26. Do not describe the new account/API UI as live.
+- Public registration is disabled. The server requires a trusted age-verification integration to set `adultEligibilityVerifiedAt`; the former self-attestation registration route was removed. No age-verification provider is connected.
+- Authentication and provider APIs remain guarded until a transactional email sender is configured and delivery-tested, `AUTH_ENABLED` and `AUTH_EMAIL_VERIFIED` are deliberately enabled, and the Worker secrets `BETTER_AUTH_SECRET` and `CREDENTIAL_MASTER_KEY` are installed.
+- No live provider credentials have been supplied or tested. No real inference request has been verified. The vault code and endpoints are present in source, but no customer key can be accepted while the guard is closed.
+- A guarded Production deploy workflow is prepared. It requires the GitHub Actions repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` and repository secret `CLOUDFLARE_API_TOKEN`. Never paste the token into chat. The workflow runs the full check suite, deploys, then smoke-tests public routes and protected API guard responses.
+
+## Production deployment
 
 ## Production deployment
 
