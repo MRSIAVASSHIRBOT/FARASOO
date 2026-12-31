@@ -52,7 +52,7 @@ export async function listProviderModels(providerKey: ProviderKey, credential: s
     const model = record(item);
     if (!model) return [];
     if (provider.protocol === "google") {
-      const name = typeof model.name === "string" ? model.name.replace(/^models\\//, "") : "";
+      const name = typeof model.name === "string" ? model.name.replace(/^models\//, "") : "";
       const methods = Array.isArray(model.supportedGenerationMethods) ? model.supportedGenerationMethods : [];
       if (!name || !methods.includes("generateContent")) return [];
       return [{id:name,name:typeof model.displayName === "string" ? model.displayName : name}];
