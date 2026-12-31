@@ -73,3 +73,17 @@ export async function recordProviderConnectionTest(input:{db:PrivateVaultD1;owne
  const result=await input.db.prepare("UPDATE provider_connections SET status = ?, lastTestAt = ?, updatedAt = ? WHERE id = ? AND ownerUserId = ?").bind(status,now,now,input.connectionId,input.ownerUserId).run();
  return (result.meta?.changes??0)>0;
 }
+
+export async function recordProviderUsageEvent(input:{
+ db:PrivateVaultD1;ownerUserId:string;connectionId:string|null;providerKey:ProviderKey;modelId:string;
+ inputTokens:number;outputTokens:number;status:"success"|"error"|"rejected";durationMs:number;
+}):Promise<void>{
+ assertOwner(input.ownerUserId);
+ if(input.connectionId!==null&&!/^[A-Za-z0-9_-]{1,128}$/.test(input.connectionId))throw new TypeError("Invalid connection id");
+ assertProvider(input.providerKey);
+ if(!/^[A-Za-z0-9._:-]{1,160}$/.test(input.modelId))throw new TypeError("Invalid model identifier");
+ const safeTokens=(n:number)=>Number.isInteger(n)&&n>=0&&n<=10_000_000?n:0;
+ const duration=Number.isInteger(input.durationMs)&&input.durationMs>=0&&input.durationMs<=300_000?input.durationMs:0;
+ await input.db.prepare("INSERT INTO provider_usage_events (id,ownerUserId,connectionId,providerKey,modelId,inputTokens,outputTokens,status,durationMs,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?)")
+  .bind(crypto.randomUUID(),input.ownerUserId,input.connectionId,input.providerKey,input.modelId,safeTokens(input.inputTokens),safeTokens(input.outputTokens),input.status,duration,new Date().toISOString()).run();
+}
