@@ -12,6 +12,7 @@ export type CloudflareRuntimeContext = {
     AUTH_ENABLED?: string;
     AUTH_BASE_URL?: string;
     AUTH_EMAIL_FROM?: string;
+    AUTH_EMAIL_VERIFIED?: string;
     EMAIL?: { send(message: { from: string; to: string; subject: string; html: string; text: string }): Promise<{ messageId: string }> };
   };
   ctx: ExecutionContext;
