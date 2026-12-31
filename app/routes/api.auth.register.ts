@@ -49,7 +49,7 @@ export async function action({request,context}:Route.ActionArgs) {
   if(name.length<1||name.length>80||/[\u0000-\u001f\u007f]/.test(name)) return json({error:"نام واردشده معتبر نیست."},400);
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"نشانی ایمیل معتبر نیست."},400);
   if(password.length<12||password.length>128) return json({error:"گذرواژه باید بین ۱۲ تا ۱۲۸ نویسه باشد."},400);
-  if(data.adultConfirmed!==true||data.termsAccepted!==true) return json({error:"برای ثبت‌نام باید تأیید کنید که ۱۸ سال یا بیشتر دارید و شرایط استفاده را پذیرفته‌اید."},400);
+  if(data.adultConfirmed!==true||data.termsAccepted!==true) return json({error:"برای ثبت‌نام باید خوداظهاری کنید که ۱۸ سال یا بیشتر دارید و شرایط استفاده را پذیرفته‌اید."},400);
   const headers=new Headers();
   for(const key of ["accept","origin","user-agent","cf-connecting-ip"]) {
     const value=request.headers.get(key);
