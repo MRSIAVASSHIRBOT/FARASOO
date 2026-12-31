@@ -9,19 +9,19 @@
 
 The Workspace repository already enforces \`owner_user_id\` in every list, read, update and delete query. It deliberately does not decide who the caller is. A verified server-side identity is required before that repository can be exposed through a route.
 
-The application currently has no authentication endpoint, no production D1 database, no application domain, no email-delivery provider and no Worker authentication secret. Activating registration before these pieces exist would create an incomplete identity flow and could misrepresent account security.
+The application currently has no authentication endpoint, no dedicated private D1 database, no canonical application domain, no email-delivery provider and no Worker authentication secret. A separate Production D1 database already serves public editorial and academy content; it must not be reused for authentication tables, sessions, private Workspace documents or API credentials. Activating registration before these pieces exist would create an incomplete identity flow and could misrepresent account security.
 
 ## Decision
 
 ### Authentication framework
 
-Use **Better Auth 1.7.31** as the current stable baseline (released 2026-12-18). Pin the exact version when implementation begins; do not use the 1.8 beta line. Reconfirm the release and migration behavior at installation time.
+Use **Better Auth 1.7.32** as the current stable baseline (released 2026-12-23; checked 2026-12-31). Pin the exact version; do not use the 1.8 beta line. Reconfirm the release and migration behavior immediately before installation. Review the 1.7.32 migration notes, including email-OTP sign-in API changes and adapter delete semantics, before enabling any affected feature.
 
 Better Auth is preferred over a hand-built password/session system. It also provides native Cloudflare D1 support, so a separate third-party Cloudflare adapter is not required for the initial D1-backed account model.
 
 ### Database
 
-Use the existing Worker D1 binding directly with Better Auth's native D1 support. Keep the authentication tables and private workspace documents in one explicitly provisioned D1 database initially; do not introduce a second database or a KV session store before there is a measured need.
+Provision a **dedicated private D1 database** for authentication tables and private Workspace documents. Bind it separately from the public editorial D1 (for example, `PRIVATE_DB`); never repurpose the existing `DB` binding that serves public articles and academy content. Better Auth's native D1 support can use this dedicated binding directly. Do not introduce a KV session store before there is a measured need. Keep provider API credentials in a separate encrypted credential table within this private database only after the envelope-encryption design and tests are ready.
 
 **Object storage is out of scope.** The product does not currently need user file uploads or media attachments, so do not enable or provision Cloudflare R2. Keep the first account/workspace release text-only and store bounded documents in D1. Revisit object storage only if a concrete file-upload requirement appears.
 
@@ -109,5 +109,5 @@ Until these gates pass, public registration and login are not enabled. The curre
 - Better Auth email verification: https://better-auth.com/docs/concepts/email
 - Better Auth security controls: https://better-auth.com/docs/reference/security
 - Better Auth Cloudflare guide: https://better-auth.com/docs/guides/cloudflare
-- Better Auth changelog (stable v1.7.31, 2026-12-18): https://better-auth.com/changelog
+- Better Auth changelog (stable v1.7.32, 2026-12-23): https://better-auth.com/changelog
 - Better Auth D1 support announcement: https://better-auth.com/blog/1-5

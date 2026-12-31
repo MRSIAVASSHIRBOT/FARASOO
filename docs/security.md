@@ -89,3 +89,5 @@ The selected implementation baseline is recorded in [ADR-0001](architecture/deci
 - فضای کار محلی برای رمز عبور، توکن، کلید API، اطلاعات مالی یا دادهٔ حساس طراحی نشده است.
 - در صورت خراب بودن ساختار ذخیره‌شده، برنامه نباید بدون تأیید کاربر آن را با دفتر خالی جایگزین کند.
 - همگام‌سازی ابری و حساب کاربری تا زمان احراز هویت امن، D1 Production مستقل، سیاست نگهداری/حذف داده و مسیر بازیابی حساب فعال نخواهد شد.
+
+- The Worker configuration keeps public editorial data on `DB` and defines a separate `PRIVATE_DB` binding for identity/private Workspace data. Local development creates an isolated local D1 binding for each. Remote `PRIVATE_DB` remains intentionally unbound until `FRASO_PRIVATE_D1_DATABASE_ID` points to a separately provisioned private database. Never set it to the public editorial database ID.
