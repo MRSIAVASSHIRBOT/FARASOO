@@ -4,6 +4,7 @@ import * as entrypoint from "./workers/app.ts" with { type: "cf-worker" };
 export default defineConfig(({ mode }) => {
   const localDevelopment = mode === "development" || mode === "test";
   const databaseId = process.env.FRASO_D1_DATABASE_ID;
+  const privateDatabaseId = process.env.FRASO_PRIVATE_D1_DATABASE_ID;
 
   // Local development gets an isolated local D1 binding.
   // Production is deliberately unbound until an existing database ID is
@@ -18,6 +19,21 @@ export default defineConfig(({ mode }) => {
       ? bindings.d1({
           id: databaseId,
           name: "fraso-editorial-db",
+        })
+      : undefined;
+
+  // Private identity/workspace data must never share the public editorial DB.
+  // Local development gets its own isolated local D1; remote environments stay
+  // unbound until a dedicated private database ID is explicitly provisioned.
+  const privateDatabaseBinding = localDevelopment
+    ? bindings.d1({
+        name: "fraso-private-db",
+        dev: { remote: false },
+      })
+    : privateDatabaseId
+      ? bindings.d1({
+          id: privateDatabaseId,
+          name: "fraso-private-db",
         })
       : undefined;
 
@@ -43,6 +59,7 @@ export default defineConfig(({ mode }) => {
       env: {
         GATEWAY: bindings.worker({ worker: "mr-siavash-ai-gateway" }),
         ...(databaseBinding ? { DB: databaseBinding } : {}),
+        ...(privateDatabaseBinding ? { PRIVATE_DB: privateDatabaseBinding } : {}),
       },
     },
   };
