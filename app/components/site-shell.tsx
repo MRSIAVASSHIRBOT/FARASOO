@@ -11,6 +11,7 @@ const navItems: NavigationItem[] = [
   { to: "/projects", label: "پروژه‌ها", end: false },
   { to: "/news", label: "خبر و مقاله", end: false },
   { to: "/workspace", label: "فضای کار", end: false },
+  { to: "/ai-studio", label: "AI Studio", end: false },
   { to: "/search", label: "جست‌وجو", end: false },
   { to: "/about", label: "درباره", end: false },
   { to: "/telegram", label: "ربات تلگرام", end: false },
@@ -22,7 +23,7 @@ const navGroups: { title: string; items: NavigationItem[] }[] = [
       { to: "/learn", label: "مسیرهای یادگیری" },
       navItems[2],
     ] },
-  { title: "محیط‌ها و ابزارها", items: [navItems[5], navItems[6], { to: "/tools", label: "ابزارها" }, { to: "/studio", label: "استودیوی دیجیتال" }, { to: "/content", label: "مرکز محتوا" }, { to: "/json-workbench", label: "کارگاه JSON" }, { to: "/subtitle-studio", label: "استودیوی زیرنویس" }, navItems[8]] },
+  { title: "محیط‌ها و ابزارها", items: [navItems[5], navItems[6], navItems[7], { to: "/tools", label: "ابزارها" }, { to: "/studio", label: "استودیوی دیجیتال" }, { to: "/content", label: "مرکز محتوا" }, { to: "/json-workbench", label: "کارگاه JSON" }, { to: "/subtitle-studio", label: "استودیوی زیرنویس" }, navItems[9]] },
   { title: "دانش و پژوهش", items: [
       { to: "/agent", label: "رابط عامل‌های هوشمند" },
       { to: "/knowledge", label: "دانش‌نامه" },
