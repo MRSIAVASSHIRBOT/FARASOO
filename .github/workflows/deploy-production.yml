@@ -32,7 +32,7 @@ jobs:
       - name: Build, typecheck and test
         run: npm run check
       - name: Deploy Worker
-        run: npm run deploy
+        run: npm run deploy -- --force
       - name: Smoke test public routes
         run: |
           set -euo pipefail
