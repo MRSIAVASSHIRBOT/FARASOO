@@ -15,8 +15,7 @@ function escapeHtml(value:string):string {
   return value.replace(/[&<>"']/g,(char)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char));
 }
 export function isAuthReady(env:AuthEnv):boolean {
-  return env.AUTH_ENABLED==="true"
-    && Boolean(env.PRIVATE_DB)
+  return Boolean(env.PRIVATE_DB)
     && typeof env.BETTER_AUTH_SECRET==="string"
     && env.BETTER_AUTH_SECRET.length>=32;
 }
