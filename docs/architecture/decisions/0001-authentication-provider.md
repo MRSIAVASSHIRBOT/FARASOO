@@ -15,7 +15,7 @@ The application currently has no authentication endpoint, no production D1 datab
 
 ### Authentication framework
 
-Use **Better Auth 1.7.31** as the current stable baseline (released 2026-12-18). Pin the exact version when implementation begins; do not use the 1.8 beta line. Reconfirm the release and migration behavior at installation time.
+Use **Better Auth 1.7.32** as the current stable baseline (released 2026-12-23; verified against the official changelog on 2026-12-31). Pin the exact version; do not use the 1.8 beta line. Reconfirm the release and migration behavior immediately before installation. The 1.7.32 release includes two action-required compatibility notes: email-OTP flows must use `signIn.emailOtp` rather than relying on `verifyEmail` to sign in, and adapter deletion with an empty `where` must use `deleteMany` instead.
 
 Better Auth is preferred over a hand-built password/session system. It also provides native Cloudflare D1 support, so a separate third-party Cloudflare adapter is not required for the initial D1-backed account model.
 
