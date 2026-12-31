@@ -5,7 +5,11 @@
  */
 import { decryptProviderCredential, encryptProviderCredential, type CredentialEnvelopeV1 } from "./credential-vault.server";
 import { PROVIDERS, type ProviderKey } from "./provider-adapters.server";
-type ConnectionSummaryRow = {\n  id:string; providerKey:ProviderKey; displayName:string; defaultModel:string|null;\n  status:"active"|"disabled"|"needs_reauth"; lastTestAt:string|null; createdAt:string; updatedAt:string;\n};\ntype ConnectionRow = {
+type ConnectionSummaryRow = {
+  id:string; providerKey:ProviderKey; displayName:string; defaultModel:string|null;
+  status:"active"|"disabled"|"needs_reauth"; lastTestAt:string|null; createdAt:string; updatedAt:string;
+};
+type ConnectionRow = {
   id:string; ownerUserId:string; providerKey:ProviderKey; displayName:string; keyId:string;
   credentialCiphertext:string; credentialNonce:string; wrappedDek:string; wrapNonce:string;
   defaultModel:string|null; status:"active"|"disabled"|"needs_reauth"; lastTestAt:string|null;
@@ -36,8 +40,8 @@ export async function createProviderConnection(input:{
 }
 export async function listProviderConnections(db:PrivateVaultD1,ownerUserId:string):Promise<ProviderConnectionSummary[]>{
  assertOwner(ownerUserId);
- const result=await db.prepare("SELECT id,ownerUserId,providerKey,displayName,keyId,credentialCiphertext,credentialNonce,wrappedDek,wrapNonce,defaultModel,status,lastTestAt,createdAt,updatedAt FROM provider_connections WHERE ownerUserId = ? ORDER BY updatedAt DESC")
- .bind(ownerUserId).all<ConnectionRow>();
+ const result=await db.prepare("SELECT id,providerKey,displayName,defaultModel,status,lastTestAt,createdAt,updatedAt FROM provider_connections WHERE ownerUserId = ? ORDER BY updatedAt DESC")
+ .bind(ownerUserId).all<ConnectionSummaryRow>();
  return result.results.map(summary);
 }
 export async function decryptOwnedProviderCredential(input:{
