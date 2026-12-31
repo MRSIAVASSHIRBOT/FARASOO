@@ -1,0 +1,49 @@
+name: Deploy FARASOO Production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: farasoo-production-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+      FRASO_D1_DATABASE_ID: 068ba2ba-73ed-4cd7-8a24-ccb11f0fbe18
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Require deployment credential
+        run: test -n "$CLOUDFLARE_API_TOKEN"
+      - name: Install dependencies
+        run: npm ci
+      - name: Build, typecheck and test
+        run: npm run check
+      - name: Deploy Worker
+        run: npm run deploy
+      - name: Smoke test public routes
+        run: |
+          set -euo pipefail
+          for path in / /ai-studio /account; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' "https://farasoo.cv$path")"
+            test "$code" = "200"
+          done
+      - name: Verify protected APIs remain disabled until setup is complete
+        run: |
+          set -euo pipefail
+          auth_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/auth/get-session)"
+          provider_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/provider-connections)"
+          test "$auth_code" = "503"
+          test "$provider_code" = "503"
