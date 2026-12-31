@@ -109,6 +109,23 @@ The Worker is deployed, but the following product capabilities must remain disab
 
 Never enable sign-up with a fake email sender or a client-trusted owner ID.
 
+ 
+## Multi-provider AI credential-vault gates
+
+The multi-provider design is documented in [AI provider vault architecture](architecture/ai-provider-vault.md). It is not a live feature. Before accepting provider credentials or enabling server-mediated inference, all of the following must pass:
+
+1. Consumer authentication is deployed and verified in the React Router 8 Worker runtime.
+2. A dedicated private D1 database is provisioned for authentication and private user data; the public editorial D1 is not reused.
+3. A dedicated encryption key is configured as a Worker secret, with envelope encryption, key identifiers, rotation and deletion tests.
+4. Owner-scoped connection CRUD and connection-test endpoints pass anonymous-access and cross-user isolation tests.
+5. The provider registry uses fixed reviewed HTTPS adapters; arbitrary URL proxying and user-controlled egress destinations are prohibited.
+6. CSRF/origin validation, request bounds, rate limits, timeouts, quotas, audit redaction and streaming cancellation tests pass.
+7. Provider-specific data handling, terms, eligibility and privacy notices are reviewed before an adapter is enabled.
+8. Credentials are never exposed in browser storage, logs, telemetry, URLs or response payloads.
+
+The existing browser-direct BYOK experiment is not equivalent to this server-side vault and must remain clearly labeled as experimental. Do not migrate its encrypted browser records to the server automatically or silently.
+
+
 ## Repository integration and verification
 
 - Platform foundation and imported MR_SIAVASH_AI sub-app: [PR #1](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_WWW_AI/pull/1), merged into `main`.
