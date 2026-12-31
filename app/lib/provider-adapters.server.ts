@@ -7,13 +7,13 @@ export type ChatRole = "system" | "user" | "assistant";
 export type ChatMessage = { role: ChatRole; content: string };
 type ProviderDefinition = {
   key: ProviderKey; name: string; origin: string; modelsPath: string; chatPath: string;
-  authHeader: string; authPrefix?: string; protocol: "openai" | "anthropic" | "google";
+  authHeader: string; authPrefix?: string; protocol: "openai" | "anthropic" | "google"; maxTokensField?: "max_tokens" | "max_completion_tokens";
 };
 export const PROVIDERS: Record<ProviderKey, ProviderDefinition> = {
-  openai: { key:"openai", name:"OpenAI", origin:"https://api.openai.com", modelsPath:"/v1/models", chatPath:"/v1/chat/completions", authHeader:"Authorization", authPrefix:"Bearer ", protocol:"openai" },
+  openai: { key:"openai", name:"OpenAI", origin:"https://api.openai.com", modelsPath:"/v1/models", chatPath:"/v1/chat/completions", authHeader:"Authorization", authPrefix:"Bearer ", protocol:"openai", maxTokensField:"max_completion_tokens" },
   anthropic: { key:"anthropic", name:"Anthropic", origin:"https://api.anthropic.com", modelsPath:"/v1/models", chatPath:"/v1/messages", authHeader:"x-api-key", protocol:"anthropic" },
   google: { key:"google", name:"Google", origin:"https://generativelanguage.googleapis.com", modelsPath:"/v1beta/models", chatPath:"/v1beta/models", authHeader:"x-goog-api-key", protocol:"google" },
-  deepseek: { key:"deepseek", name:"DeepSeek", origin:"https://api.deepseek.com", modelsPath:"/models", chatPath:"/chat/completions", authHeader:"Authorization", authPrefix:"Bearer ", protocol:"openai" },
+  deepseek: { key:"deepseek", name:"DeepSeek", origin:"https://api.deepseek.com", modelsPath:"/models", chatPath:"/chat/completions", authHeader:"Authorization", authPrefix:"Bearer ", protocol:"openai", maxTokensField:"max_tokens" },
 };
 const MAX_MODELS_RESPONSE_BYTES = 512 * 1024;
 const MAX_CHAT_RESPONSE_BYTES = 1024 * 1024;
@@ -119,7 +119,7 @@ export async function requestProviderChat(input: {
   headers.set("Content-Type","application/json");
   let body: Record<string, unknown>;
   if (provider.protocol === "openai") {
-    body = {model:input.modelId,messages:input.messages,max_tokens:maxOutputTokens,stream:false};
+    body = {model:input.modelId,messages:input.messages,[provider.maxTokensField || "max_tokens"]:maxOutputTokens,stream:false};
   } else if (provider.protocol === "anthropic") {
     const system = input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n\n");
     body = {model:input.modelId,max_tokens:maxOutputTokens,...(system?{system}:{}),messages:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}))};
