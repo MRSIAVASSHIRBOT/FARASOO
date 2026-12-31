@@ -1,6 +1,6 @@
 # AI Studio multi-provider API and credential-vault architecture
 
-- **Status:** Accepted design; implementation is gated on verified consumer identity and isolated private storage.
+- **Status:** Partially implemented in `main`; Production activation remains gated on verified adult eligibility, transactional email, Worker secrets, and deployment.
 - **Scope:** User-managed connections to multiple compatible AI providers, model selection, connection checks, and server-mediated inference.
 - **Non-goal:** A public arbitrary-URL proxy, shared project API keys, or browser-held production credentials.
 
@@ -66,14 +66,15 @@ The imported `/mr-siavash-ai/ai-workspace.html` currently contains experimental 
 
 The application must not bypass a provider's minimum-age, identity, geographic, billing, or other eligibility requirements. Before a provider adapter is offered, review that provider's current official terms and API policy. The site must make clear that users are responsible for complying with the provider's requirements. Do not collect identity documents or unnecessary age data merely to enable API connections.
 
-## Current code checkpoint
+## Current implementation checkpoint — 2027-01-01
 
-The branch now contains an isolated server-only primitive at `app/lib/credential-vault.server.ts`:
+- Better Auth 1.7.32 is integrated with the dedicated `PRIVATE_DB` binding. Public sign-up is disabled in the Better Auth handler.
+- The account page supports sign-in for existing accounts only. Registration remains paused until a trusted age-verification integration is connected. No browser-supplied owner ID, role, age timestamp, or terms version is trusted.
+- Provider API routes provide owner-scoped connection CRUD, provider model discovery, connection tests, and a server-side chat proxy for the reviewed provider allowlist.
+- Provider credentials use the server-only AES-256-GCM envelope-vault primitive. Raw credentials are submitted over same-origin HTTPS, are not written to browser storage, and are never returned by API routes.
+- The private D1 schema and migrations include `provider_connections`, `provider_usage_events`, `auth_audit_events`, `rateLimit`, and `provider_rate_limits`. Usage events contain token counts and latency, not prompts or credentials.
+- The AI Studio UI has replaced the mock responder with real API calls and hides credential forms until the authenticated adult account and vault guards pass.
+- Automated CI passed on the merged source, but no live provider key was used and no real inference request was performed.
+- Production is still on the earlier Worker version. Email sending, age verification, `BETTER_AUTH_SECRET`, and `CREDENTIAL_MASTER_KEY` are not configured; the new API routes therefore remain unavailable.
+- The current code does not implement key-ring rotation/re-encryption, provider-specific age verification, email delivery, or customer account provisioning. Those remain explicit launch gates.
 
-- AES-256-GCM encryption with a fresh 256-bit DEK per credential.
-- The DEK is wrapped with a 256-bit master key supplied only by Worker secret configuration.
-- 96-bit random nonces and 128-bit authentication tags are used for both encryption layers.
-- Authenticated additional data binds ciphertext and wrapped DEK to the owner ID, connection ID, provider key, and purpose.
-- Temporary raw key and plaintext byte buffers are cleared in `finally` blocks where possible.
-
-This is a cryptographic primitive only. It is not connected to a database, authentication route, credential form, provider adapter, or inference endpoint. A key ring, key rotation/re-encryption workflow, schema, repository, audit events, and runtime integration tests are still required. Automated CI verification completed successfully on 2026-12-31 in GitHub Actions run 53027688381: production build, performance budget, React Router type generation and TypeScript typecheck, 57 unit-test files (260 tests), and 3 local D1 integration-test files (22 tests) all passed. This verifies the current branch's build and test suite, not production credential handling or deployment. Do not treat the module as production-ready or accept real credentials until those gates pass.
