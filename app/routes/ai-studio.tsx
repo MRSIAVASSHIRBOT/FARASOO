@@ -91,13 +91,14 @@ export default function AiStudio(){
  useEffect(()=>{void refreshConnections();},[]);
 
  async function loadModels(connectionId:string){
-  if(!connectionId){setModels([]);setSelectedModelId("");return;}
+  setModels([]);setSelectedModelId("");
+  if(!connectionId)return;
   try{
    const response=await fetch("/api/provider-connections/"+encodeURIComponent(connectionId)+"/models",{credentials:"same-origin",headers:{accept:"application/json"}});
    if(!response.ok){setModels([]);setStatusMessage("دریافت فهرست مدل‌ها انجام نشد.");setStatusKind("error");return;}
    const data=await response.json() as {models:ProviderModel[];defaultModel:string|null};
    setModels(data.models||[]);
-   const selected=data.defaultModel||(data.models?.[0]?.id||"");
+   const selected=(data.defaultModel&&data.models?.some(m=>m.id===data.defaultModel)?data.defaultModel:"")||(data.models?.[0]?.id||"");
    setSelectedModelId(selected);
   }catch{setModels([]);setStatusMessage("ارتباط با فهرست مدل‌ها برقرار نشد.");setStatusKind("error");}
  }
