@@ -1,0 +1,115 @@
+/**
+ * Fixed provider allowlist and HTTP adapters for the FARASOO server runtime.
+ * Hosts and endpoint paths are constants: callers cannot supply arbitrary URLs.
+ */
+export type ProviderKey = "openai" | "anthropic" | "google" | "deepseek";
+export type ChatRole = "system" | "user" | "assistant";
+export type ChatMessage = { role: ChatRole; content: string };
+type ProviderDefinition = {
+  key: ProviderKey; name: string; origin: string; modelsPath: string; chatPath: string;
+  authHeader: string; authPrefix?: string; protocol: "openai" | "anthropic" | "google";
+};
+export const PROVIDERS: Record<ProviderKey, ProviderDefinition> = {
+  openai: { key:"openai", name:"OpenAI", origin:"https://api.openai.com", modelsPath:"/v1/models", chatPath:"/v1/chat/completions", authHeader:"Authorization", authPrefix:"Bearer ", protocol:"openai" },
+  anthropic: { key:"anthropic", name:"Anthropic", origin:"https://api.anthropic.com", modelsPath:"/v1/models", chatPath:"/v1/messages", authHeader:"x-api-key", protocol:"anthropic" },
+  google: { key:"google", name:"Google", origin:"https://generativelanguage.googleapis.com", modelsPath:"/v1beta/models", chatPath:"/v1beta/models", authHeader:"x-goog-api-key", protocol:"google" },
+  deepseek: { key:"deepseek", name:"DeepSeek", origin:"https://api.deepseek.com", modelsPath:"/models", chatPath:"/chat/completions", authHeader:"Authorization", authPrefix:"Bearer ", protocol:"openai" },
+};
+const MAX_MODELS_RESPONSE_BYTES = 512 * 1024;
+const MAX_CHAT_RESPONSE_BYTES = 1024 * 1024;
+function definition(key: string): ProviderDefinition {
+  if (!Object.prototype.hasOwnProperty.call(PROVIDERS, key)) throw new TypeError("Unsupported provider");
+  return PROVIDERS[key as ProviderKey];
+}
+function headersFor(provider: ProviderDefinition, credential: string): Headers {
+  const headers = new Headers({ Accept: "application/json" });
+  headers.set(provider.authHeader, (provider.authPrefix || "") + credential);
+  if (provider.protocol === "anthropic") headers.set("anthropic-version", "2023-06-01");
+  return headers;
+}
+async function readJson(response: Response, maxBytes: number): Promise<Record<string, unknown>> {
+  const length = Number(response.headers.get("content-length") || 0);
+  if (length > maxBytes) throw new Error("Provider response too large");
+  const raw = await response.text();
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) throw new Error("Provider response too large");
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid provider response");
+  return parsed as Record<string, unknown>;
+}
+function record(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+}
+export async function testProviderCredential(providerKey: ProviderKey, credential: string, fetcher: typeof fetch = fetch): Promise<{ok:true;modelsAvailable:number}|{ok:false;status:number}> {
+  const provider = definition(providerKey);
+  if (typeof credential !== "string" || credential.length < 8 || credential.length > 8192) throw new TypeError("Invalid provider credential");
+  try {
+    const response = await fetcher(provider.origin + provider.modelsPath, {
+      method:"GET", headers:headersFor(provider, credential), redirect:"error", signal:AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return {ok:false,status:response.status};
+    const payload = await readJson(response, MAX_MODELS_RESPONSE_BYTES);
+    const data = Array.isArray(payload.data) ? payload.data : Array.isArray(payload.models) ? payload.models : [];
+    return {ok:true,modelsAvailable:data.length};
+  } catch { return {ok:false,status:0}; }
+}
+function validateMessages(messages: ChatMessage[]): void {
+  if (!Array.isArray(messages) || messages.length < 1 || messages.length > 50) throw new RangeError("Message count is outside the supported range");
+  for (const message of messages) {
+    if (!message || !["system","user","assistant"].includes(message.role) || typeof message.content !== "string" || message.content.length < 1 || message.content.length > 32_000) {
+      throw new TypeError("Invalid chat message");
+    }
+  }
+}
+function openAiText(payload: Record<string, unknown>): string {
+  const choices = Array.isArray(payload.choices) ? payload.choices : [];
+  const message = record(record(choices[0])?.message);
+  const content = message?.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) return content.map((p)=>record(p)?.text).filter((v):v is string=>typeof v==="string").join("\n");
+  throw new Error("Provider returned no text");
+}
+function anthropicText(payload: Record<string, unknown>): string {
+  const content = Array.isArray(payload.content) ? payload.content : [];
+  const text = content.map((p)=>record(p)?.text).filter((v):v is string=>typeof v==="string").join("\n");
+  if (!text) throw new Error("Provider returned no text");
+  return text;
+}
+function googleText(payload: Record<string, unknown>): string {
+  const candidates = Array.isArray(payload.candidates) ? payload.candidates : [];
+  const parts = record(record(candidates[0])?.content)?.parts;
+  const text = (Array.isArray(parts) ? parts : []).map((p)=>record(p)?.text).filter((v):v is string=>typeof v==="string").join("\n");
+  if (!text) throw new Error("Provider returned no text");
+  return text;
+}
+export async function requestProviderChat(input: {
+  providerKey: ProviderKey; credential: string; modelId: string; messages: ChatMessage[]; maxOutputTokens?: number;
+}, fetcher: typeof fetch = fetch): Promise<{text:string;inputTokens?:number;outputTokens?:number}> {
+  const provider = definition(input.providerKey);
+  if (typeof input.credential !== "string" || input.credential.length < 8 || input.credential.length > 8192) throw new TypeError("Invalid provider credential");
+  if (typeof input.modelId !== "string" || !/^[A-Za-z0-9._:/-]{1,160}$/.test(input.modelId)) throw new TypeError("Invalid model identifier");
+  validateMessages(input.messages);
+  const maxOutputTokens = input.maxOutputTokens ?? 1024;
+  if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 1 || maxOutputTokens > 4096) throw new RangeError("Output token limit is outside the supported range");
+  let url = provider.origin + provider.chatPath;
+  const headers = headersFor(provider, input.credential);
+  headers.set("Content-Type","application/json");
+  let body: Record<string, unknown>;
+  if (provider.protocol === "openai") {
+    body = {model:input.modelId,messages:input.messages,max_tokens:maxOutputTokens,stream:false};
+  } else if (provider.protocol === "anthropic") {
+    const system = input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n\n");
+    body = {model:input.modelId,max_tokens:maxOutputTokens,...(system?{system}:{}),messages:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}))};
+  } else {
+    url += "/" + encodeURIComponent(input.modelId) + ":generateContent";
+    const system = input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n\n");
+    body = {...(system?{systemInstruction:{parts:[{text:system}]}}:{}),contents:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens}};
+  }
+  try {
+    const response = await fetcher(url,{method:"POST",headers,body:JSON.stringify(body),redirect:"error",signal:AbortSignal.timeout(30_000)});
+    if (!response.ok) throw new Error("Provider request failed");
+    const payload = await readJson(response,MAX_CHAT_RESPONSE_BYTES);
+    const text = provider.protocol==="openai" ? openAiText(payload) : provider.protocol==="anthropic" ? anthropicText(payload) : googleText(payload);
+    const usage = record(payload.usage);
+    return {text,...(typeof usage?.prompt_tokens==="number"?{inputTokens:usage.prompt_tokens}:{}),...(typeof usage?.completion_tokens==="number"?{outputTokens:usage.completion_tokens}:{})};
+  } catch { throw new Error("Provider request failed"); }
+}
