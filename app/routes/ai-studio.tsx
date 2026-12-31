@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import type { Route } from "./+types/ai-studio";
 import { createSocialMetadata } from "../lib/seo";
 
@@ -32,7 +32,7 @@ export default function AiStudio() {
   const [messages, setMessages] = useState<ChatMessage[]>([welcome]);
   const [nextId, setNextId] = useState(2);
 
-  function sendMessage(event: React.FormEvent<HTMLFormElement>) {
+  function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const content = draft.trim();
     if (!content) return;
