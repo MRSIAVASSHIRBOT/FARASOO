@@ -59,6 +59,20 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(integrationCss).toContain("--bg: #f3f7f4");
   });
 
+  it("applies the shared emerald shell after the standalone AI Academy bundle loads", async () => {
+    const [page, boot] = await Promise.all([
+      readFile(new URL("ai-academy/index.html", subAppRoot), "utf8"),
+      readFile(new URL("ai-academy/boot.js", subAppRoot), "utf8"),
+    ]);
+
+    expect(page).toContain('<body data-page="ai-academy">');
+    expect(page).toContain('class="ai-academy-context"');
+    expect(page).toContain('href="/academy"');
+    expect(boot).toContain("data.farasoAcademyTheme");
+    expect(boot).toContain('new DecompressionStream("gzip")');
+    expect(() => new Script(boot, { filename: "ai-academy/boot.js" })).not.toThrow();
+  });
+
   it("uses the hosted origin for the home page canonical and social preview URLs", async () => {
     const page = await readFile(new URL("index.html", subAppRoot), "utf8");
     expect(page).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/">`);
