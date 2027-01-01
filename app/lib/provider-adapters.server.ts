@@ -187,6 +187,7 @@ export async function streamProviderChat(input:{
   return new ReadableStream<Uint8Array>({
     async start(controller) {
       const processLine=(line:string)=>{
+        if(line.length>256*1024) throw new Error("Provider stream event exceeded the limit");
         if(!line.startsWith("data:")) return;
         const raw=line.slice(5).trim();
         if(!raw||raw==="[DONE]") return;
