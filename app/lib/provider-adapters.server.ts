@@ -195,7 +195,10 @@ export async function streamProviderChat(input:{
           const piece=record(payload.delta);
           if(payload.type==="content_block_delta"&&typeof piece?.text==="string")delta=piece.text;
           const usage=record(payload.usage);
+          const message=record(payload.message);
+          const startUsage=record(message?.usage);
           if(typeof usage?.input_tokens==="number")inputTokens=usage.input_tokens;
+          else if(payload.type==="message_start"&&typeof startUsage?.input_tokens==="number")inputTokens=startUsage.input_tokens;
           if(typeof usage?.output_tokens==="number")outputTokens=usage.output_tokens;
         } else {
           const candidates=Array.isArray(payload.candidates)?payload.candidates:[];
