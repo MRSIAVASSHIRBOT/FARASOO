@@ -13,7 +13,7 @@ describe("FARASOO AI Studio", () => {
     expect(markup).toContain("خروجی TXT");
     expect(markup).toContain("پاک‌کردن");
     expect(markup).toContain("حذف نشست");
-    expect(markup).toContain("نیازمند حساب بزرگسال");
+    expect(markup).toContain("نیازمند ورود و دسترسی");
   });
 
   it("does not expose an API key input before an eligible session is loaded", () => {
