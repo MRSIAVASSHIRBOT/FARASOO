@@ -39,15 +39,13 @@ export default defineConfig(({ mode }) => {
         })
       : undefined;
 
-  const gatewayBinding = localDevelopment
-    ? bindings.worker({ worker: "mr-siavash-ai-gateway" })
-    : {
-        // Preserve the existing production service binding metadata exactly.
-        // cf/config's typed Worker helper currently omits the legacy environment field.
-        type: "unsafe:service" as const,
-        service: "mr-siavash-ai-gateway",
-        environment: "production",
-      };
+  const gatewayBinding = bindings.worker({
+    // Cloudflare targets a named Worker environment using the
+    // <worker-name>-<environment-name> service name.
+    worker: localDevelopment
+      ? "mr-siavash-ai-gateway"
+      : "mr-siavash-ai-gateway-production",
+  });
 
   return {
     worker: {
