@@ -259,7 +259,7 @@ export default function AiStudio(){
    <div><span className="eyebrow">FARASOO / AI STUDIO</span><h1>یک فضا؛ <em>چند ارائه‌دهنده.</em></h1><p>اتصال امن مدل‌ها، انتخاب مدل و گفت‌وگوی واقعی در یک محیط.</p></div>
    <span className="ai-studio-pill"><i/> {authState==="signed-in"?"اتصال‌های حساب آمادهٔ بررسی":authState==="disabled"?"سرویس هنوز فعال نشده":"نیازمند ورود و دسترسی"}</span>
   </header>
-  <div style={{display:"flex",justifyContent:"flex-start",gap:8,flexWrap:"wrap",paddingTop:16}}><a className="ai-studio-button" href="/ai-studio/prompts">AS3 · آزمایشگاه پرامپت ↗</a><a className="ai-studio-button" href="/ai-studio/agent">AS5 · عامل هوشمند و ابزارها ↗</a></div>
+  <div style={{display:"flex",justifyContent:"flex-start",gap:8,flexWrap:"wrap",paddingTop:16}}><a className="ai-studio-button" href="/ai-studio/prompts">AS3 · آزمایشگاه پرامپت ↗</a><a className="ai-studio-button" href="/ai-studio/agent">AS5 · عامل هوشمند و ابزارها ↗</a><a className="ai-studio-button" href="/ai-studio/developer">AS7 · استودیوی توسعه‌دهنده ↗</a></div>
   <div className="ai-studio-layout">
    <aside className="ai-studio-sidebar">
     <button type="button" className="ai-studio-new-chat" onClick={newChat}>＋ گفت‌وگوی تازه</button>
