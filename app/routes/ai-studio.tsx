@@ -18,6 +18,7 @@ type ProviderConnection={
 };
 type ChatMessage={id:string;role:"user"|"assistant";content:string;createdAt:number;usage?:{inputTokens:number;outputTokens:number}};
 type ChatSession={id:string;title:string;messages:ChatMessage[];updatedAt:number};
+type CloudContextItem={id:string;title:string;sourceName?:string|null};
 const PROVIDERS:{id:ProviderKey;name:string}[]=[
  {id:"openai",name:"OpenAI"},{id:"anthropic",name:"Anthropic"},{id:"google",name:"Google Gemini"},{id:"deepseek",name:"DeepSeek"},
 ];
@@ -42,6 +43,10 @@ export default function AiStudio(){
  const [selectedConnectionId,setSelectedConnectionId]=useState("");
  const [models,setModels]=useState<ProviderModel[]>([]);
  const [selectedModelId,setSelectedModelId]=useState("");
+ const [cloudMemories,setCloudMemories]=useState<CloudContextItem[]>([]);
+ const [cloudKnowledge,setCloudKnowledge]=useState<CloudContextItem[]>([]);
+ const [selectedMemoryIds,setSelectedMemoryIds]=useState<string[]>([]);
+ const [selectedKnowledgeIds,setSelectedKnowledgeIds]=useState<string[]>([]);
  const [providerKey,setProviderKey]=useState<ProviderKey>("openai");
  const [displayName,setDisplayName]=useState("");
  const [apiKey,setApiKey]=useState("");
@@ -92,6 +97,20 @@ export default function AiStudio(){
   }catch{setAuthState("error");}
  }
  useEffect(()=>{void refreshConnections();},[]);
+ useEffect(()=>{
+  if(authState!=="signed-in")return;
+  let cancelled=false;
+  void(async()=>{
+   try{
+    const response=await fetch("/api/ai-studio/data?kind=library",{credentials:"same-origin",headers:{accept:"application/json"}});
+    if(!response.ok)return;
+    const data=await response.json() as {memories?:CloudContextItem[];knowledge?:CloudContextItem[]};
+    if(cancelled)return;
+    setCloudMemories(data.memories||[]);setCloudKnowledge(data.knowledge||[]);
+   }catch{/* Cloud context remains optional when the private library is unavailable. */}
+  })();
+  return()=>{cancelled=true;};
+ },[authState]);
 
  async function loadModels(connectionId:string){
   setModels([]);setSelectedModelId("");
@@ -199,7 +218,7 @@ export default function AiStudio(){
    const response=await fetch("/api/chat/stream",{
     method:"POST",credentials:"same-origin",signal:controller.signal,
     headers:{"content-type":"application/json",accept:"text/event-stream"},
-    body:JSON.stringify({connectionId:selectedConnectionId,modelId:selectedModelId,messages:providerConversation,maxOutputTokens:1024}),
+    body:JSON.stringify({connectionId:selectedConnectionId,modelId:selectedModelId,messages:providerConversation,maxOutputTokens:1024,memoryIds:selectedMemoryIds,knowledgeIds:selectedKnowledgeIds}),
    });
    if(!response.ok||!response.body){
     const data=await response.json().catch(()=>({})) as {error?:string};
@@ -259,7 +278,7 @@ export default function AiStudio(){
    <div><span className="eyebrow">FARASOO / AI STUDIO</span><h1>یک فضا؛ <em>چند ارائه‌دهنده.</em></h1><p>اتصال امن مدل‌ها، انتخاب مدل و گفت‌وگوی واقعی در یک محیط.</p></div>
    <span className="ai-studio-pill"><i/> {authState==="signed-in"?"اتصال‌های حساب آمادهٔ بررسی":authState==="disabled"?"سرویس هنوز فعال نشده":"نیازمند ورود و دسترسی"}</span>
   </header>
-  <div style={{display:"flex",justifyContent:"flex-start",gap:8,flexWrap:"wrap",paddingTop:16}}><a className="ai-studio-button" href="/ai-studio/prompts">AS3 · آزمایشگاه پرامپت ↗</a><a className="ai-studio-button" href="/ai-studio/agent">AS5 · عامل هوشمند و ابزارها ↗</a><a className="ai-studio-button" href="/ai-studio/developer">AS7 · استودیوی توسعه‌دهنده ↗</a></div>
+  <div style={{display:"flex",justifyContent:"flex-start",gap:8,flexWrap:"wrap",paddingTop:16}}><a className="ai-studio-button" href="/ai-studio/memory">AS2 · حافظهٔ ابری ↗</a><a className="ai-studio-button" href="/ai-studio/prompts">AS3 · آزمایشگاه پرامپت ↗</a><a className="ai-studio-button" href="/ai-studio/arena">AS4 · میدان مقایسه ↗</a><a className="ai-studio-button" href="/ai-studio/agent">AS5 · عامل هوشمند و ابزارها ↗</a><a className="ai-studio-button" href="/ai-studio/knowledge">AS6 · کتابخانهٔ دانش ↗</a><a className="ai-studio-button" href="/ai-studio/developer">AS7 · استودیوی توسعه‌دهنده ↗</a><a className="ai-studio-button" href="/ai-studio/analytics">AS8 · تحلیل‌گر ↗</a></div>
   <div className="ai-studio-layout">
    <aside className="ai-studio-sidebar">
     <button type="button" className="ai-studio-new-chat" onClick={newChat}>＋ گفت‌وگوی تازه</button>
@@ -290,6 +309,13 @@ export default function AiStudio(){
       </form>
      </>}
      {statusMessage&&<p className={"ai-studio-status "+(statusKind==="error"?"error":statusKind==="success"?"success":"")} role="status">{statusMessage}</p>}
+    </section>
+    <section className="ai-studio-section">
+     <span className="eyebrow">CLOUD CONTEXT</span><h2>حافظه و دانش انتخاب‌شده</h2>
+     <p className="ai-studio-security-note">موارد انتخاب‌شده فقط برای همین درخواست به مدل فرستاده می‌شوند.</p>
+     {cloudMemories.length>0&&<div className="ai-studio-history">{cloudMemories.map(item=><label key={"m-"+item.id} style={{display:"flex",gap:7,alignItems:"center",fontSize:10}}><input type="checkbox" checked={selectedMemoryIds.includes(item.id)} onChange={e=>setSelectedMemoryIds(old=>e.target.checked?[...old,item.id].slice(-8):old.filter(id=>id!==item.id))}/>{item.title}</label>)}</div>}
+     {cloudKnowledge.length>0&&<div className="ai-studio-history">{cloudKnowledge.map(item=><label key={"k-"+item.id} style={{display:"flex",gap:7,alignItems:"center",fontSize:10}}><input type="checkbox" checked={selectedKnowledgeIds.includes(item.id)} onChange={e=>setSelectedKnowledgeIds(old=>e.target.checked?[...old,item.id].slice(-8):old.filter(id=>id!==item.id))}/>{item.title}</label>)}</div>}
+     {!cloudMemories.length&&!cloudKnowledge.length&&<p className="ai-studio-status">برای افزودن زمینه، ابتدا در حافظهٔ ابری یا کتابخانهٔ دانش موردی بسازید.</p>}
     </section>
     <section className="ai-studio-section">
      <span className="eyebrow">HISTORY</span><h2>گفت‌وگوهای اخیر</h2>
