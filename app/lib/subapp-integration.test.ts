@@ -320,9 +320,9 @@ describe("classic integrated FARASOO sub-application", () => {
       expect(page).toContain('name="twitter:card"');
       expect(page).toContain('name="description"');
     }
-    expect(kali).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/kali-linux" />`);
-    expect(news).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/">`);
-    expect(article).toContain(`<link rel="canonical" href="${productionOrigin}/mr-siavash-ai/news/gpt-live-1-2-full-duplex-video.html">`);
+    expect(kali).toContain(`<link rel="canonical" href="${productionOrigin}/kali-linux" />`);
+    expect(news).toContain(`<link rel="canonical" href="${productionOrigin}/news">`);
+    expect(article).toContain(`<link rel="canonical" href="${productionOrigin}/news/gpt-live-1-2-full-duplex-video">`);
   });
 
   it("publishes a unified sitemap for the host site and imported pages", async () => {
@@ -357,7 +357,8 @@ describe("classic integrated FARASOO sub-application", () => {
       expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/${oldPath}</loc>`);
     }
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/</loc>`);
-    expect(sitemap).toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
+    expect(sitemap).toContain(`<loc>${productionOrigin}/kali-linux</loc>`);
+    expect(sitemap).not.toContain(`<loc>${productionOrigin}/mr-siavash-ai/kali-linux</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/workspace</loc>`);
     expect(sitemap).not.toContain(`<loc>${productionOrigin}/search</loc>`);
   });
