@@ -161,6 +161,24 @@ export default function Workspace() {
     setTitleDraft(activeDocument?.title ?? "");
   }, [activeDocument?.id, activeDocument?.title]);
 
+  useEffect(() => {
+    function handleSaveShortcut(event: globalThis.KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      if (storageNeedsRecovery) {
+        setBackupMessage("ابتدا دفتر را بازیابی کن؛ ذخیرهٔ خودکار برای جلوگیری از بازنویسی دادهٔ قبلی متوقف است.");
+        return;
+      }
+      const saved = autosaverRef.current?.flush() ?? false;
+      setBackupMessage(saved
+        ? "آخرین تغییرات دفتر ذخیره شد."
+        : "ذخیرهٔ فوری انجام نشد؛ وضعیت فضای ذخیره‌سازی را بررسی کن.");
+    }
+
+    window.addEventListener("keydown", handleSaveShortcut);
+    return () => window.removeEventListener("keydown", handleSaveShortcut);
+  }, [storageNeedsRecovery]);
+
   function updateActiveDocument(update: (content: string) => string) {
     if (!library || !activeDocument) return;
     const nextContent = update(activeDocument.content);
@@ -332,6 +350,12 @@ export default function Workspace() {
           <input id="workspace-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="جست‌وجو در عنوان و متن یادداشت‌ها..." />
           <button type="button" className="workspace-create-button" onClick={handleCreateDocument} disabled={storageNeedsRecovery || !hydrated}>یادداشت تازه +</button>
         </div>
+        <p className="workspace-search-summary" role="status" aria-live="polite">
+          {search.trim()
+            ? `${visibleDocuments.length.toLocaleString("fa-IR")} نتیجه از ${(library?.documents.length ?? 0).toLocaleString("fa-IR")} یادداشت`
+            : `${(library?.documents.length ?? 0).toLocaleString("fa-IR")} یادداشت در دفتر`}
+          {" · "}ذخیرهٔ فوری: Ctrl/⌘ + S
+        </p>
 
         <div className="workspace-document-list" aria-label="فهرست یادداشت‌ها">
           {visibleDocuments.map((document) => <button
