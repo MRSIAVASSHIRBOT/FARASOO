@@ -18,7 +18,7 @@ type ProviderConnection={
 };
 type ChatMessage={id:string;role:"user"|"assistant";content:string;createdAt:number;usage?:{inputTokens:number;outputTokens:number}};
 type ChatSession={id:string;title:string;messages:ChatMessage[];updatedAt:number};
-type CloudContextItem={id:string;title:string;content:string;sourceName?:string|null};
+type CloudContextItem={id:string;title:string;sourceName?:string|null};
 const PROVIDERS:{id:ProviderKey;name:string}[]=[
  {id:"openai",name:"OpenAI"},{id:"anthropic",name:"Anthropic"},{id:"google",name:"Google Gemini"},{id:"deepseek",name:"DeepSeek"},
 ];
