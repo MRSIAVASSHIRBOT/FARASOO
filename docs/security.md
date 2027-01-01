@@ -91,3 +91,7 @@ The selected implementation baseline is recorded in [ADR-0001](architecture/deci
 - همگام‌سازی ابری و حساب کاربری تا زمان احراز هویت امن، D1 Production مستقل، سیاست نگهداری/حذف داده و مسیر بازیابی حساب فعال نخواهد شد.
 
 - The Worker configuration keeps public editorial data on `DB` and defines a separate `PRIVATE_DB` binding for identity/private Workspace data. Local development creates an isolated local D1 binding for each. Remote `PRIVATE_DB` remains intentionally unbound until `FRASO_PRIVATE_D1_DATABASE_ID` points to a separately provisioned private database. Never set it to the public editorial database ID.
+
+## Upstream proxy error logging
+
+The public-content proxy may receive search terms in query parameters. When an upstream request fails, log only the operation label and bounded error class/name; never log exception messages, raw URLs, query strings, response bodies, or request headers. Exception messages can embed the full upstream URL and disclose a search term even when Cloudflare invocation-log query redaction is enabled. The list and detail proxy routes enforce this rule, and regression tests assert that representative private query values and upstream trace text do not appear in application logs. Both routes enforce response byte ceilings while streaming upstream bodies, cancel oversized streams as soon as the limit is crossed, reject malformed UTF-8, and return a stable oversized-response error without buffering an unbounded body.
