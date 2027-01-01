@@ -16,7 +16,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 }
 
 const pageTitle = "خبر و مقاله | فراسو";
-const pageDescription = "خبرها، تحلیل‌ها و یادداشت‌های فناوری با منبع و زمینهٔ روشن.";
+const pageDescription = "خبرها، تحلیل‌ها و یادداشت‌های فناوری با منبع و زمینهٔ روشن؛ از هوش مصنوعی و نرم‌افزار تا امنیت، ابزارها و زیرساخت.";
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
