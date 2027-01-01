@@ -41,6 +41,8 @@ export default [
   route("workspace", "routes/workspace.tsx"),
   route("ai-studio", "routes/ai-studio.tsx"),
   route("ai-studio/prompts", "routes/ai-studio-prompts.tsx"),
+  route("ai-studio/agent", "routes/ai-studio-agent.tsx"),
+  route("api/agent/run", "routes/api.agent.run.ts"),
   route("account", "routes/account.tsx"),
   route("about", "routes/about.tsx"),
   route("privacy", "routes/privacy.tsx"),
