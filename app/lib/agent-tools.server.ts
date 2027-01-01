@@ -41,7 +41,7 @@ function calculate(source:string):number {
  if(index!==clean.length||!Number.isFinite(result)||Math.abs(result)>1e100)throw new RangeError("نتیجه یا ساختار عبارت خارج از محدوده است.");
  return Number(result.toPrecision(12));
 }
-export function executeAgentTool(name:unknown,args:unknown,now:()=>Date=new Date):AgentToolResult {
+export function executeAgentTool(name:unknown,args:unknown,now:()=>Date=()=>new Date()):AgentToolResult {
  if(!AGENT_TOOL_DEFINITIONS.some(item=>item.name===name))throw new TypeError("ابزار در فهرست مجاز نیست.");
  if(!args||typeof args!=="object"||Array.isArray(args))throw new TypeError("آرگومان ابزار معتبر نیست.");
  const input=args as Record<string,unknown>,tool=name as AgentToolName;
