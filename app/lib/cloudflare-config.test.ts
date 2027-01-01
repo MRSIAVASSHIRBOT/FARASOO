@@ -14,4 +14,10 @@ describe("Cloudflare Worker privacy configuration", () => {
     expect(cloudflareConfig).toMatch(/persist:\s*true/);
     expect(cloudflareConfig).toMatch(/traces:\s*\{[\s\S]*?enabled:\s*false/);
   });
+  it("uses a typed environment-specific gateway service binding", () => {
+    expect(cloudflareConfig).toContain('bindings.worker({ worker: "mr-siavash-ai-gateway" })');
+    expect(cloudflareConfig).toContain('bindings.worker({ worker: "mr-siavash-ai-gateway-production" })');
+    expect(cloudflareConfig).not.toContain('type: "unsafe:service"');
+  });
+
 });
