@@ -73,7 +73,7 @@ it("streams Anthropic text deltas and usage",async()=>{
   {type:"message_start",message:{usage:{input_tokens:6}}},
   {type:"content_block_delta",delta:{type:"text_delta",text:"سلام"}},
   {type:"message_delta",usage:{output_tokens:4}},
- ].map(event=>"data: "+JSON.stringify(event)+"\\n\\n").join("");
+ ].map(event=>"data: "+JSON.stringify(event)+"\n\n").join("");
  const stream=await (await import("./provider-adapters.server")).streamProviderChat({
   providerKey:"anthropic",credential:"sk-ant-test-secret",modelId:"claude-test",
   messages:[{role:"user",content:"سلام"}],
@@ -88,7 +88,7 @@ it("streams Anthropic text deltas and usage",async()=>{
 });
 
 it("streams Google candidate text deltas",async()=>{
- const source="data: "+JSON.stringify({candidates:[{content:{parts:[{text:"پاسخ گوگل"}]}}],usageMetadata:{promptTokenCount:2,candidatesTokenCount:3}})+"\\n\\n";
+ const source="data: "+JSON.stringify({candidates:[{content:{parts:[{text:"پاسخ گوگل"}]}}],usageMetadata:{promptTokenCount:2,candidatesTokenCount:3}})+"\n\n";
  const stream=await (await import("./provider-adapters.server")).streamProviderChat({
   providerKey:"google",credential:"google-test-secret",modelId:"gemini-test",
   messages:[{role:"user",content:"سلام"}],
@@ -100,7 +100,7 @@ it("streams Google candidate text deltas",async()=>{
 });
 
 it("does not send OpenAI-only stream_options to DeepSeek",async()=>{
- const source="data: "+JSON.stringify({choices:[{delta:{content:"ok"}}]})+"\\n\\n";
+ const source="data: "+JSON.stringify({choices:[{delta:{content:"ok"}}]})+"\n\n";
  const stream=await (await import("./provider-adapters.server")).streamProviderChat({
   providerKey:"deepseek",credential:"sk-test-secret",modelId:"deepseek-chat",
   messages:[{role:"user",content:"hello"}],
