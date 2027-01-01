@@ -69,6 +69,8 @@ export function getGoogleSocialProviders(
   };
 }
 
+export const PUBLIC_SIGN_UP_ENABLED = false;
+
 export function createAuth(env: AuthEnv) {
   if (!env.PRIVATE_DB) throw new Error("Private auth database is unavailable");
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
@@ -106,7 +108,8 @@ export function createAuth(env: AuthEnv) {
         });
       },
       autoSignIn: false,
-      disableSignUp: false,
+      // Keep public account creation closed until a trusted eligibility policy is implemented and reviewed.
+      disableSignUp: !PUBLIC_SIGN_UP_ENABLED,
       minPasswordLength: 12,
       maxPasswordLength: 128,
     },
