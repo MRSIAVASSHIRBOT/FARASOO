@@ -95,7 +95,7 @@ export function LegacyAcademyAssessmentView({ courseId, assessment }:{ courseId:
       <h2>{assessment.title}</h2>
       <p className="page-lead">{"به پنج پرسش این مسیر پاسخ بده. حدنصاب قبولی مطابق نسخهٔ پیشین ۸۰٪ است."}</p>
       <div className="legacy-assessment-progress"><span>{answeredCount.toLocaleString("fa-IR")} از {assessment.questions.length.toLocaleString("fa-IR")} پرسش پاسخ داده شده</span><strong>حدنصاب: ۸۰٪</strong></div>
-      <div className="legacy-assessment-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{width:percent+"%"}}/></div>
+      <div className="legacy-assessment-bar" role="progressbar" aria-label="درصد پاسخ‌گویی به پرسش‌ها" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{width:percent+"%"}}/></div>
       {assessment.questions.map((question,index)=>{
         const detail=result?.details[index];
         return <fieldset className="legacy-assessment-question" key={question.id} disabled={Boolean(result)}>
@@ -126,7 +126,7 @@ export function LegacyAcademyAssessmentView({ courseId, assessment }:{ courseId:
       <h2>{assessment.project.title}</h2>
       <p className="page-lead">{assessment.project.brief}</p>
       <div className="legacy-assessment-progress"><span>{projectChecks.length.toLocaleString("fa-IR")} از {assessment.project.deliverables.length.toLocaleString("fa-IR")} تحویل‌دادنی بررسی شده</span><strong>{Math.round(projectChecks.length/assessment.project.deliverables.length*100).toLocaleString("fa-IR")}٪</strong></div>
-      <div className="legacy-assessment-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(projectChecks.length/assessment.project.deliverables.length*100)}><span style={{width:Math.round(projectChecks.length/assessment.project.deliverables.length*100)+"%"}}/></div>
+      <div className="legacy-assessment-bar" role="progressbar" aria-label="درصد تکمیل تحویل‌دادنی‌های پروژه" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(projectChecks.length/assessment.project.deliverables.length*100)}><span style={{width:Math.round(projectChecks.length/assessment.project.deliverables.length*100)+"%"}}/></div>
       <ul className="legacy-project-list">{assessment.project.deliverables.map((item,index)=><li key={item}><label><input type="checkbox" checked={projectChecks.includes(index)} disabled={!ready} onChange={event=>toggleProject(index,event.target.checked)}/><span>{item}</span></label></li>)}</ul>
       <h3>معیارهای بازبینی پروژه</h3>
       <ul>{assessment.project.rubric.map(item=><li key={item}>{item}</li>)}</ul>
