@@ -13,7 +13,7 @@ type AuthEnv = RuntimeEnv & {
   AUTH_EMAIL_FROM?: string;
 };
 
-export const ADULT_TERMS_VERSION = "2027-01";
+
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({
