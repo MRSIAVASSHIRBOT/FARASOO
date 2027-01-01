@@ -12,6 +12,7 @@ import { SiteShell } from "./components/site-shell";
 import { createWebsiteStructuredData, SITE_CONFIG } from "./lib/site-config";
 import "./fonts.css";
 import "./app.css";
+import "./performance.css";
 
 
 export const meta: Route.MetaFunction = ({ location }) => {
