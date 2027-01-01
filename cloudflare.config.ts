@@ -41,7 +41,8 @@ export default defineConfig(({ mode }) => {
 
   const gatewayBinding = bindings.worker({
     // Keep the existing Worker service name. Cloudflare's service-binding API
-    // defaults the target environment to "production" when omitted.
+    // defaults the target environment to "production" when omitted. The
+    // deploy preflight verifies this existing production binding before override.
     worker: "mr-siavash-ai-gateway",
   });
 
