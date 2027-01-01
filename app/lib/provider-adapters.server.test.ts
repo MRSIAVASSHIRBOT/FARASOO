@@ -48,3 +48,21 @@ describe("fixed provider HTTP adapters",()=>{
   await expect(requestProviderChat({providerKey:"openai",credential:"sk-test-secret",modelId:"gpt-test",messages:[{role:"user",content:"hello"}]},async()=>new Response("private provider error details",{status:401}))).rejects.toThrow("Provider request failed");
  });
 });
+
+
+it("normalizes OpenAI SSE chunks and usage into a safe text stream",async()=>{
+ const source="data: "+JSON.stringify({choices:[{delta:{content:"سلام "}}]})+"\\n\\n"+
+ "data: "+JSON.stringify({choices:[{delta:{content:"فراسو"}}]})+"\\n\\n"+
+ "data: "+JSON.stringify({choices:[],usage:{prompt_tokens:3,completion_tokens:5}})+"\\n\\n"+
+ "data: [DONE]\\n\\n";
+ const stream=await (await import("./provider-adapters.server")).streamProviderChat({
+  providerKey:"openai",credential:"sk-test-secret",modelId:"gpt-test",
+  messages:[{role:"user",content:"سلام"}],
+ },async()=>new Response(source,{headers:{"content-type":"text/event-stream"}}));
+ const text=await new Response(stream).text();
+ expect(text).toContain('"text":"سلام "');
+ expect(text).toContain('"text":"فراسو"');
+ expect(text).toContain('"inputTokens":3');
+ expect(text).toContain('"outputTokens":5');
+ expect(text).toContain('"type":"done"');
+});
