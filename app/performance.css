@@ -1,0 +1,15 @@
+/* Keep repeated content below the fold out of the rendering work until needed. */
+.academy-path {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 176px;
+}
+
+.path-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+.project-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 104px;
+}
