@@ -186,7 +186,7 @@ export default function AiStudio(){
   const editIndex=requestedEditId?active.messages.findIndex(m=>m.id===requestedEditId&&m.role==="user"):-1;
   const userMessage:ChatMessage={id:editIndex>=0?requestedEditId:"msg-"+now,role:"user",content,createdAt:now};
   const priorMessages=editIndex>=0?active.messages.slice(0,editIndex):active.messages;
-  const fullConversation:ChatMessage[]=[...priorMessages.filter(m=>!m.id.startsWith("welcome-")).map(m=>({role:m.role,content:m.content})),{role:"user",content,createdAt:now,id:userMessage.id}];
+  const fullConversation:ChatMessage[]=[...priorMessages.filter(m=>!m.id.startsWith("welcome-")),userMessage];
   const conversation:ChatMessage[]=[];
   let contextBytes=48*1024;
   for(let index=fullConversation.length-1;index>=0&&conversation.length<50;index--){
@@ -195,6 +195,7 @@ export default function AiStudio(){
    if(bytes>contextBytes)break;
    contextBytes-=bytes;conversation.unshift(message);
   }
+  const providerConversation=conversation.map(({role,content})=>({role,content}));
   setSessions(current=>current.map(s=>s.id===active.id?{...s,title:s.messages.length<=1?content.slice(0,42):s.title,messages:editIndex>=0?[...s.messages.slice(0,editIndex),userMessage]:[...s.messages,userMessage],updatedAt:now}:s));
   setEditingMessageId("");setDraft("");setSending(true);setStatusMessage("");
   try{
@@ -203,7 +204,7 @@ export default function AiStudio(){
    const response=await fetch("/api/chat/stream",{
     method:"POST",credentials:"same-origin",signal:controller.signal,
     headers:{"content-type":"application/json",accept:"text/event-stream"},
-    body:JSON.stringify({connectionId:selectedConnectionId,modelId:selectedModelId,messages:conversation,maxOutputTokens:1024}),
+    body:JSON.stringify({connectionId:selectedConnectionId,modelId:selectedModelId,messages:providerConversation,maxOutputTokens:1024}),
    });
    if(!response.ok||!response.body){
     const data=await response.json().catch(()=>({})) as {error?:string};
