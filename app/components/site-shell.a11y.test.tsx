@@ -123,7 +123,7 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(css).not.toContain("data-atmosphere");
   });
 
-  it("uses the light emerald palette with accessible contrast", () => {
+  it("uses the light lavender-blue palette with accessible contrast", () => {
     const light = ruleBody('html[data-mode="light"]');
     const background = cssColor(light, "--bg");
     const textColor = cssColor(light, "--text");
@@ -132,8 +132,8 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     const accent = cssColor(light, "--accent");
     const accentInk = cssColor(light, "--accent-ink");
 
-    expect(background).toBe("#f3f7f4");
-    expect(accent).toBe("#087653");
+    expect(background).toBe("#f6f6fb");
+    expect(accent).toBe("#6956d8");
     expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(faint, background)).toBeGreaterThanOrEqual(4.5);
@@ -141,7 +141,7 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(contrastRatio(accentInk, accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("uses the refreshed emerald dark palette with accessible contrast", () => {
+  it("uses the refreshed charcoal-lavender dark palette with accessible contrast", () => {
     const dark = ruleBody('html[data-mode="dark"]');
     const background = cssColor(dark, "--bg");
     const textColor = cssColor(dark, "--text");
@@ -150,8 +150,8 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     const accent = cssColor(dark, "--accent");
     const accentInk = cssColor(dark, "--accent-ink");
 
-    expect(background).toBe("#0b1518");
-    expect(accent).toBe("#42d6b0");
+    expect(background).toBe("#10131b");
+    expect(accent).toBe("#a99bff");
 
     expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
