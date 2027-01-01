@@ -3,7 +3,7 @@ import type { Route } from "./+types/terms";
 import { createSocialMetadata } from "../lib/seo";
 
 const pageTitle = "شرایط استفاده | فراسو";
-const pageDescription = "محدوده، شرایط و مسئولیت‌های استفاده از نسخهٔ فعلی پلتفرم فراسو.";
+const pageDescription = "محدوده، شرایط و مسئولیت‌های استفاده از نسخهٔ فعلی پلتفرم فراسو؛ شامل قواعد حساب، محتوا، حریم خصوصی و استفادهٔ مجاز.";
 
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
