@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useLoaderData, useLocation, useNavigate } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import type { Route } from "./+types/account";
 import { createSocialMetadata } from "../lib/seo";
@@ -43,6 +43,7 @@ async function postAuth(path: string, payload: Record<string, string>): Promise<
 }
 
 export default function AccountPage() {
+  const { googleSignInEnabled } = useLoaderData<typeof loader>();
   const location = useLocation();
   const navigate = useNavigate();
   const query = new URLSearchParams(location.search);
@@ -258,6 +259,21 @@ export default function AccountPage() {
             </button>
           </form>
 
+          {mode === "signin" && googleSignInEnabled && (
+            <>
+              <div className="account-divider" aria-hidden="true">یا</div>
+              <button
+                className="account-google-button"
+                type="button"
+                disabled={busy}
+                onClick={() => void signInWithGoogle()}
+              >
+                {busy ? "لطفاً صبر کنید…" : "ورود با حساب Google"}
+              </button>
+              <p className="account-hint">ورود با Google فقط برای حساب‌های موجود فعال است و حساب تازه‌ای ایجاد نمی‌کند.</p>
+            </>
+          )}
+
           {mode === "signin" && (
             <div className="account-links">
               <button className="account-link" type="button" onClick={() => setMode("forgot")}>گذرواژه را فراموش کرده‌اید؟</button>
@@ -273,7 +289,7 @@ export default function AccountPage() {
         </section>
       )}
 
-      {message && <p className={"account-status " + (messageKind === "error" ? "account-error" : "account-success")} role="status">{message}</p>}
+      {message && <p className={"account-status " + (messageKind === "error" ? "account-error" : "account-success")} role={messageKind === "error" ? "alert" : "status"} aria-live={messageKind === "error" ? "assertive" : "polite"}>{message}</p>}
     </main>
   );
 }
