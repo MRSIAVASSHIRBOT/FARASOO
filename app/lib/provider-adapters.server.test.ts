@@ -51,10 +51,10 @@ describe("fixed provider HTTP adapters",()=>{
 
 
 it("normalizes OpenAI SSE chunks and usage into a safe text stream",async()=>{
- const source="data: "+JSON.stringify({choices:[{delta:{content:"سلام "}}]})+"\\n\\n"+
- "data: "+JSON.stringify({choices:[{delta:{content:"فراسو"}}]})+"\\n\\n"+
- "data: "+JSON.stringify({choices:[],usage:{prompt_tokens:3,completion_tokens:5}})+"\\n\\n"+
- "data: [DONE]\\n\\n";
+ const source="data: "+JSON.stringify({choices:[{delta:{content:"سلام "}}]})+"\n\n"+
+ "data: "+JSON.stringify({choices:[{delta:{content:"فراسو"}}]})+"\n\n"+
+ "data: "+JSON.stringify({choices:[],usage:{prompt_tokens:3,completion_tokens:5}})+"\n\n"+
+ "data: [DONE]\n\n";
  const stream=await (await import("./provider-adapters.server")).streamProviderChat({
   providerKey:"openai",credential:"sk-test-secret",modelId:"gpt-test",
   messages:[{role:"user",content:"سلام"}],
