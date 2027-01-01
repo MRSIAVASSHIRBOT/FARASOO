@@ -40,6 +40,7 @@ export default [
   route("search", "routes/search.tsx"),
   route("workspace", "routes/workspace.tsx"),
   route("ai-studio", "routes/ai-studio.tsx"),
+  route("ai-studio/prompts", "routes/ai-studio-prompts.tsx"),
   route("account", "routes/account.tsx"),
   route("about", "routes/about.tsx"),
   route("privacy", "routes/privacy.tsx"),
