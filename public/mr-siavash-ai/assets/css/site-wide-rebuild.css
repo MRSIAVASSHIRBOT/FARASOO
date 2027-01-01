@@ -390,3 +390,64 @@ body[data-page] .footer-nav a:hover { color: var(--accent); }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Shared page-purpose strip for the static public experience. */
+body[data-page] .legacy-page-context,
+body[data-route-family] .legacy-page-context {
+  width: min(var(--site-content-max, 1240px), calc(100% - var(--site-gutter, 32px) * 2));
+  margin: 0 auto 22px;
+  padding: 12px 15px 13px;
+  border: 1px solid var(--line, rgba(195,223,215,.14));
+  border-radius: 16px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--site-accent, #42d6b0) 9%, var(--surface, #13282d)), var(--surface, #13282d));
+}
+body[data-page] .legacy-page-context nav,
+body[data-route-family] .legacy-page-context nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim, #8aa49e);
+  font-size: 10px;
+}
+body[data-page] .legacy-page-context nav a,
+body[data-route-family] .legacy-page-context nav a { color: var(--muted, #a7bfba); }
+body[data-page] .legacy-page-context nav [aria-current="page"],
+body[data-route-family] .legacy-page-context nav [aria-current="page"] { color: var(--accent, #42d6b0); }
+.legacy-page-context-detail {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 6px;
+}
+.legacy-page-context-section {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong, rgba(195,223,215,.27));
+  border-radius: 999px;
+  color: var(--accent, #42d6b0);
+  background: color-mix(in srgb, var(--accent, #42d6b0) 8%, var(--surface, #13282d));
+  font-size: 9px;
+  font-weight: 700;
+}
+.legacy-page-context-detail p {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted, #a7bfba);
+  font-size: 10px;
+  line-height: 1.9;
+}
+.legacy-page-context-detail > a {
+  flex: 0 0 auto;
+  color: var(--accent, #42d6b0);
+  font-size: 10px;
+  font-weight: 700;
+}
+@media(max-width:720px) {
+  body[data-page] .legacy-page-context,
+  body[data-route-family] .legacy-page-context { margin-bottom: 16px; padding: 10px 12px; }
+  .legacy-page-context-detail { align-items: flex-start; flex-wrap: wrap; gap: 6px 9px; }
+  .legacy-page-context-detail p { flex-basis: calc(100% - 8px); font-size: 10px; }
+  .legacy-page-context-detail > a { margin-inline-start: auto; }
+}
