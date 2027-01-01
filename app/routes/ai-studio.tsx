@@ -216,14 +216,13 @@ export default function AiStudio(){
    let buffer="",reply="",usage:{inputTokens:number;outputTokens:number}|undefined;
    const applyLine=(line:string)=>{
     if(!line.startsWith("data:"))return;
-    try{
-     const event=JSON.parse(line.slice(5).trim()) as {type?:string;text?:string;error?:string;usage?:{inputTokens:number;outputTokens:number}};
-     if(event.type==="delta"&&typeof event.text==="string"){
-      reply+=event.text;
-      setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,content:reply}:m),updatedAt:Date.now()}:s));
-     }else if(event.type==="done")usage=event.usage;
-     else if(event.type==="error")throw new Error(event.error||"پاسخ‌دهی مدل با خطا مواجه شد.");
-    }catch(error){if(error instanceof Error&&error.message!=="Unexpected end of JSON input")throw error;}
+    let event:{type?:string;text?:string;error?:string;usage?:{inputTokens:number;outputTokens:number}};
+    try{event=JSON.parse(line.slice(5).trim()) as typeof event;}catch{return;}
+    if(event.type==="delta"&&typeof event.text==="string"){
+     reply+=event.text;
+     setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,content:reply}:m),updatedAt:Date.now()}:s));
+    }else if(event.type==="done")usage=event.usage;
+    else if(event.type==="error")throw new Error(event.error||"پاسخ‌دهی مدل با خطا مواجه شد.");
    };
    while(true){
     const {done,value}=await reader.read();if(done)break;
