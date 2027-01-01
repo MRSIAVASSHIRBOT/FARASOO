@@ -78,11 +78,16 @@ jobs:
           set -euo pipefail
           auth_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/auth/get-session)"
           provider_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/provider-connections)"
+          private_data_code="$(curl -sS -o /dev/null -w '%{http_code}' 'https://farasoo.cv/api/ai-studio/data?kind=library')"
           if [ "$auth_code" != "200" ]; then
             echo "Authentication health check expected HTTP 200, got $auth_code"
             exit 1
           fi
           if [ "$provider_code" != "401" ]; then
             echo "Anonymous provider access expected HTTP 401, got $provider_code"
+            exit 1
+          fi
+          if [ "$private_data_code" != "401" ]; then
+            echo "Anonymous private AI Studio data expected HTTP 401, got $private_data_code"
             exit 1
           fi
