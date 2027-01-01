@@ -35,7 +35,7 @@ function calculate(source:string):number {
  };
  const power=():number=>{const left=primary();if(peek()==="^"){take();const right=unary();if(Math.abs(right)>12)throw new RangeError("توان خارج از محدودهٔ مجاز است.");return left**right;}return left;};
  const unary=():number=>{if(peek()==="+"){take();return unary();}if(peek()==="-"){take();return -unary();}return power();};
- const term=():number=>{let value=unary();while(["*","/","%"].includes(peek()||"")){const op=take(),right=unary();if((op==="/"||op==="%")&&right===0)throw new RangeError("تقسیم بر صفر مجاز نیست.");value=op==="*"?value*right:op==="/ "?value/right:op==="/"?value/right:value%right;}return value;};
+ const term=():number=>{let value=unary();while(["*","/","%"].includes(peek()||"")){const op=take(),right=unary();if((op==="/"||op==="%")&&right===0)throw new RangeError("تقسیم بر صفر مجاز نیست.");value=op==="*"?value*right:op==="/"?value/right:value%right;}return value;};
  const expression=():number=>{let value=term();while(peek()==="+"||peek()==="-"){const op=take(),right=term();value=op==="+"?value+right:value-right;}return value;};
  const result=expression();
  if(index!==clean.length||!Number.isFinite(result)||Math.abs(result)>1e100)throw new RangeError("نتیجه یا ساختار عبارت خارج از محدوده است.");
