@@ -1,12 +1,20 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useLoaderData, useLocation, useNavigate } from "react-router";
+import { cloudflareContext } from "../lib/cloudflare-context";
 import type { Route } from "./+types/account";
 import { createSocialMetadata } from "../lib/seo";
 
 const title = "حساب کاربری | FARASOO";
-const description = "ثبت‌نام و ورود با ایمیل و گذرواژه در فراسو.";
+const description = "ثبت‌نام و ورود به فراسو با ایمیل، گذرواژه یا حساب گوگل.";
 const VERIFY_CALLBACK = "https://farasoo.cv/account?verified=1";
 const RESET_CALLBACK = "https://farasoo.cv/account?reset=1";
+
+export function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  return {
+    googleSignInEnabled: Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim()),
+  };
+}
 
 export const meta: Route.MetaFunction = ({ location }) => [
   { title },
@@ -20,7 +28,7 @@ type AuthPayload = { user?: User | null; session?: unknown };
 type AuthResult = { message?: string; error?: string; code?: string; user?: User };
 type Mode = "signin" | "signup" | "forgot" | "reset";
 
-const styles = ".account-page{max-width:760px;margin:0 auto;padding:54px 24px 80px}.account-card{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:24px}.account-page h1{font-size:clamp(30px,4vw,46px);margin:12px 0}.account-muted{color:var(--muted);font-size:12px;line-height:2.1}.account-form{display:flex;flex-direction:column;gap:12px;margin-top:20px}.account-form label{font-size:11px;color:var(--muted)}.account-form input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;font-size:12px}.account-form button,.account-session button,.account-link{padding:11px 14px;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:11px;cursor:pointer}.account-form button:disabled{opacity:.5;cursor:not-allowed}.account-status{margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:11px;line-height:2}.account-error{border-color:#b56b6b}.account-success{border-color:#579a76}.account-session{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.account-session button,.account-link{border-color:var(--line);background:var(--bg2);color:var(--text)}.account-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.account-link{border:0;background:transparent;padding:4px 0;color:var(--accent);text-decoration:underline}.account-hint{font-size:11px;color:var(--muted);line-height:2;margin-top:12px}";
+const styles = ".account-page{max-width:760px;margin:0 auto;padding:54px 24px 80px}.account-card{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:24px}.account-page h1{font-size:clamp(30px,4vw,46px);margin:12px 0}.account-muted{color:var(--muted);font-size:12px;line-height:2.1}.account-form{display:flex;flex-direction:column;gap:12px;margin-top:20px}.account-form label{font-size:11px;color:var(--muted)}.account-form input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;font-size:12px}.account-form button,.account-session button,.account-link{padding:11px 14px;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:11px;cursor:pointer}.account-form button:disabled{opacity:.5;cursor:not-allowed}.account-google-button{width:100%;margin:16px 0 8px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.account-google-button:disabled{opacity:.5;cursor:not-allowed}.account-divider{display:flex;align-items:center;gap:12px;margin:10px 0;color:var(--muted);font-size:11px}.account-divider:before,.account-divider:after{content:'';height:1px;flex:1;background:var(--line)}.account-status{margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:11px;line-height:2}.account-error{border-color:#b56b6b}.account-success{border-color:#579a76}.account-session{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.account-session button,.account-link{border-color:var(--line);background:var(--bg2);color:var(--text)}.account-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.account-link{border:0;background:transparent;padding:4px 0;color:var(--accent);text-decoration:underline}.account-hint{font-size:11px;color:var(--muted);line-height:2;margin-top:12px}";
 
 async function postAuth(path: string, payload: Record<string, string>): Promise<AuthResult> {
   const response = await fetch("/api/auth/" + path, {
@@ -168,6 +176,34 @@ export default function AccountPage() {
     }
   }
 
+  async function signInWithGoogle() {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/auth/sign-in/social", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ provider: "google", callbackURL: "/account" }),
+      });
+      const data = await response.json().catch(() => ({})) as {
+        url?: string;
+        message?: string;
+        error?: string;
+      };
+      if (!response.ok) throw new Error(data.message || data.error || "شروع ورود با گوگل انجام نشد.");
+      if (typeof data.url !== "string" || !data.url) {
+        throw new Error("نشانی انتقال به گوگل از سرویس احراز هویت دریافت نشد.");
+      }
+      window.location.assign(data.url);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "ورود با گوگل انجام نشد.");
+      setMessageKind("error");
+      setBusy(false);
+    }
+  }
+
   async function signOut() {
     setBusy(true);
     setMessage("");
@@ -195,7 +231,7 @@ export default function AccountPage() {
       <style>{styles}</style>
       <span className="eyebrow">FARASOO / ACCOUNT</span>
       <h1>حساب کاربری</h1>
-      <p className="account-muted">با ایمیل و گذرواژه، حساب شخصی خود را در فراسو بسازید و مدیریت کنید.</p>
+      <p className="account-muted">با ایمیل، گذرواژه یا حساب گوگل وارد فراسو شوید یا حساب جدید بسازید.</p>
 
       {status === "loading" && <div className="account-card account-status">در حال بررسی وضعیت حساب…</div>}
       {status === "disabled" && <div className="account-card account-status">سرویس حساب کاربری موقتاً در دسترس نیست. تنظیمات پایگاه داده و ارسال امن ایمیل باید در سرور فعال باشند.</div>}

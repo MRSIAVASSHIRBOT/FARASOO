@@ -9,6 +9,8 @@ export type CloudflareRuntimeContext = {
     PRIVATE_DB?: D1Database;
     BETTER_AUTH_SECRET?: string;
     RESEND_API_KEY?: string;
+    GOOGLE_CLIENT_ID?: string;
+    GOOGLE_CLIENT_SECRET?: string;
     CREDENTIAL_MASTER_KEY?: string;
     CREDENTIAL_KEY_ID?: string;
     AUTH_ENABLED?: string;
