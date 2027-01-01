@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
   // a remote database as a side effect.
   const databaseBinding = localDevelopment
     ? bindings.d1({
-        name: "fraso-editorial-db",
+        name: "fraso-production-db",
         dev: { remote: false },
       })
     : databaseId
@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
   // unbound until a dedicated private database ID is explicitly provisioned.
   const privateDatabaseBinding = localDevelopment
     ? bindings.d1({
-        name: "fraso-private-db",
+        name: "farasoo-private-auth-vault",
         dev: { remote: false },
       })
     : privateDatabaseId
