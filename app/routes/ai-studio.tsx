@@ -70,14 +70,20 @@ export default function AiStudio(){
  async function refreshConnections(){
   setAuthState("loading");
   try{
-   const sessionResponse=await fetch("/api/auth/get-session",{credentials:"same-origin",headers:{accept:"application/json"}});
-   if(sessionResponse.status===503){setAuthState("disabled");return;}
-   if(!sessionResponse.ok){setAuthState("error");return;}
-   const sessionData=await sessionResponse.json() as AuthPayload;
-   if(!sessionData.user){setAuthState("signed-out");return;}
+   // The provider endpoint already verifies the session and eligibility.
+   // Avoid a serial get-session request for authenticated users.
    const response=await fetch("/api/provider-connections",{credentials:"same-origin",headers:{accept:"application/json"}});
-   if(response.status===401){setAuthState("not-eligible");return;}
    if(response.status===503){setAuthState("disabled");return;}
+   if(response.status===401){
+    // Only make the extra session request when the provider guard rejects us,
+    // so the UI can distinguish signed-out from signed-in-but-not-eligible.
+    const sessionResponse=await fetch("/api/auth/get-session",{credentials:"same-origin",headers:{accept:"application/json"}});
+    if(sessionResponse.status===503){setAuthState("disabled");return;}
+    if(!sessionResponse.ok){setAuthState("error");return;}
+    const sessionData=await sessionResponse.json() as AuthPayload;
+    setAuthState(sessionData.user?"not-eligible":"signed-out");
+    return;
+   }
    if(!response.ok){setAuthState("error");return;}
    const data=await response.json() as {connections:ProviderConnection[]};
    setConnections(data.connections||[]);
