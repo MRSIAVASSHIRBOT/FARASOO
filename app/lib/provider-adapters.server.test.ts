@@ -110,3 +110,27 @@ it("does not send OpenAI-only stream_options to DeepSeek",async()=>{
  });
  expect(await new Response(stream).text()).toContain('"text":"ok"');
 });
+
+
+it("enforces the aggregate UTF-8 context budget on the server",async()=>{
+ await expect(requestProviderChat({
+  providerKey:"openai",credential:"sk-test-secret",modelId:"gpt-test",
+  messages:[{role:"user",content:"a".repeat(25_000)},{role:"assistant",content:"b".repeat(25_000)}],
+ },async()=>{throw new Error("fetch must not run for oversized context");})).rejects.toThrow("Chat context exceeds the supported size");
+});
+
+it("preserves UTF-8 text when provider SSE chunks split multi-byte characters",async()=>{
+ const bytes=new TextEncoder().encode("data: "+JSON.stringify({choices:[{delta:{content:"سلام ✨"}}]})+"\\n\\n");
+ const body=new ReadableStream<Uint8Array>({
+  start(controller){
+   for(let index=0;index<bytes.length;index++)controller.enqueue(bytes.slice(index,index+1));
+   controller.close();
+  },
+ });
+ const stream=await (await import("./provider-adapters.server")).streamProviderChat({
+  providerKey:"openai",credential:"sk-test-secret",modelId:"gpt-test",
+  messages:[{role:"user",content:"سلام"}],
+ },async()=>new Response(body,{headers:{"content-type":"text/event-stream"}}));
+ const output=await new Response(stream).text();
+ expect(output).toContain('"text":"سلام ✨"');
+});
