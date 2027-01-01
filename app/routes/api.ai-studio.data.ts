@@ -9,17 +9,21 @@ export async function loader({request,context}:Route.LoaderArgs){
  const kind=new URL(request.url).searchParams.get("kind")||"library";
  try{
   if(kind==="memory"){
-   const rows=await gate.access.db.prepare("SELECT id,title,content,tagsJson,createdAt,updatedAt FROM ai_studio_memories WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all();
+   const id=new URL(request.url).searchParams.get("id");
+   if(id){if(!idPattern.test(id))return apiJson({error:"شناسه معتبر نیست."},400);const item=await gate.access.db.prepare("SELECT id,title,content,tagsJson,createdAt,updatedAt FROM ai_studio_memories WHERE id=? AND ownerUserId=? LIMIT 1").bind(id,gate.access.owner.userId).first();return item?apiJson({item}):apiJson({error:"مورد پیدا نشد."},404);}
+   const rows=await gate.access.db.prepare("SELECT id,title,tagsJson,createdAt,updatedAt FROM ai_studio_memories WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all();
    return apiJson({items:rows.results});
   }
   if(kind==="knowledge"){
-   const rows=await gate.access.db.prepare("SELECT id,title,content,sourceName,contentHash,createdAt,updatedAt FROM ai_studio_knowledge WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all();
+   const id=new URL(request.url).searchParams.get("id");
+   if(id){if(!idPattern.test(id))return apiJson({error:"شناسه معتبر نیست."},400);const item=await gate.access.db.prepare("SELECT id,title,content,sourceName,contentHash,createdAt,updatedAt FROM ai_studio_knowledge WHERE id=? AND ownerUserId=? LIMIT 1").bind(id,gate.access.owner.userId).first();return item?apiJson({item}):apiJson({error:"مورد پیدا نشد."},404);}
+   const rows=await gate.access.db.prepare("SELECT id,title,sourceName,contentHash,createdAt,updatedAt FROM ai_studio_knowledge WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all();
    return apiJson({items:rows.results});
   }
   if(kind==="library"){
    const [memories,knowledge]=await Promise.all([
-    gate.access.db.prepare("SELECT id,title,content,tagsJson,createdAt,updatedAt FROM ai_studio_memories WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all(),
-    gate.access.db.prepare("SELECT id,title,content,sourceName,contentHash,createdAt,updatedAt FROM ai_studio_knowledge WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all()
+    gate.access.db.prepare("SELECT id,title,tagsJson,createdAt,updatedAt FROM ai_studio_memories WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all(),
+    gate.access.db.prepare("SELECT id,title,sourceName,contentHash,createdAt,updatedAt FROM ai_studio_knowledge WHERE ownerUserId=? ORDER BY updatedAt DESC LIMIT 100").bind(gate.access.owner.userId).all()
    ]);
    return apiJson({memories:memories.results,knowledge:knowledge.results});
   }
@@ -40,7 +44,7 @@ export async function action({request,context}:Route.ActionArgs){
  if(!isSameOriginMutation(request))return apiJson({error:"درخواست نامعتبر است."},403);
  const {env}=context.get(cloudflareContext),gate=await requireProviderAccess(request,env);if("response" in gate)return gate.response;
  const limited=await enforceProviderLimit(gate.access,"manage",30);if(limited)return limited;
- let body:unknown;try{body=await readBoundedJson(request,48*1024);}catch(e){return apiJson({error:"بدنهٔ درخواست معتبر نیست."},e instanceof Error&&e.message==="body_too_large"?413:400);}
+ let body:unknown;try{body=await readBoundedJson(request,128*1024);}catch(e){return apiJson({error:"بدنهٔ درخواست معتبر نیست."},e instanceof Error&&e.message==="body_too_large"?413:400);}
  if(!body||typeof body!=="object"||Array.isArray(body))return apiJson({error:"درخواست معتبر نیست."},400);
  const data=body as Record<string,unknown>,kind=data.kind,operation=data.operation;
  if((kind!=="memory"&&kind!=="knowledge")||(operation!=="create"&&operation!=="update"&&operation!=="delete"))return apiJson({error:"عملیات معتبر نیست."},400);
