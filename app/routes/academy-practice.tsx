@@ -34,7 +34,7 @@ export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = loaderData
     ? "تمرین عملی " + courseTitles[loaderData.courseId] + " | فراسو"
     : "تمرین عملی | فراسو";
-  const description = "محیط تمرین مرحله‌ای آکادمی فراسو با راهنما، فضای پاسخ و خودارزیابی.";
+  const description = "محیط تمرین مرحله‌ای آکادمی فراسو با راهنما، فضای پاسخ و خودارزیابی؛ برای حل مسئله، مرور مفاهیم و تقویت مهارت برنامه‌نویسی.";
   return [
     { title },
     { name: "description", content: description },
