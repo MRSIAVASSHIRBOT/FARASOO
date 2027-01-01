@@ -53,7 +53,13 @@ export async function requireProviderAccess(request:Request,env:ProviderEnv):Pro
   if(typeof env.CREDENTIAL_MASTER_KEY!=="string"||env.CREDENTIAL_MASTER_KEY.length<40) {
     return {response:apiJson({error:"Credential vault is not configured."},503)};
   }
-  const owner=await getAuthenticatedAdultOwner(request,env);
+  let owner:Awaited<ReturnType<typeof getAuthenticatedAdultOwner>>;
+  try {
+    owner=await getAuthenticatedAdultOwner(request,env);
+  } catch(error) {
+    console.error("FARASOO_PROVIDER_AUTH_GUARD_FAILED",error instanceof Error?{name:error.name,message:error.message.slice(0,240)}:{name:"UnknownError"});
+    return {response:apiJson({error:"Authentication service is temporarily unavailable."},503)};
+  }
   if(!owner) return {response:apiJson({error:"Authentication required."},401)};
   return {access:{env,db:env.PRIVATE_DB,owner,masterKey:env.CREDENTIAL_MASTER_KEY,keyId:env.CREDENTIAL_KEY_ID||"vault-1"}};
 }
