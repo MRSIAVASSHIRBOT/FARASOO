@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import { isPublicHtmlCacheCandidate, PUBLIC_HTML_CACHE_TTL_SECONDS } from "./public-html-cache";
 
 function request(path: string, init: RequestInit = {}): Request {
-  return new Request(`https://farasoo.cv${path}`, {
-    method: "GET",
-    headers: { accept: "text/html", ...init.headers },
-    ...init,
-  });
+  const headers = new Headers({ accept: "text/html" });
+  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+  return new Request(`https://farasoo.cv${path}`, { ...init, headers });
 }
 
 describe("anonymous public HTML edge cache policy", () => {
