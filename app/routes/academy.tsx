@@ -13,7 +13,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 }
 
 const pageTitle = "آکادمی | فراسو";
-const pageDescription = "مسیرهای یادگیری پروژه‌محور در نرم‌افزار، هوش مصنوعی و سیستم‌ها.";
+const pageDescription = "مسیرهای یادگیری پروژه‌محور در نرم‌افزار، هوش مصنوعی و سیستم‌ها؛ همراه با سرفصل‌ها، تمرین‌های مرحله‌ای و پروژه‌های عملی برای ساخت مهارت.";
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
