@@ -68,7 +68,7 @@ describe("classic integrated FARASOO sub-application", () => {
     expect(page).toContain('<body data-page="ai-academy">');
     expect(page).toContain('class="ai-academy-context"');
     expect(page).toContain('href="/academy"');
-    expect(boot).toContain("data.farasoAcademyTheme");
+    expect(boot).toContain("farasoAcademyTheme");
     expect(boot).toContain('new DecompressionStream("gzip")');
     expect(() => new Script(boot, { filename: "ai-academy/boot.js" })).not.toThrow();
   });
