@@ -6,6 +6,8 @@ type AuthEnv = RuntimeEnv & {
   PRIVATE_DB?: D1Database;
   BETTER_AUTH_SECRET?: string;
   RESEND_API_KEY?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
   AUTH_ENABLED?: string;
   AUTH_BASE_URL?: string;
   AUTH_EMAIL_FROM?: string;
@@ -56,6 +58,19 @@ export function isAuthReady(env: AuthEnv): boolean {
     && env.RESEND_API_KEY.length > 0;
 }
 
+export function getGoogleSocialProviders(
+  env: Pick<AuthEnv, "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET">,
+) {
+  if (!env.GOOGLE_CLIENT_ID?.trim() || !env.GOOGLE_CLIENT_SECRET?.trim()) return undefined;
+  return {
+    google: {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      requireEmailVerification: true,
+    },
+  };
+}
+
 export function createAuth(env: AuthEnv) {
   if (!env.PRIVATE_DB) throw new Error("Private auth database is unavailable");
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
@@ -64,11 +79,13 @@ export function createAuth(env: AuthEnv) {
   if (!env.RESEND_API_KEY) throw new Error("Resend API key is not configured");
 
   const baseURL = env.AUTH_BASE_URL || "https://farasoo.cv";
+  const socialProviders = getGoogleSocialProviders(env);
   return betterAuth({
     database: env.PRIVATE_DB,
     secret: env.BETTER_AUTH_SECRET,
     baseURL,
     trustedOrigins: ["https://farasoo.cv", "https://www.farasoo.cv"],
+    ...(socialProviders ? { socialProviders } : {}),
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
