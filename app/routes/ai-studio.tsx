@@ -178,13 +178,12 @@ export default function AiStudio(){
    else setConnections(current=>current.map(c=>c.id===selectedConnectionId?{...c,defaultModel:modelId}:c));
   }catch{setStatusMessage("ذخیرهٔ مدل پیش‌فرض انجام نشد.");setStatusKind("error");}
  }
- async function sendMessage(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();
-  const content=draft.trim();
+ async function submitMessage(rawContent:string,requestedEditId=""){
+  const content=rawContent.trim();
   if(!content||!active||sending)return;
   if(!selectedConnectionId||!selectedModelId){setStatusMessage("ابتدا اتصال و مدل را انتخاب کنید.");setStatusKind("error");return;}
   const now=Date.now();
-  const editIndex=editingMessageId?active.messages.findIndex(m=>m.id===editingMessageId&&m.role==="user"):-1;
+  const editIndex=requestedEditId?active.messages.findIndex(m=>m.id===requestedEditId&&m.role==="user"):-1;
   const userMessage:ChatMessage={id:editIndex>=0?editingMessageId:"msg-"+now,role:"user",content,createdAt:now};
   const priorMessages=editIndex>=0?active.messages.slice(0,editIndex):active.messages;
   const conversation=[...priorMessages.filter(m=>!m.id.startsWith("welcome-")).map(m=>({role:m.role,content:m.content})),{role:"user" as const,content}];
@@ -231,6 +230,8 @@ export default function AiStudio(){
    }
   }finally{abortControllerRef.current=null;setSending(false);}
  }
+ function sendMessage(event:FormEvent<HTMLFormElement>){event.preventDefault();void submitMessage(draft,editingMessageId);}
+ function regenerateResponse(messageId:string){const message=active?.messages.find(m=>m.id===messageId&&m.role==="user");if(message&&!sending)void submitMessage(message.content,message.id);}
  function editMessage(message:ChatMessage){if(sending)return;setEditingMessageId(message.id);setDraft(message.content);}
  function stopGeneration(){abortControllerRef.current?.abort();}
  function deleteSession(id:string){
@@ -316,7 +317,8 @@ export default function AiStudio(){
      {active?.messages.map(m=><article className={"ai-studio-message "+(m.role==="user"?"is-user":"is-assistant")} key={m.id}>
       <span className="ai-studio-message-role">{m.role==="user"?"شما":providerName(selectedConnection?.providerKey||"openai")}</span>
       <p>{m.content}</p>
-      {m.role==="user"&&<button type="button" className="ai-studio-message-edit" disabled={sending} onClick={()=>editMessage(m)}>ویرایش و ارسال مجدد</button>}
+      {m.role==="user"&&<button type="button" className="ai-studio-message-edit" disabled={sending} onClick={()=>editMessage(m)}>ویرایش پیام</button>}
+      {m.role==="assistant"&&!m.id.startsWith("welcome-")&&<button type="button" className="ai-studio-message-edit" disabled={sending} onClick={()=>{const index=active?.messages.findIndex(item=>item.id===m.id)??-1;const previous=index>=0?active?.messages.slice(0,index).reverse().find(item=>item.role==="user"):undefined;if(previous)regenerateResponse(previous.id);}}>بازسازی پاسخ</button>}
       {m.usage&&<small>ورودی: {m.usage.inputTokens} توکن · خروجی: {m.usage.outputTokens} توکن</small>}
      </article>)}
     </div>
