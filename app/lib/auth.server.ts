@@ -73,11 +73,20 @@ export function createAuth(env: AuthEnv) {
       enabled: true,
       requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
-        const safeUrl = escapeHtml(url);
+        const generatedUrl = new URL(url, baseURL);
+        const segments = generatedUrl.pathname.split("/").filter(Boolean);
+        const token = generatedUrl.searchParams.get("token")
+          || (segments.length >= 2 ? segments[segments.length - 1] : "");
+        if (!token || token === "reset-password") {
+          throw new Error("Reset-password URL did not contain a token");
+        }
+        const resetLink = new URL("/account", baseURL);
+        resetLink.searchParams.set("token", token);
+        const safeUrl = escapeHtml(resetLink.toString());
         await sendTransactionalEmail(env, {
           to: user.email,
           subject: "بازیابی گذرواژه حساب FARASOO",
-          text: "برای تعیین گذرواژه جدید، این پیوند را باز کنید: " + url,
+          text: "برای تعیین گذرواژه جدید، این پیوند را باز کنید: " + resetLink.toString(),
           html: '<div dir="rtl" style="font-family:Arial,sans-serif;line-height:2"><h2>بازیابی گذرواژه FARASOO</h2><p>برای تعیین گذرواژه جدید روی پیوند زیر بزنید:</p><p><a href="' + safeUrl + '">تغییر گذرواژه</a></p><p>اگر این درخواست را شما ثبت نکرده‌اید، این ایمیل را نادیده بگیرید.</p></div>',
         });
       },
