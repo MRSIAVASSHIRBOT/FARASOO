@@ -71,6 +71,10 @@ export function getGoogleSocialProviders(
 
 export const PUBLIC_SIGN_UP_ENABLED = false;
 
+export function hasTrustedAdultEligibility(value: unknown): boolean {
+  return typeof value === "string" && value.length > 0 && Number.isFinite(Date.parse(value));
+}
+
 export function createAuth(env: AuthEnv) {
   if (!env.PRIVATE_DB) throw new Error("Private auth database is unavailable");
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
@@ -157,5 +161,9 @@ export async function getAuthenticatedAdultOwner(
   const auth = createAuth(env);
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session || !session.user.emailVerified) return null;
+  const eligibility = await env.PRIVATE_DB.prepare(
+    "SELECT adultEligibilityVerifiedAt FROM user WHERE id = ? LIMIT 1",
+  ).bind(session.user.id).first<{ adultEligibilityVerifiedAt: string | null }>();
+  if (!eligibility || !hasTrustedAdultEligibility(eligibility.adultEligibilityVerifiedAt)) return null;
   return { userId: session.user.id, email: session.user.email };
 }
