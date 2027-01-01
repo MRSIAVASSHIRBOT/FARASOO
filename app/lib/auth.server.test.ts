@@ -33,6 +33,7 @@ describe("public account creation policy", () => {
 describe("trusted adult eligibility", () => {
   it("accepts only a valid server-stored verification timestamp", () => {
     expect(hasTrustedAdultEligibility("2026-12-31T12:00:00.000Z")).toBe(true);
+    expect(hasTrustedAdultEligibility("2026")).toBe(false);
     expect(hasTrustedAdultEligibility(null)).toBe(false);
     expect(hasTrustedAdultEligibility("")).toBe(false);
     expect(hasTrustedAdultEligibility("not-a-date")).toBe(false);
