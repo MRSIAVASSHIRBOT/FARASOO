@@ -53,8 +53,24 @@ describe("classic integrated FARASOO sub-application", () => {
     expect("MR_SIAVASH_EL_AI".replace(/MR_SIAVASH_EL_AI(?!_BOT)/g, "DANIK")).toBe("DANIK");
 
     expect(() => new Script(integrationScript, { filename: "fraso-integration.js" })).not.toThrow();
-    expect(integrationCss).toContain("--accent: #ff7959");
-    expect(integrationCss).toContain("--accent: #b83d27");
+    expect(integrationCss).toContain("--accent: #42d6b0");
+    expect(integrationCss).toContain("--accent: #087653");
+    expect(integrationCss).toContain("--bg: #0b1518");
+    expect(integrationCss).toContain("--bg: #f3f7f4");
+  });
+
+  it("applies the shared emerald shell after the standalone AI Academy bundle loads", async () => {
+    const [page, boot] = await Promise.all([
+      readFile(new URL("ai-academy/index.html", subAppRoot), "utf8"),
+      readFile(new URL("ai-academy/boot.js", subAppRoot), "utf8"),
+    ]);
+
+    expect(page).toContain('<body data-page="ai-academy">');
+    expect(page).toContain('class="ai-academy-context"');
+    expect(page).toContain('href="/academy"');
+    expect(boot).toContain("farasoAcademyTheme");
+    expect(boot).toContain('new DecompressionStream("gzip")');
+    expect(() => new Script(boot, { filename: "ai-academy/boot.js" })).not.toThrow();
   });
 
   it("uses the hosted origin for the home page canonical and social preview URLs", async () => {

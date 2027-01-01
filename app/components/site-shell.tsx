@@ -52,10 +52,99 @@ const navGroups: { title: string; items: NavigationItem[] }[] = [
   },
 ];
 
+
+type RouteContext = {
+  label: string;
+  section: string;
+  description: string;
+  parent?: string;
+  parentLabel?: string;
+};
+
+const pageContexts: Record<string, RouteContext> = {
+  "/resume": { label: "رزومه و تجربه‌ها", section: "هویت و مسیر", description: "نمایی ساختاریافته از حوزه‌های تمرکز، پروژه‌ها و تجربه‌های قابل بررسی." },
+  "/academy": { label: "آکادمی", section: "یادگیری و تمرین", description: "مسیرهای آموزشی، سرفصل‌ها و تمرین‌هایی که یادگیری را به ساختن پیوند می‌دهند." },
+  "/academy/python": { label: "Python از صفر", section: "یادگیری و تمرین", description: "درس‌های مرحله‌ای Python همراه با مثال و تمرین عملی.", parent: "/academy", parentLabel: "آکادمی" },
+  "/projects": { label: "پروژه‌های اکوسیستم", section: "ساخت و مهندسی", description: "چهار محصول اصلی، نقش هرکدام و پیوند به شواهد و مخزن‌های عمومی." },
+  "/content": { label: "مرکز محتوا", section: "تحریریه و انتشار", description: "مرور محتوای عمومی، منابع و مسیرهای انتشار با وضعیت روشن." },
+  "/studio": { label: "استودیوی دیجیتال", section: "ساخت و خلق", description: "محیط ابزارهای ساخت، مدیریت محتوا و گردش‌کارهای دیجیتال." },
+  "/agent": { label: "رابط عامل‌های هوشمند", section: "قرارداد و یکپارچگی", description: "راهنمای ماشین‌خوان برای کشف منابع عمومی؛ خواندن عمومی به‌معنای مجوز اجرا نیست." },
+  "/knowledge": { label: "دانش‌نامه", section: "مطالعه و مرجع", description: "راهنماهای فنی قابل جست‌وجو برای یادگیری، برنامه‌نویسی و امنیت دیجیتال." },
+  "/research": { label: "دفتر پژوهش", section: "پرسش و شواهد", description: "پرسش‌های باز، روش بررسی، محدودیت‌ها و منابع قابل بازبینی." },
+  "/contact": { label: "ارتباط", section: "پشتیبانی و بازخورد", description: "راه‌های ارتباط و ارسال بازخورد دربارهٔ تجربهٔ فراسو." },
+  "/ai-engineering": { label: "مهندسی هوش مصنوعی", section: "مهندسی و ارزیابی", description: "از صورت‌بندی مسئله و داده تا ارزیابی، استقرار و پایش سامانه‌های هوشمند." },
+  "/software-engineering": { label: "مهندسی نرم‌افزار", section: "مهندسی و کیفیت", description: "طراحی، پیاده‌سازی، آزمون و نگه‌داری نرم‌افزار قابل اعتماد." },
+  "/cybersecurity": { label: "امنیت دفاعی", section: "امنیت و اعتماد", description: "مبانی دفاع، مدل تهدید، امن‌سازی و ارزیابی در محیط‌های مجاز." },
+  "/lab": { label: "آزمایشگاه فنی", section: "آزمایش و تجربه", description: "تمرین‌های فنی کنترل‌شده برای مشاهده، اندازه‌گیری و مستندسازی." },
+  "/identity": { label: "پروفایل دیجیتال", section: "هویت و شواهد", description: "حوزه‌های یادگیری و پیوندهای عمومی؛ بدون ادعای دستاورد تأییدنشده." },
+  "/site-map": { label: "نقشهٔ سایت", section: "راهنمای پیمایش", description: "فهرست دسته‌بندی‌شدهٔ صفحه‌ها برای پیدا کردن سریع مقصد مناسب." },
+  "/learn": { label: "مسیرهای یادگیری", section: "یادگیری و برنامه‌ریزی", description: "چک‌لیست‌ها و مسیرهای مرحله‌ای برای پیشرفت قابل پیگیری." },
+  "/tools": { label: "ابزارها", section: "جعبه‌ابزار", description: "فهرست ابزارهای بومی، کاربرد، محدودیت و وضعیت هر قابلیت." },
+  "/json-workbench": { label: "کارگاه JSON", section: "ابزار توسعه", description: "بررسی و قالب‌بندی JSON در مرورگر، بدون ارسال غیرضروری داده." },
+  "/subtitle-studio": { label: "استودیوی زیرنویس", section: "ابزار رسانه", description: "ویرایش متن و زمان‌بندی زیرنویس با پردازش محلی فایل." },
+  "/news": { label: "خبر و مقاله", section: "تحریریه و دانش", description: "خبرها و تحلیل‌ها با تاریخ، منبع و تفکیک واقعیت از برداشت." },
+  "/workspace": { label: "فضای کار", section: "محیط شخصی", description: "دفتر محلی یادداشت‌ها با جست‌وجو، ذخیره‌سازی و پشتیبان‌گیری در همین مرورگر." },
+  "/search": { label: "جست‌وجوی عمومی", section: "یافتن محتوا", description: "در مقاله‌ها، مسیرهای آموزشی و درس‌های منتشرشده جست‌وجو کن؛ پیش‌نویس‌ها و محتوای خصوصی در نتایج عمومی نمایش داده نمی‌شوند." },
+  "/ai-studio": { label: "AI Studio", section: "محیط هوش مصنوعی", description: "مدیریت اتصال‌ها و ابزارهای هوش مصنوعی؛ وضعیت هر قابلیت و مرز دسترسی مشخص است." },
+  "/account": { label: "حساب کاربری", section: "حساب و دسترسی", description: "مدیریت ورود و نشست حساب؛ قابلیت‌های خصوصی تابع کنترل‌های امنیتی سمت سرورند." },
+  "/about": { label: "دربارهٔ فراسو", section: "فلسفه و اصول", description: "هدف‌ها، اصول طراحی و شیوهٔ همکاری انسان و هوش مصنوعی." },
+  "/privacy": { label: "حریم خصوصی", section: "اعتماد و داده", description: "داده‌های مورد استفاده، محل پردازش و انتخاب‌های حریم خصوصی." },
+  "/terms": { label: "شرایط استفاده", section: "راهنمای استفاده", description: "قواعد استفاده از محتوا، ابزارها و خدمات فراسو." },
+  "/telegram": { label: "ربات تلگرام", section: "کانال تعامل", description: "معرفی دستیار تلگرام و محدودهٔ قابلیت‌های متصل." },
+};
+const aiStudioSubpages: Record<string, string> = {
+  prompts: "آزمایشگاه پرامپت", agent: "عامل هوشمند", developer: "استودیوی توسعه‌دهنده",
+  memory: "حافظه", arena: "مقایسهٔ مدل‌ها", knowledge: "کتابخانهٔ دانش",
+  analytics: "تحلیل‌گر استفاده", workspaces: "حافظه و فضاهای کاری",
+};
+function resolveRouteContext(pathname: string): RouteContext | null {
+  const path = decodeURIComponent(pathname.split("?")[0] || "/").replace(/\/+$/, "") || "/";
+  if (path === "/" || path.startsWith("/api/")) return null;
+  const exact = pageContexts[path];
+  if (exact) return exact;
+  if (path.startsWith("/ai-studio/")) {
+    const key = path.split("/")[2] || "";
+    return {
+      label: aiStudioSubpages[key] || "بخش استودیو", section: "محیط هوش مصنوعی",
+      description: "این بخش از AI Studio برای یک کار مشخص طراحی شده؛ وضعیت اتصال، دسترسی و نتیجه را پیش از اقدام بررسی کن.",
+      parent: "/ai-studio", parentLabel: "AI Studio",
+    };
+  }
+  if (path.startsWith("/academy/")) {
+    const parts = path.split("/").filter(Boolean);
+    if (parts[2] === "assessment") return {
+      label: "ارزیابی آموخته‌ها", section: "آکادمی و سنجش",
+      description: "دانش خود را با پرسش‌های همان مسیر بررسی کن و نتیجه را راهنمای ادامهٔ یادگیری ببین.",
+      parent: "/academy", parentLabel: "آکادمی",
+    };
+    if (parts[2] === "practice") return {
+      label: "تمرین عملی", section: "آکادمی و تمرین",
+      description: "مفاهیم همان دوره را در تمرین‌های مرحله‌ای به کار بگیر.",
+      parent: "/academy", parentLabel: "آکادمی",
+    };
+    return {
+      label: parts.length >= 3 ? "درس آموزشی" : "جزئیات مسیر",
+      section: "آکادمی و یادگیری",
+      description: parts.length >= 3
+        ? "درس را با مثال و تمرین دنبال کن؛ پیشرفت محلی به همین مرورگر وابسته است."
+        : "پیش‌نیازها، سرفصل‌ها و تمرین‌های این مسیر را مرور کن.",
+      parent: "/academy", parentLabel: "آکادمی",
+    };
+  }
+  if (path.startsWith("/news/")) return {
+    label: "متن مقاله", section: "تحریریه و منابع",
+    description: "تاریخ انتشار، شواهد و پیوند منابع را در کنار متن بررسی کن.",
+    parent: "/news", parentLabel: "خبر و مقاله",
+  };
+  return { label: "صفحهٔ فراسو", section: "مسیر عمومی", description: "برای پیدا کردن بخش‌های دیگر از جست‌وجو یا نقشهٔ سایت استفاده کن." };
+}
+
+
 export function SiteShell({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ModeName>("dark");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const location = useLocation();
+  const routeContext = resolveRouteContext(location.pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
@@ -74,7 +163,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.mode = mode;
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-      ?.setAttribute("content", mode === "dark" ? "#111316" : "#f6f2ea");
+      ?.setAttribute("content", mode === "dark" ? "#0b1518" : "#f3f7f4");
 
     if (!preferencesReady) return;
     try {
@@ -190,6 +279,25 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <Link to="/workspace" className="header-cta">فضای کار <ArrowIcon /></Link>
       </div>
     </header>
+
+    {routeContext && <div className="site-context-bar">
+      <div className="site-context-inner">
+        <nav className="site-context-breadcrumbs" aria-label="مسیر صفحه">
+          <Link to="/">فراسو</Link>
+          <span aria-hidden="true">/</span>
+          {routeContext.parent && <>
+            <Link to={routeContext.parent}>{routeContext.parentLabel || "بخش اصلی"}</Link>
+            <span aria-hidden="true">/</span>
+          </>}
+          <span className="site-context-current" aria-current="page">{routeContext.label}</span>
+        </nav>
+        <div className="site-context-detail">
+          <span className="site-context-section">{routeContext.section}</span>
+          <p>{routeContext.description}</p>
+          <Link to="/search" className="site-context-search">جست‌وجو در فراسو <ArrowIcon /></Link>
+        </div>
+      </div>
+    </div>}
 
     <button
       type="button"

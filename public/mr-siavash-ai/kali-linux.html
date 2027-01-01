@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="کالی لینوکس و امنیت دفاعی | فراسو" />
 <meta name="twitter:description" content="۸ فصل و ۴۳ درس فارسی برای یادگیری مسئولانهٔ امنیت دفاعی." />
 <meta name="twitter:image" content="https://farasoo.cv/mr-siavash-ai/og-image.svg" />
-<meta name="theme-color" content="#060a12" />
+<meta name="theme-color" content="#0b1518" />
 <title>کالی لینوکس و امنیت دفاعی | فراسو</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🐉</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,10 +26,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#060a12; --bg2:#0a1120; --panel:#0e1626; --panel2:#131d31;
-  --border:#1c2942; --text:#e8eef8; --muted:#8fa0bb;
-  --accent:#37c9c1; --accent2:#7489dc; --green:#22c55e;
-  --red:#ef4444; --yellow:#f59e0b; --radius:14px;
+  --bg:#0b1518; --bg2:#102125; --panel:#13282d; --panel2:#19343a;
+  --border:rgba(195,223,215,.14); --text:#eef7f4; --muted:#a7bfba;
+  --accent:#42d6b0; --accent2:#1b987f; --green:#42c78a;
+  --red:#ef4444; --yellow:#f59e0b; --radius:16px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -274,7 +274,110 @@ code.inline{
   .topbar .crumb{grid-column:2;grid-row:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topbar .site-home-link{grid-column:3;grid-row:1;max-width:100px;padding:5px 7px;font-size:10px}
   .topbar .top-actions{grid-column:2 / span 2;grid-row:2;margin-right:0;gap:6px;min-width:0}
-  .topbar .top-actions .chip{font-size:10px;padding:4px 8px}
+  .topbar .top-actions .chip{font-size:10px;paddi
+/* FARASOO emerald refresh · keep the course's original lessons and local learning state intact */
+body {
+  background: radial-gradient(1100px 560px at 85% -12%, rgba(66,214,176,.10), transparent 62%), var(--bg);
+  color: var(--text);
+}
+#app { background: transparent; }
+.sidebar {
+  background: linear-gradient(180deg, var(--panel), var(--bg2));
+  border-left: 1px solid var(--border);
+  box-shadow: 12px 0 42px rgba(0,0,0,.14);
+}
+.brand-logo {
+  border-radius: 13px;
+  background: var(--accent-soft, rgba(66,214,176,.14));
+  color: var(--accent);
+}
+.nav a, .nav button {
+  border-radius: 11px;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.nav a:hover, .nav button:hover, .nav a.active {
+  border-color: rgba(66,214,176,.26);
+  background: rgba(66,214,176,.10);
+  color: var(--text);
+}
+.topbar {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.site-home-link {
+  border-color: var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+  color: var(--accent);
+}
+.site-home-link:hover { background: var(--panel2); }
+.course-notice {
+  border-color: rgba(66,214,176,.28);
+  border-right-color: var(--accent);
+  border-radius: 13px;
+  background: rgba(66,214,176,.07);
+  color: var(--muted);
+}
+.course-notice strong, .course-heading { color: var(--accent); }
+.chip { background: var(--panel); border-color: var(--border); color: var(--muted); }
+.content { color: var(--text); }
+h2.lesson-title {
+  background: linear-gradient(90deg, var(--text), var(--accent));
+  -webkit-background-clip: text; background-clip: text;
+}
+h3 { color: var(--text); border-right-color: var(--accent); }
+h4 { color: var(--muted); }
+p, ul, ol, li { color: var(--muted); }
+strong { color: var(--text); }
+a { color: var(--accent); }
+code.inline {
+  background: var(--panel2);
+  border-color: var(--border);
+  color: var(--accent);
+}
+.code-block {
+  background: #081b20;
+  border-color: var(--border);
+  color: #d7ebe4;
+}
+.code-block::before { background: var(--panel2); color: var(--muted); }
+.copy-btn { background: var(--panel2); border-color: var(--border); }
+.copy-btn:hover { background: var(--panel); color: var(--accent); border-color: var(--accent); }
+.terminal { border-color: var(--border); }
+.term-bar { background: var(--bg2); border-color: var(--border); }
+.term-prompt, .term-ok { color: var(--green); }
+.term-input { color: var(--text); caret-color: var(--accent); }
+.btn {
+  border-color: var(--border);
+  border-radius: 12px;
+  background: var(--panel2);
+  color: var(--text);
+}
+.btn:hover { background: var(--panel); border-color: var(--accent); }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06211a;
+  box-shadow: 0 8px 24px rgba(66,214,176,.16);
+}
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.ok { background: rgba(66,199,138,.13); border-color: rgba(66,199,138,.35); color: #72e0ad; }
+.quiz { border-color: var(--border); background: var(--panel); }
+.quiz-opt { border-color: var(--border); background: var(--bg2); }
+.quiz-opt:hover { border-color: var(--accent); background: var(--panel2); }
+.quiz-opt.correct { border-color: rgba(66,199,138,.6); background: rgba(66,199,138,.10); }
+.quiz-result { border-color: rgba(66,214,176,.28); background: rgba(66,214,176,.08); color: var(--accent); }
+.course-overview-panel { border-color: var(--border) !important; border-radius: 20px !important; box-shadow: 0 14px 42px rgba(0,0,0,.12); }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+::selection { color: #06211a; background: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+ng:4px 8px}
 }
 </style>
 <link rel="stylesheet" href="/mr-siavash-ai/fraso-integration.css">

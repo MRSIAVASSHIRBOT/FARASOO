@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F7F2E7">
+  <meta name="theme-color" content="#0b1518">
   <meta name="description" content="مدرسه هوش مصنوعی فراسو؛ ۸ فصل، ۴۲ درس فارسی، واژه‌نامه تخصصی، آزمون و پنج آزمایشگاه تعاملی برای یادگیری مفاهیم هوش مصنوعی از پایه.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -20,23 +20,27 @@
   <meta property="og:url" content="https://farasoo.cv/mr-siavash-ai/ai-academy/">
   <title>مدرسه هوش مصنوعی | فراسو</title>
   <style>
-    :root{font-family:Vazirmatn,sans-serif;color-scheme:light}
+    :root{font-family:Vazirmatn,sans-serif;color-scheme:dark;--bg:#0b1518;--bg-soft:#102125;--surface:#13282d;--surface-2:#19343a;--line:rgba(195,223,215,.14);--line-strong:rgba(195,223,215,.27);--text:#eef7f4;--muted:#a7bfba;--dim:#8aa49e;--accent:#42d6b0;--accent-strong:#69e8c7;--accent-soft:rgba(66,214,176,.14);--accent-ink:#06211a;--shadow:0 22px 60px rgba(0,0,0,.24)}
     *{box-sizing:border-box}
-    body{margin:0;background:#f7f2e7}
-    .faraso-return{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(16px,4vw,36px);background:#10211f;color:#e8f4eb;border-bottom:1px solid #ffffff20;font-size:13px}
-    .faraso-return a{color:#8de0c8;text-decoration:none;font-weight:700}
+    body{margin:0;background:#0b1518;color:#eef7f4}
+    .faraso-return{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(16px,4vw,36px);background:#13282d;color:#eef7f4;border-bottom:1px solid rgba(195,223,215,.14);font-size:13px}
+    .faraso-return a{color:#69e8c7;text-decoration:none;font-weight:700}
     .faraso-return a:hover{text-decoration:underline}
     .faraso-return span{opacity:.82}
-    #loadStatus{max-width:680px;margin:12vh auto;padding:24px;text-align:center;color:#243b35;line-height:2}
+    #loadStatus{max-width:680px;margin:12vh auto;padding:24px;text-align:center;color:#a7bfba;line-height:2}
     #loadStatus[hidden]{display:none}
-    #loadStatus button{font:inherit;border:0;border-radius:12px;padding:10px 18px;background:#1a776d;color:#fff;cursor:pointer}
+    #loadStatus button{font:inherit;border:0;border-radius:12px;padding:10px 18px;background:#42d6b0;color:#06211a;cursor:pointer}
     @media(max-width:520px){.faraso-return{font-size:12px}.faraso-return span{max-width:52%;text-align:left}}
   </style>
   <script src="./boot.js" defer></script>
 <link rel="stylesheet" href="/mr-siavash-ai/fraso-integration.css">
 </head>
-<body>
+<body data-page="ai-academy">
   <div class="faraso-return"><a href="../">↖ بازگشت به فراسو</a><span>مدرسهٔ مستقل هوش مصنوعی · مسیر یادگیری</span></div>
+  <section class="ai-academy-context" aria-label="راهنمای صفحه">
+    <nav aria-label="مسیر صفحه"><a href="/">فراسو</a><span aria-hidden="true">/</span><a href="/academy">آکادمی</a><span aria-hidden="true">/</span><span aria-current="page">مدرسهٔ هوش مصنوعی</span></nav>
+    <div><strong>یادگیری هوش مصنوعی</strong><p>۸ فصل و ۴۲ درس فارسی، همراه با واژه‌نامه، آزمون و آزمایشگاه‌های تعاملی برای فهم مفاهیم از پایه.</p><a href="/mr-siavash-ai/site-map.html">نقشهٔ بخش‌ها ↗</a></div>
+  </section>
   <div id="root"></div>
   <div id="loadStatus" role="status" aria-live="polite">در حال آماده‌سازی محیط آموزشی…</div>
 <script src="/mr-siavash-ai/fraso-integration.js" defer></script>

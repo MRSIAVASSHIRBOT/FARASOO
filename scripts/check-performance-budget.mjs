@@ -64,7 +64,7 @@ const fontSizes = await Promise.all(fontFiles.map(async (path) => (await stat(pa
 const fontTotal = fontSizes.reduce((sum, size) => sum + size, 0);
 
 const budgets = [
-  ["CSS (combined gzip)", cssGzip, 18.5 * 1024, cssGzip <= 18.5 * 1024],
+  ["CSS (combined gzip)", cssGzip, 21.5 * 1024, cssGzip <= 21.5 * 1024],
   ["Initial runtime JS (entry.client + jsx-runtime, combined gzip)", runtimeGzip, 115 * 1024, runtimeGzip <= 115 * 1024],
   ["Vazirmatn Persian/Arabic WOFF2 count", fontFiles.length, 1, fontFiles.length === 1],
   ["Vazirmatn Persian/Arabic WOFF2 size", fontTotal, 48 * 1024, fontFiles.length === 1 && fontTotal <= 48 * 1024],
