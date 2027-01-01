@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getGoogleSocialProviders } from "./auth.server";
+import { getGoogleSocialProviders, PUBLIC_SIGN_UP_ENABLED } from "./auth.server";
 
 describe("Google OAuth provider configuration", () => {
   it("does not enable Google when the client ID is missing", () => {
@@ -21,5 +21,11 @@ describe("Google OAuth provider configuration", () => {
         requireEmailVerification: true,
       },
     });
+  });
+});
+
+describe("public account creation policy", () => {
+  it("keeps public sign-up disabled until trusted eligibility checks are reviewed", () => {
+    expect(PUBLIC_SIGN_UP_ENABLED).toBe(false);
   });
 });
