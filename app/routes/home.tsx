@@ -120,7 +120,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <section className="content-section">
       <div className="section-topline"><div><span className="eyebrow">LEARNING PATHS</span><h2>مسیرهایی برای <em>رشد واقعی</em></h2></div><Link to="/academy" className="text-link">همهٔ مسیرها <ArrowIcon /></Link></div>
       <div className="path-grid">
-        {paths.map((path, index) => <Link to={`/academy/${path.slug}`} className="path-card" key={path.id} aria-label={`مشاهدهٔ مسیر ${path.title}`}>
+        {paths.map((path, index) => <Link to={`/academy/${path.slug}`} className="path-card" key={path.id}>
           <div className="path-card-top"><span className="path-number">0{index + 1}</span><span className="path-arrow">↗</span></div>
           <div><span className="card-overline">{path.level}</span><h3>{path.title}</h3><p>{path.description}</p></div>
           <div className="path-card-bottom"><span>{path.lessons} درس در سرفصل</span><span>مشاهدهٔ سرفصل</span></div>
