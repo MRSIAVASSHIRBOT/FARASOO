@@ -45,7 +45,7 @@ export function createAuth(env:AuthEnv) {
         });
       },
       autoSignIn:false,
-      disableSignUp:false,
+      disableSignUp:true,
       minPasswordLength:12,
       maxPasswordLength:128,
     },
