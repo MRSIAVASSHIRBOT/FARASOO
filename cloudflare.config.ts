@@ -39,6 +39,16 @@ export default defineConfig(({ mode }) => {
         })
       : undefined;
 
+  const gatewayBinding = localDevelopment
+    ? bindings.worker({ worker: "mr-siavash-ai-gateway" })
+    : {
+        // Preserve the existing production service binding metadata exactly.
+        // cf/config's typed Worker helper currently omits the legacy environment field.
+        type: "unsafe:service" as const,
+        service: "mr-siavash-ai-gateway",
+        environment: "production",
+      };
+
   return {
     worker: {
       name: "mr-siavash-www-ai",
@@ -59,7 +69,7 @@ export default defineConfig(({ mode }) => {
         },
       },
       env: {
-        GATEWAY: bindings.worker({ worker: "mr-siavash-ai-gateway" }),
+        GATEWAY: gatewayBinding,
         EMAIL: bindings.sendEmail({}),
         ...(databaseBinding ? { DB: databaseBinding } : {}),
         ...(privateDatabaseBinding ? { PRIVATE_DB: privateDatabaseBinding } : {}),
