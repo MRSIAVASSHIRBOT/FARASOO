@@ -9,8 +9,8 @@ describe("Kali Linux defensive course integration", () => {
   it("preserves the full Persian course structure and standalone page identity", async () => {
     const course = await read("../../public/kali-linux.html");
     expect(course).toContain('<html lang="fa" dir="rtl">');
-    expect(course).toContain('<link rel="canonical" href="${SITE_CONFIG.origin}/kali-linux" />');
-    expect(course).toContain('<meta property="og:url" content="${SITE_CONFIG.origin}/kali-linux" />');
+    expect(course).toContain(`<link rel="canonical" href="${SITE_CONFIG.origin}/kali-linux" />`);
+    expect(course).toContain(`<meta property="og:url" content="${SITE_CONFIG.origin}/kali-linux" />`);
     expect(course).toContain('<meta name="twitter:card" content="summary" />');
     expect(course).toContain('<script type="application/ld+json">');
     expect(course).toContain('"@type": "Course"');
