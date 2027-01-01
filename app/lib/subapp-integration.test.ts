@@ -53,8 +53,10 @@ describe("classic integrated FARASOO sub-application", () => {
     expect("MR_SIAVASH_EL_AI".replace(/MR_SIAVASH_EL_AI(?!_BOT)/g, "DANIK")).toBe("DANIK");
 
     expect(() => new Script(integrationScript, { filename: "fraso-integration.js" })).not.toThrow();
-    expect(integrationCss).toContain("--accent: #ff7959");
-    expect(integrationCss).toContain("--accent: #b83d27");
+    expect(integrationCss).toContain("--accent: #42d6b0");
+    expect(integrationCss).toContain("--accent: #087653");
+    expect(integrationCss).toContain("--bg: #0b1518");
+    expect(integrationCss).toContain("--bg: #f3f7f4");
   });
 
   it("uses the hosted origin for the home page canonical and social preview URLs", async () => {
