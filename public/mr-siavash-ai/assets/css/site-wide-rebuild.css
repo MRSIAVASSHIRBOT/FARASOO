@@ -246,3 +246,147 @@ body:has(.app-shell) :where(.module-grid,.featured-grid,.knowledge-grid,.catalog
   body[data-page] .site-header, body[data-page] .site-footer { display: none !important; }
   body[data-page] .container { width: 100%; max-width: none; }
 }
+
+
+/* FARASOO universal visual refresh · 2027
+   This file is the shared presentation layer for the standalone public site. */
+:root:not([data-theme="light"]) {
+  --bg: #0b1518;
+  --bg-soft: #102125;
+  --surface: #13282d;
+  --surface-2: #19343a;
+  --surface-3: #23434a;
+  --border: rgba(195,223,215,.14);
+  --line: rgba(195,223,215,.14);
+  --line-strong: rgba(195,223,215,.27);
+  --text: #eef7f4;
+  --muted: #a7bfba;
+  --dim: #8aa49e;
+  --accent: #42d6b0;
+  --accent-strong: #69e8c7;
+  --accent-soft: rgba(66,214,176,.14);
+  --site-accent: #42d6b0;
+  --site-accent-soft: rgba(66,214,176,.14);
+  --focus-ring: #42d6b0;
+  --shadow: 0 22px 60px rgba(0,0,0,.24);
+  --site-radius: 24px;
+}
+:root[data-theme="light"] {
+  --bg: #f3f7f4;
+  --bg-soft: #e7f0eb;
+  --surface: #ffffff;
+  --surface-2: #edf5f0;
+  --surface-3: #e2eee7;
+  --border: rgba(24,73,58,.13);
+  --line: rgba(24,73,58,.13);
+  --line-strong: rgba(24,73,58,.24);
+  --text: #19332b;
+  --muted: #4c655a;
+  --dim: #536e62;
+  --accent: #087653;
+  --accent-strong: #066247;
+  --accent-soft: rgba(8,118,83,.11);
+  --site-accent: #087653;
+  --site-accent-soft: rgba(8,118,83,.11);
+  --focus-ring: #087653;
+  --shadow: 0 18px 48px rgba(20,52,40,.09);
+  --site-radius: 24px;
+}
+html { scroll-padding-top: 88px; }
+body[data-page] {
+  background:
+    radial-gradient(ellipse at 90% -10%, color-mix(in srgb, var(--site-accent) 9%, transparent), transparent 36rem),
+    var(--bg);
+  color: var(--text);
+}
+body[data-page] .site-header {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-bottom-color: var(--line-strong);
+  box-shadow: 0 8px 28px rgba(0,0,0,.09);
+}
+body[data-page] .brand-mark {
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+  border-radius: 14px 14px 14px 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+body[data-page] .nav-link[aria-current="page"],
+body[data-page] .nav-link:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+body[data-page] .button,
+body[data-page] .menu-toggle,
+body[data-page] .icon-button,
+body[data-page] .tool-card,
+body[data-page] .project-card,
+body[data-page] .academy-card,
+body[data-page] .workspace-card {
+  border-radius: 14px;
+}
+body[data-page] :where(.page-intro,.hero,.experience-hero,.section-card,.feature-card,.project-card,.tool-card,.academy-card,.workspace-card,.panel,.surface) {
+  border-color: var(--line-strong);
+}
+body[data-page] .page-intro {
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--site-accent) 9%, var(--surface)));
+  box-shadow: var(--site-shadow);
+}
+body[data-page] :where(.card,.section-card,.feature-card,.project-card,.tool-card,.academy-card,.workspace-card,.panel,.surface) {
+  background-color: var(--surface);
+  color: var(--text);
+}
+body[data-page] :where(.card,.section-card,.feature-card,.project-card,.tool-card,.academy-card,.workspace-card) {
+  border: 1px solid var(--line);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+body[data-page] :where(.card,.section-card,.feature-card,.project-card,.tool-card,.academy-card,.workspace-card):hover {
+  border-color: color-mix(in srgb, var(--site-accent) 52%, var(--line-strong));
+  box-shadow: var(--site-shadow);
+}
+body[data-page] :where(h1,h2,h3,h4) { color: var(--text); line-height: 1.55; text-wrap: balance; }
+body[data-page] :where(p,li,dd) { color: var(--muted); line-height: 2.05; }
+body[data-page] .button-primary,
+body[data-page] .button.primary,
+body[data-page] button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #06211a;
+  font-weight: 800;
+}
+body[data-page] :where(input,textarea,select) {
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+body[data-page] :where(input,textarea,select)::placeholder { color: var(--dim); opacity: 1; }
+body[data-page] :where(input,textarea,select):focus {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 1px;
+}
+body[data-page] :where(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+body[data-page] .site-footer,
+body[data-page] footer {
+  border-color: var(--line);
+  color: var(--muted);
+}
+body[data-page] .site-footer a,
+body[data-page] .footer-nav a { color: var(--muted); }
+body[data-page] .site-footer a:hover,
+body[data-page] .footer-nav a:hover { color: var(--accent); }
+@media (max-width: 720px) {
+  body[data-page] .page-intro { padding: 22px 18px; }
+  body[data-page] .section-heading { gap: 12px; }
+  body[data-page] :where(.card,.section-card,.feature-card,.project-card,.tool-card,.academy-card,.workspace-card) { border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page] *, body[data-page] *::before, body[data-page] *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
