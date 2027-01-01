@@ -221,12 +221,14 @@ export default function AiStudio(){
    }
    if(buffer.trim())applyLine(buffer.trim());
    setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,usage}:m),updatedAt:Date.now()}:s));
-  }catch{
-   const assistantMessage:ChatMessage={id:"reply-"+Date.now(),role:"assistant",content:"ارتباط با سرویس گفت‌وگو برقرار نشد.",createdAt:Date.now()};
-   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:[...s.messages,assistantMessage],updatedAt:Date.now()}:s));
-  }finally{setSending(false);}
+  }catch(error){
+   if(!(error instanceof DOMException&&error.name==="AbortError")){
+    setStatusMessage(error instanceof Error?error.message:"ارتباط با سرویس گفت‌وگو برقرار نشد.");setStatusKind("error");
+   }
+  }finally{abortControllerRef.current=null;setSending(false);}
  }
- function stopGeneration(){abortControllerRef.current?.abort();}\n function deleteSession(id:string){
+ function stopGeneration(){abortControllerRef.current?.abort();}
+ function deleteSession(id:string){
   const remaining=sessions.filter(s=>s.id!==id);
   if(remaining.length){setSessions(remaining);if(activeId===id)setActiveId(remaining[0].id);}
   else{const fresh=createSession();setSessions([fresh]);setActiveId(fresh.id);}
