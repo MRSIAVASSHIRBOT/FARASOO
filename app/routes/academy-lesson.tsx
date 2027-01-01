@@ -21,9 +21,23 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   return { lesson };
 }
 
+export function createAcademyLessonMetaTitle(lesson: {
+  title: string;
+  courseTitle: string;
+  courseSlug: string;
+}): string {
+  const conciseCourseLabels: Record<string, string> = {
+    software: "نرم‌افزار",
+    ai: "هوش مصنوعی",
+    systems: "سیستم‌ها",
+  };
+  const courseLabel = conciseCourseLabels[lesson.courseSlug] ?? lesson.courseTitle;
+  return `${lesson.title} | ${courseLabel} | فراسو`;
+}
+
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = loaderData?.lesson
-    ? loaderData.lesson.title + " | " + loaderData.lesson.courseTitle + " | فراسو"
+    ? createAcademyLessonMetaTitle(loaderData.lesson)
     : "درس آکادمی | فراسو";
   const description = loaderData?.lesson?.summary ?? "درس منتشرشده در آکادمی فراسو.";
   return [
