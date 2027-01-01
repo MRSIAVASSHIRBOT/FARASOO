@@ -49,7 +49,14 @@ export default function AccountPage(){
     if(verifyResponse.ok){setMessage("حساب ساخته شد. درخواست ارسال لینک تأیید ایمیل ثبت شد؛ صندوق ورودی و هرزنامه را بررسی کنید. سپس وارد شوید.");setMessageKind("success");}
     else{const verifyData=await verifyResponse.json().catch(()=>({})) as {message?:string;error?:string};setMessage("حساب ساخته شد، اما Cloudflare فعلاً ارسال به نشانی‌های تأییدنشده را محدود کرده است. می‌توانید وارد شوید؛ تأیید ایمیل و قابلیت‌های وابسته تا رفع محدودیت ارسال فعال نمی‌شوند. "+(verifyData.message||verifyData.error||""));setMessageKind("error");}
    }else{
-    setMessage("ورود با موفقیت انجام شد.");setMessageKind("success");await refreshSession();
+    setPassword("");
+    if(data.user){
+     setUser(data.user);setStatus("signed-in");
+     setMessage("ورود با موفقیت انجام شد.");setMessageKind("success");
+    }else{
+     setMessage("ورود انجام شد؛ وضعیت نشست در حال بررسی است.");setMessageKind("success");
+     await refreshSession();
+    }
    }
   }catch{setMessage("ارتباط با سرویس حساب کاربری برقرار نشد.");setMessageKind("error");}
   finally{setBusy(false);}
