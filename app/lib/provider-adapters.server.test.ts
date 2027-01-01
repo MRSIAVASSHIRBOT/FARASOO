@@ -48,3 +48,65 @@ describe("fixed provider HTTP adapters",()=>{
   await expect(requestProviderChat({providerKey:"openai",credential:"sk-test-secret",modelId:"gpt-test",messages:[{role:"user",content:"hello"}]},async()=>new Response("private provider error details",{status:401}))).rejects.toThrow("Provider request failed");
  });
 });
+
+
+it("normalizes OpenAI SSE chunks and usage into a safe text stream",async()=>{
+ const source="data: "+JSON.stringify({choices:[{delta:{content:"سلام "}}]})+"\n\n"+
+ "data: "+JSON.stringify({choices:[{delta:{content:"فراسو"}}]})+"\n\n"+
+ "data: "+JSON.stringify({choices:[],usage:{prompt_tokens:3,completion_tokens:5}})+"\n\n"+
+ "data: [DONE]\n\n";
+ const stream=await (await import("./provider-adapters.server")).streamProviderChat({
+  providerKey:"openai",credential:"sk-test-secret",modelId:"gpt-test",
+  messages:[{role:"user",content:"سلام"}],
+ },async()=>new Response(source,{headers:{"content-type":"text/event-stream"}}));
+ const text=await new Response(stream).text();
+ expect(text).toContain('"text":"سلام "');
+ expect(text).toContain('"text":"فراسو"');
+ expect(text).toContain('"inputTokens":3');
+ expect(text).toContain('"outputTokens":5');
+ expect(text).toContain('"type":"done"');
+});
+
+
+it("streams Anthropic text deltas and usage",async()=>{
+ const source=[
+  {type:"message_start",message:{usage:{input_tokens:6}}},
+  {type:"content_block_delta",delta:{type:"text_delta",text:"سلام"}},
+  {type:"message_delta",usage:{output_tokens:4}},
+ ].map(event=>"data: "+JSON.stringify(event)+"\n\n").join("");
+ const stream=await (await import("./provider-adapters.server")).streamProviderChat({
+  providerKey:"anthropic",credential:"sk-ant-test-secret",modelId:"claude-test",
+  messages:[{role:"user",content:"سلام"}],
+ },async(_input,init)=>{
+  expect(JSON.parse(String(init?.body)).stream).toBe(true);
+  return new Response(source,{headers:{"content-type":"text/event-stream"}});
+ });
+ const output=await new Response(stream).text();
+ expect(output).toContain('"text":"سلام"');
+ expect(output).toContain('"inputTokens":6');
+ expect(output).toContain('"outputTokens":4');
+});
+
+it("streams Google candidate text deltas",async()=>{
+ const source="data: "+JSON.stringify({candidates:[{content:{parts:[{text:"پاسخ گوگل"}]}}],usageMetadata:{promptTokenCount:2,candidatesTokenCount:3}})+"\n\n";
+ const stream=await (await import("./provider-adapters.server")).streamProviderChat({
+  providerKey:"google",credential:"google-test-secret",modelId:"gemini-test",
+  messages:[{role:"user",content:"سلام"}],
+ },async(input)=>{expect(String(input)).toContain(":streamGenerateContent?alt=sse");return new Response(source,{headers:{"content-type":"text/event-stream"}});});
+ const output=await new Response(stream).text();
+ expect(output).toContain('"text":"پاسخ گوگل"');
+ expect(output).toContain('"inputTokens":2');
+ expect(output).toContain('"outputTokens":3');
+});
+
+it("does not send OpenAI-only stream_options to DeepSeek",async()=>{
+ const source="data: "+JSON.stringify({choices:[{delta:{content:"ok"}}]})+"\n\n";
+ const stream=await (await import("./provider-adapters.server")).streamProviderChat({
+  providerKey:"deepseek",credential:"sk-test-secret",modelId:"deepseek-chat",
+  messages:[{role:"user",content:"hello"}],
+ },async(_input,init)=>{
+  expect(JSON.parse(String(init?.body)).stream_options).toBeUndefined();
+  return new Response(source,{headers:{"content-type":"text/event-stream"}});
+ });
+ expect(await new Response(stream).text()).toContain('"text":"ok"');
+});

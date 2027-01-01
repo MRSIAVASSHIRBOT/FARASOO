@@ -13,6 +13,7 @@ export default [
   route("api/provider-connections/:connectionId", "routes/api.provider-connections.$connectionId.ts"),
   route("api/provider-connections", "routes/api.provider-connections.ts"),
   route("api/chat", "routes/api.chat.ts"),
+  route("api/chat/stream", "routes/api.chat.stream.ts"),
   route("api/published-content", "routes/api-published-content.ts"),
   route("api/published-content/:slug", "routes/api-published-content-detail.ts"),
   route("knowledge", "routes/knowledge.tsx"),

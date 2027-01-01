@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Route } from "./+types/ai-studio";
 import { createSocialMetadata } from "../lib/seo";
 
@@ -22,7 +22,7 @@ type AuthPayload={user?:{id:string;name:string;email:string}|null;session?:unkno
 const PROVIDERS:{id:ProviderKey;name:string}[]=[
  {id:"openai",name:"OpenAI"},{id:"anthropic",name:"Anthropic"},{id:"google",name:"Google Gemini"},{id:"deepseek",name:"DeepSeek"},
 ];
-const styles=".ai-studio-page{max-width:1280px;margin:0 auto;padding:48px 24px 80px}.ai-studio-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:26px;border-bottom:1px solid var(--line)}.ai-studio-heading h1{margin:12px 0 8px;font-size:clamp(32px,5vw,54px);line-height:1.55;letter-spacing:-1px}.ai-studio-heading h1 em{color:var(--accent);font-style:normal}.ai-studio-heading p{margin:0;color:var(--muted);font-size:12px;line-height:2}.ai-studio-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;white-space:nowrap}.ai-studio-pill i{width:7px;height:7px;border-radius:50%;background:#579a76}.ai-studio-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;padding-top:20px}.ai-studio-sidebar,.ai-studio-chat{min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.ai-studio-sidebar{display:flex;flex-direction:column;gap:15px;padding:14px}.ai-studio-section{display:flex;flex-direction:column;gap:10px}.ai-studio-section h2{font-size:13px;margin:0}.ai-studio-new-chat,.ai-studio-button{padding:10px 12px;border:1px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--text);font:inherit;font-size:10px;cursor:pointer}.ai-studio-button.primary{background:var(--accent);color:var(--accent-ink)}.ai-studio-button:disabled{opacity:.45;cursor:not-allowed}.ai-studio-field{display:flex;flex-direction:column;gap:6px}.ai-studio-field label{color:var(--muted);font-size:10px}.ai-studio-field input,.ai-studio-field select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:10px}.ai-studio-field input::placeholder{color:var(--faint)}.ai-studio-connections{display:flex;flex-direction:column;gap:8px}.ai-studio-connection{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}.ai-studio-connection.is-selected{border-color:var(--accent)}.ai-studio-connection-main{display:flex;align-items:center;justify-content:space-between;gap:8px}.ai-studio-connection-main button{border:0;background:transparent;color:var(--text);font:inherit;font-size:10px;text-align:right;cursor:pointer}.ai-studio-connection small{display:block;margin-top:5px;color:var(--muted);font-size:9px}.ai-studio-connection-actions{display:flex;gap:6px;margin-top:8px}.ai-studio-connection-actions button{padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:9px;cursor:pointer}.ai-studio-history{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow:auto}.ai-studio-history button{width:100%;padding:9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:10px;text-align:right;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-studio-history button[aria-current=true]{border-color:var(--line);background:var(--bg2);color:var(--text)}.ai-studio-status{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--muted);font-size:10px;line-height:2}.ai-studio-status.error{border-color:#b56b6b}.ai-studio-status.success{border-color:#579a76}.ai-studio-chat{display:flex;min-height:680px;flex-direction:column;overflow:hidden}.ai-studio-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line)}.ai-studio-toolbar label{color:var(--muted);font-size:10px}.ai-studio-toolbar select{max-width:240px;min-width:120px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:10px}.ai-studio-toolbar select:disabled{opacity:.5}.ai-studio-provider-state{margin-right:auto;color:var(--faint);font-size:9px}.ai-studio-actions{display:flex;gap:6px;flex-wrap:wrap}.ai-studio-actions button{padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg2);color:var(--muted);font:inherit;font-size:9px;cursor:pointer}.ai-studio-messages{display:flex;flex:1;flex-direction:column;gap:14px;padding:20px;overflow:auto}.ai-studio-message{max-width:min(90%,760px);padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--bg2)}.ai-studio-message.is-user{align-self:flex-start;background:var(--accent-soft)}.ai-studio-message.is-assistant{align-self:flex-end}.ai-studio-message-role{display:block;margin-bottom:6px;color:var(--accent);font-size:9px;font-weight:700}.ai-studio-message p{margin:0;color:var(--text);font-size:11px;line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}.ai-studio-message small{display:block;margin-top:8px;color:var(--faint);font-size:8px}.ai-studio-composer{margin:0 14px 14px;padding:11px;border:1px solid var(--line2);border-radius:13px;background:var(--bg2)}.ai-studio-composer textarea{display:block;width:100%;min-height:78px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:12px;line-height:2}.ai-studio-composer textarea::placeholder{color:var(--faint)}.ai-studio-composer-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:9px;border-top:1px solid var(--line)}.ai-studio-composer-footer span{color:var(--faint);font-size:9px}.ai-studio-composer-footer button{padding:9px 13px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:10px;cursor:pointer}.ai-studio-composer-footer button:disabled{opacity:.45;cursor:not-allowed}.ai-studio-security-note{max-width:1000px;margin:16px 0 0;color:var(--faint);font-size:9px;line-height:2.2}.ai-studio-inline-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px}@media(max-width:850px){.ai-studio-page{padding:32px 16px 56px}.ai-studio-heading{align-items:flex-start;flex-direction:column;gap:12px}.ai-studio-layout{grid-template-columns:1fr}.ai-studio-sidebar{gap:12px}.ai-studio-chat{min-height:560px}.ai-studio-toolbar select{flex:1;max-width:none}.ai-studio-provider-state{width:100%;margin-right:0}.ai-studio-messages{padding:14px}.ai-studio-message{max-width:97%}.ai-studio-composer{margin:0 9px 9px}}";
+const styles=".ai-studio-page{max-width:1280px;margin:0 auto;padding:48px 24px 80px}.ai-studio-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:26px;border-bottom:1px solid var(--line)}.ai-studio-heading h1{margin:12px 0 8px;font-size:clamp(32px,5vw,54px);line-height:1.55;letter-spacing:-1px}.ai-studio-heading h1 em{color:var(--accent);font-style:normal}.ai-studio-heading p{margin:0;color:var(--muted);font-size:12px;line-height:2}.ai-studio-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;white-space:nowrap}.ai-studio-pill i{width:7px;height:7px;border-radius:50%;background:#579a76}.ai-studio-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;padding-top:20px}.ai-studio-sidebar,.ai-studio-chat{min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.ai-studio-sidebar{display:flex;flex-direction:column;gap:15px;padding:14px}.ai-studio-section{display:flex;flex-direction:column;gap:10px}.ai-studio-section h2{font-size:13px;margin:0}.ai-studio-new-chat,.ai-studio-button{padding:10px 12px;border:1px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--text);font:inherit;font-size:10px;cursor:pointer}.ai-studio-button.primary{background:var(--accent);color:var(--accent-ink)}.ai-studio-button:disabled{opacity:.45;cursor:not-allowed}.ai-studio-field{display:flex;flex-direction:column;gap:6px}.ai-studio-field label{color:var(--muted);font-size:10px}.ai-studio-field input,.ai-studio-field select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:10px}.ai-studio-field input::placeholder{color:var(--faint)}.ai-studio-connections{display:flex;flex-direction:column;gap:8px}.ai-studio-connection{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}.ai-studio-connection.is-selected{border-color:var(--accent)}.ai-studio-connection-main{display:flex;align-items:center;justify-content:space-between;gap:8px}.ai-studio-connection-main button{border:0;background:transparent;color:var(--text);font:inherit;font-size:10px;text-align:right;cursor:pointer}.ai-studio-connection small{display:block;margin-top:5px;color:var(--muted);font-size:9px}.ai-studio-connection-actions{display:flex;gap:6px;margin-top:8px}.ai-studio-connection-actions button{padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:9px;cursor:pointer}.ai-studio-history{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow:auto}.ai-studio-history button{width:100%;padding:9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:10px;text-align:right;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-studio-history button[aria-current=true]{border-color:var(--line);background:var(--bg2);color:var(--text)}.ai-studio-status{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--muted);font-size:10px;line-height:2}.ai-studio-status.error{border-color:#b56b6b}.ai-studio-status.success{border-color:#579a76}.ai-studio-chat{display:flex;min-height:680px;flex-direction:column;overflow:hidden}.ai-studio-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line)}.ai-studio-toolbar label{color:var(--muted);font-size:10px}.ai-studio-toolbar select{max-width:240px;min-width:120px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:10px}.ai-studio-toolbar select:disabled{opacity:.5}.ai-studio-provider-state{margin-right:auto;color:var(--faint);font-size:9px}.ai-studio-actions{display:flex;gap:6px;flex-wrap:wrap}.ai-studio-actions button{padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg2);color:var(--muted);font:inherit;font-size:9px;cursor:pointer}.ai-studio-messages{display:flex;flex:1;flex-direction:column;gap:14px;padding:20px;overflow:auto}.ai-studio-message{max-width:min(90%,760px);padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--bg2)}.ai-studio-message.is-user{align-self:flex-start;background:var(--accent-soft)}.ai-studio-message.is-assistant{align-self:flex-end}.ai-studio-message-role{display:block;margin-bottom:6px;color:var(--accent);font-size:9px;font-weight:700}.ai-studio-message p{margin:0;color:var(--text);font-size:11px;line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}.ai-studio-message-edit{margin-top:8px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:9px;cursor:pointer}.ai-studio-message-edit:disabled{opacity:.4}.ai-studio-message small{display:block;margin-top:8px;color:var(--faint);font-size:8px}.ai-studio-composer{margin:0 14px 14px;padding:11px;border:1px solid var(--line2);border-radius:13px;background:var(--bg2)}.ai-studio-composer textarea{display:block;width:100%;min-height:78px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:12px;line-height:2}.ai-studio-composer textarea::placeholder{color:var(--faint)}.ai-studio-composer-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:9px;border-top:1px solid var(--line)}.ai-studio-composer-footer span{color:var(--faint);font-size:9px}.ai-studio-composer-footer button{padding:9px 13px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:10px;cursor:pointer}.ai-studio-composer-footer button:disabled{opacity:.45;cursor:not-allowed}.ai-studio-security-note{max-width:1000px;margin:16px 0 0;color:var(--faint);font-size:9px;line-height:2.2}.ai-studio-inline-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px}@media(max-width:850px){.ai-studio-page{padding:32px 16px 56px}.ai-studio-heading{align-items:flex-start;flex-direction:column;gap:12px}.ai-studio-layout{grid-template-columns:1fr}.ai-studio-sidebar{gap:12px}.ai-studio-chat{min-height:560px}.ai-studio-toolbar select{flex:1;max-width:none}.ai-studio-provider-state{width:100%;margin-right:0}.ai-studio-messages{padding:14px}.ai-studio-message{max-width:97%}.ai-studio-composer{margin:0 9px 9px}}";
 
 const createSession=():ChatSession=>({
  id:"chat-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),
@@ -36,6 +36,7 @@ export default function AiStudio(){
  const [sessions,setSessions]=useState<ChatSession[]>([]);
  const [activeId,setActiveId]=useState("");
  const [draft,setDraft]=useState("");
+ const [editingMessageId,setEditingMessageId]=useState("");
  const [hydrated,setHydrated]=useState(false);
  const [authState,setAuthState]=useState<"loading"|"disabled"|"signed-out"|"not-eligible"|"signed-in"|"error">("loading");
  const [connections,setConnections]=useState<ProviderConnection[]>([]);
@@ -47,6 +48,7 @@ export default function AiStudio(){
  const [apiKey,setApiKey]=useState("");
  const [connectionBusy,setConnectionBusy]=useState(false);
  const [sending,setSending]=useState(false);
+ const abortControllerRef=useRef<AbortController|null>(null);
  const [statusMessage,setStatusMessage]=useState("");
  const [statusKind,setStatusKind]=useState<"error"|"success"|"info">("info");
 
@@ -176,34 +178,71 @@ export default function AiStudio(){
    else setConnections(current=>current.map(c=>c.id===selectedConnectionId?{...c,defaultModel:modelId}:c));
   }catch{setStatusMessage("ذخیرهٔ مدل پیش‌فرض انجام نشد.");setStatusKind("error");}
  }
- async function sendMessage(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();
-  const content=draft.trim();
+ async function submitMessage(rawContent:string,requestedEditId=""){
+  const content=rawContent.trim();
   if(!content||!active||sending)return;
   if(!selectedConnectionId||!selectedModelId){setStatusMessage("ابتدا اتصال و مدل را انتخاب کنید.");setStatusKind("error");return;}
   const now=Date.now();
-  const userMessage:ChatMessage={id:"msg-"+now,role:"user",content,createdAt:now};
-  const conversation=[...active.messages.filter(m=>!m.id.startsWith("welcome-")).map(m=>({role:m.role,content:m.content})),{role:"user" as const,content}];
-  setSessions(current=>current.map(s=>s.id===active.id?{...s,title:s.messages.length<=1?content.slice(0,42):s.title,messages:[...s.messages,userMessage],updatedAt:now}:s));
-  setDraft("");setSending(true);setStatusMessage("");
+  const editIndex=requestedEditId?active.messages.findIndex(m=>m.id===requestedEditId&&m.role==="user"):-1;
+  const userMessage:ChatMessage={id:editIndex>=0?requestedEditId:"msg-"+now,role:"user",content,createdAt:now};
+  const priorMessages=editIndex>=0?active.messages.slice(0,editIndex):active.messages;
+  const fullConversation:ChatMessage[]=[...priorMessages.filter(m=>!m.id.startsWith("welcome-")),userMessage];
+  const conversation:ChatMessage[]=[];
+  let contextBytes=48*1024;
+  for(let index=fullConversation.length-1;index>=0&&conversation.length<50;index--){
+   const message=fullConversation[index];
+   const bytes=new TextEncoder().encode(message.content).byteLength+32;
+   if(bytes>contextBytes)break;
+   contextBytes-=bytes;conversation.unshift(message);
+  }
+  const providerConversation=conversation.map(({role,content})=>({role,content}));
+  setSessions(current=>current.map(s=>s.id===active.id?{...s,title:s.messages.length<=1?content.slice(0,42):s.title,messages:editIndex>=0?[...s.messages.slice(0,editIndex),userMessage]:[...s.messages,userMessage],updatedAt:now}:s));
+  setEditingMessageId("");setDraft("");setSending(true);setStatusMessage("");
   try{
-   const response=await fetch("/api/chat",{
-    method:"POST",credentials:"same-origin",headers:{"content-type":"application/json",accept:"application/json"},
-    body:JSON.stringify({connectionId:selectedConnectionId,modelId:selectedModelId,messages:conversation,maxOutputTokens:1024}),
+   const controller=new AbortController();
+   abortControllerRef.current=controller;
+   const response=await fetch("/api/chat/stream",{
+    method:"POST",credentials:"same-origin",signal:controller.signal,
+    headers:{"content-type":"application/json",accept:"text/event-stream"},
+    body:JSON.stringify({connectionId:selectedConnectionId,modelId:selectedModelId,messages:providerConversation,maxOutputTokens:1024}),
    });
-   const data=await response.json().catch(()=>({})) as {text?:string;usage?:{inputTokens:number;outputTokens:number};error?:string};
-   const assistantMessage:ChatMessage={
-    id:"reply-"+Date.now(),role:"assistant",createdAt:Date.now(),
-    content:response.ok&&data.text?data.text:(data.error||"درخواست به مدل ناموفق بود."),
-    usage:response.ok?data.usage:undefined,
+   if(!response.ok||!response.body){
+    const data=await response.json().catch(()=>({})) as {error?:string};
+    throw new Error(data.error||"پاسخ از ارائه‌دهنده دریافت نشد.");
+   }
+   const replyId="reply-"+Date.now();
+   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:[...s.messages,{id:replyId,role:"assistant",content:"",createdAt:Date.now()}],updatedAt:Date.now()}:s));
+   const reader=response.body.getReader(),decoder=new TextDecoder();
+   let buffer="",reply="",usage:{inputTokens:number;outputTokens:number}|undefined;
+   const applyLine=(line:string)=>{
+    if(!line.startsWith("data:"))return;
+    try{
+     const event=JSON.parse(line.slice(5).trim()) as {type?:string;text?:string;error?:string;usage?:{inputTokens:number;outputTokens:number}};
+     if(event.type==="delta"&&typeof event.text==="string"){
+      reply+=event.text;
+      setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,content:reply}:m),updatedAt:Date.now()}:s));
+     }else if(event.type==="done")usage=event.usage;
+     else if(event.type==="error")throw new Error(event.error||"پاسخ‌دهی مدل با خطا مواجه شد.");
+    }catch(error){if(error instanceof Error&&error.message!=="Unexpected end of JSON input")throw error;}
    };
-   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:[...s.messages,assistantMessage],updatedAt:Date.now()}:s));
-   if(!response.ok){setStatusMessage(data.error||"پاسخ از ارائه‌دهنده دریافت نشد.");setStatusKind("error");}
-  }catch{
-   const assistantMessage:ChatMessage={id:"reply-"+Date.now(),role:"assistant",content:"ارتباط با سرویس گفت‌وگو برقرار نشد.",createdAt:Date.now()};
-   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:[...s.messages,assistantMessage],updatedAt:Date.now()}:s));
-  }finally{setSending(false);}
+   while(true){
+    const {done,value}=await reader.read();if(done)break;
+    buffer+=decoder.decode(value,{stream:true});
+    const lines=buffer.split("\n");buffer=lines.pop()||"";
+    for(const line of lines)applyLine(line.replace(/\r$/,""));
+   }
+   if(buffer.trim())applyLine(buffer.trim());
+   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,usage}:m),updatedAt:Date.now()}:s));
+  }catch(error){
+   if(!(error instanceof DOMException&&error.name==="AbortError")){
+    setStatusMessage(error instanceof Error?error.message:"ارتباط با سرویس گفت‌وگو برقرار نشد.");setStatusKind("error");
+   }
+  }finally{abortControllerRef.current=null;setSending(false);}
  }
+ function sendMessage(event:FormEvent<HTMLFormElement>){event.preventDefault();void submitMessage(draft,editingMessageId);}
+ function regenerateResponse(messageId:string){const message=active?.messages.find(m=>m.id===messageId&&m.role==="user");if(message&&!sending)void submitMessage(message.content,message.id);}
+ function editMessage(message:ChatMessage){if(sending)return;setEditingMessageId(message.id);setDraft(message.content);}
+ function stopGeneration(){abortControllerRef.current?.abort();}
  function deleteSession(id:string){
   const remaining=sessions.filter(s=>s.id!==id);
   if(remaining.length){setSessions(remaining);if(activeId===id)setActiveId(remaining[0].id);}
@@ -261,7 +300,7 @@ export default function AiStudio(){
     <section className="ai-studio-section">
      <span className="eyebrow">HISTORY</span><h2>گفت‌وگوهای اخیر</h2>
      <div className="ai-studio-history" aria-label="تاریخچهٔ گفت‌وگوها">
-      {sessions.map(s=><button type="button" key={s.id} aria-current={s.id===active?.id} onClick={()=>{setActiveId(s.id);setDraft("");}}>{s.title}</button>)}
+      {sessions.map(s=><button type="button" key={s.id} aria-current={s.id===active?.id} onClick={()=>{setActiveId(s.id);setDraft("");setEditingMessageId("");}}>{s.title}</button>)}
      </div>
     </section>
     <div className="ai-studio-status">تاریخچهٔ گفت‌وگو فقط در همین مرورگر ذخیره می‌شود. کلیدهای API در localStorage ذخیره نمی‌شوند.</div>
@@ -287,13 +326,15 @@ export default function AiStudio(){
      {active?.messages.map(m=><article className={"ai-studio-message "+(m.role==="user"?"is-user":"is-assistant")} key={m.id}>
       <span className="ai-studio-message-role">{m.role==="user"?"شما":providerName(selectedConnection?.providerKey||"openai")}</span>
       <p>{m.content}</p>
+      {m.role==="user"&&<button type="button" className="ai-studio-message-edit" disabled={sending} onClick={()=>editMessage(m)}>ویرایش پیام</button>}
+      {m.role==="assistant"&&!m.id.startsWith("welcome-")&&<button type="button" className="ai-studio-message-edit" disabled={sending} onClick={()=>{const index=active?.messages.findIndex(item=>item.id===m.id)??-1;const previous=index>=0?active?.messages.slice(0,index).reverse().find(item=>item.role==="user"):undefined;if(previous)regenerateResponse(previous.id);}}>بازسازی پاسخ</button>}
       {m.usage&&<small>ورودی: {m.usage.inputTokens} توکن · خروجی: {m.usage.outputTokens} توکن</small>}
      </article>)}
     </div>
     <form className="ai-studio-composer" onSubmit={(event)=>void sendMessage(event)}>
      <label className="sr-only" htmlFor="ai-studio-prompt">پیام شما</label>
      <textarea id="ai-studio-prompt" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="پیامت را بنویس…" rows={3} maxLength={8000}/>
-     <div className="ai-studio-composer-footer"><span>{sending?"در حال دریافت پاسخ…":"پیام‌ها برای مدل انتخاب‌شده ارسال می‌شوند."}</span><button type="submit" disabled={!draft.trim()||!selectedConnectionId||!selectedModelId||sending}>{sending?"در حال ارسال…":"ارسال پیام ↗"}</button></div>
+     <div className="ai-studio-composer-footer"><span>{sending?"در حال دریافت پاسخ…":editingMessageId?"در حال ویرایش پیام قبلی":"پاسخ مدل به‌صورت زنده نمایش داده می‌شود."}</span>{sending&&<button type="button" onClick={stopGeneration}>توقف پاسخ</button>}<button type="submit" disabled={!draft.trim()||!selectedConnectionId||!selectedModelId||sending}>{sending?"در حال ارسال…":editingMessageId?"ارسال مجدد پیام ↗":"ارسال پیام ↗"}</button></div>
     </form>
    </main>
   </div>
