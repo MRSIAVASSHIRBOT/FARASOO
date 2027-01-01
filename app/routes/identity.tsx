@@ -4,7 +4,7 @@ import { projectShowcase } from "../lib/content";
 import { createSocialMetadata } from "../lib/seo";
 
 const title = "پروفایل دیجیتال | فراسو";
-const description = "حوزه‌های یادگیری، مسیر ساخت پروژه و پیوند به شواهد عمومی فعالیت فنی.";
+const description = "حوزه‌های یادگیری، مسیر ساخت پروژه و پیوند به شواهد عمومی فعالیت فنی؛ برای شناخت مهارت‌ها، تجربه‌ها و مسیر رشد در فراسو.";
 
 const focusAreas = [
   { title: "هوش مصنوعی و Agentها", description: "کار با API مدل‌ها، پاسخ‌گویی مبتنی بر دانش، طراحی گردش‌کار و بررسی مرزهای ایمن اجرای ابزار.", href: "/ai-engineering", action: "مشاهدهٔ مسیر" },
