@@ -40,8 +40,9 @@ export default defineConfig(({ mode }) => {
       : undefined;
 
   const gatewayBinding = bindings.worker({
-    // Cloudflare targets a named Worker environment using the
-    // <worker-name>-<environment-name> service name.
+    // Cloudflare targets named Worker environments using the
+    // <worker-name>-<environment-name> service name. The existing production
+    // binding is checked by the deploy preflight before any conflict override.
     worker: localDevelopment
       ? "mr-siavash-ai-gateway"
       : "mr-siavash-ai-gateway-production",
