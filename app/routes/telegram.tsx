@@ -3,7 +3,7 @@ import { createSocialMetadata } from "../lib/seo";
 import { buildTelegramBotStartUrl } from "../lib/content";
 
 const pageTitle = "اتصال به ربات تلگرامی | فراسو";
-const pageDescription = "ورود مستقیم به DANIK از فراسو و گفت‌وگو دربارهٔ مطالب سایت.";
+const pageDescription = "ورود مستقیم به DANIK از فراسو و گفت‌وگو دربارهٔ مطالب سایت؛ دسترسی به کانال رسمی، راهنمای استفاده و مسیرهای ارتباطی.";
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
