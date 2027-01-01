@@ -160,11 +160,11 @@ export async function streamProviderChat(input:{
   if(provider.protocol==="openai") {
     body={model:input.modelId,messages:input.messages,[provider.maxTokensField||"max_tokens"]:maxOutputTokens,stream:true,stream_options:{include_usage:true}};
   } else if(provider.protocol==="anthropic") {
-    const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\\n\\n");
+    const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n\n");
     body={model:input.modelId,max_tokens:maxOutputTokens,stream:true,...(system?{system}:{}),messages:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}))};
   } else {
     url+="/"+encodeURIComponent(input.modelId)+":streamGenerateContent?alt=sse";
-    const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\\n\\n");
+    const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n\n");
     body={...(system?{systemInstruction:{parts:[{text:system}]}}:{}),contents:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens}};
   }
   const upstream=await fetcher(url,{method:"POST",headers,body:JSON.stringify(body),redirect:"error",signal:input.signal});
@@ -174,7 +174,7 @@ export async function streamProviderChat(input:{
   const encoder=new TextEncoder();
   let buffer="";
   let inputTokens=0,outputTokens=0;
-  const emit=(controller:ReadableStreamDefaultController<Uint8Array>,event:Record<string,unknown>)=>controller.enqueue(encoder.encode("data: "+JSON.stringify(event)+"\\n\\n"));
+  const emit=(controller:ReadableStreamDefaultController<Uint8Array>,event:Record<string,unknown>)=>controller.enqueue(encoder.encode("data: "+JSON.stringify(event)+"\n\n"));
   return new ReadableStream<Uint8Array>({
     async start(controller) {
       const processLine=(line:string)=>{
@@ -214,8 +214,8 @@ export async function streamProviderChat(input:{
           if(done) break;
           buffer+=decoder.decode(value,{stream:true});
           let boundary:number;
-          while((boundary=buffer.indexOf("\\n"))>=0) {
-            const line=buffer.slice(0,boundary).replace(/\\r$/,"");
+          while((boundary=buffer.indexOf("\n"))>=0) {
+            const line=buffer.slice(0,boundary).replace(/\r$/,"");
             buffer=buffer.slice(boundary+1);
             processLine(line);
           }
