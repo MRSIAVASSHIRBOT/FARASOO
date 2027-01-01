@@ -267,7 +267,7 @@ export default function AiStudio(){
      <span className="eyebrow">API CONNECTIONS</span><h2>اتصال‌های من</h2>
      {authState==="loading"&&<p className="ai-studio-status">در حال بررسی حساب…</p>}
      {authState==="disabled"&&<p className="ai-studio-status">احراز هویت، ارسال ایمیل و کلیدهای امنیتی هنوز در Production فعال نشده‌اند.</p>}
-     {authState==="access-required"&&<p className="ai-studio-status">برای مدیریت اتصال‌ها ابتدا <a className="ai-studio-inline-link" href="/account">وارد حساب</a> شوید و از فعال بودن دسترسی این قابلیت مطمئن شوید.</p>}
+     {authState==="access-required"&&<p className="ai-studio-status">برای مدیریت اتصال‌های خصوصی، ابتدا <a className="ai-studio-inline-link" href="/account">وارد حساب</a> شوید. دسترسی API تابع شرایط لازم حساب و ارائه‌دهنده است؛ FARASOO از شما تصویر مدرک هویتی یا اطلاعات غیرضروری درخواست نمی‌کند.</p>}
      {authState==="error"&&<p className="ai-studio-status error">دریافت وضعیت اتصال‌ها ناموفق بود.</p>}
      {authState==="signed-in"&&<>
       <div className="ai-studio-connections">
