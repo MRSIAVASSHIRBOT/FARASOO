@@ -140,7 +140,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return <div className="site-frame">
     <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
     <header className="site-header">
-      <Link to="/" className="brand-lockup" aria-label="فراسو، صفحهٔ اصلی">
+      <Link to="/" className="brand-lockup" aria-label="فراسو">
         <span className="brand-mark">ف</span>
         <span className="brand-copy">
           <strong>فراسو</strong>
