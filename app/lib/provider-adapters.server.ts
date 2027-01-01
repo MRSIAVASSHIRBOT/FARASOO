@@ -17,6 +17,8 @@ export const PROVIDERS: Record<ProviderKey, ProviderDefinition> = {
 };
 const MAX_MODELS_RESPONSE_BYTES = 512 * 1024;
 const MAX_CHAT_RESPONSE_BYTES = 1024 * 1024;
+const MAX_STREAM_RESPONSE_BYTES = 8 * 1024 * 1024;
+const MAX_CHAT_CONTEXT_BYTES = 48 * 1024;
 function definition(key: string): ProviderDefinition {
   if (!Object.prototype.hasOwnProperty.call(PROVIDERS, key)) throw new TypeError("Unsupported provider");
   return PROVIDERS[key as ProviderKey];
@@ -78,10 +80,14 @@ export async function testProviderCredential(providerKey: ProviderKey, credentia
 }
 function validateMessages(messages: ChatMessage[]): void {
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > 50) throw new RangeError("Message count is outside the supported range");
+  let contextBytes = 0;
+  const encoder = new TextEncoder();
   for (const message of messages) {
     if (!message || !["system","user","assistant"].includes(message.role) || typeof message.content !== "string" || message.content.length < 1 || message.content.length > 32_000) {
       throw new TypeError("Invalid chat message");
     }
+    contextBytes += encoder.encode(message.content).byteLength + 32;
+    if (contextBytes > MAX_CHAT_CONTEXT_BYTES) throw new RangeError("Chat context exceeds the supported size");
   }
 }
 function openAiText(payload: Record<string, unknown>): string {
@@ -167,12 +173,15 @@ export async function streamProviderChat(input:{
     const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n\n");
     body={...(system?{systemInstruction:{parts:[{text:system}]}}:{}),contents:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens}};
   }
-  const upstream=await fetcher(url,{method:"POST",headers,body:JSON.stringify(body),redirect:"error",signal:input.signal});
+  const timeoutSignal=AbortSignal.timeout(120_000);
+  const requestSignal=input.signal?AbortSignal.any([input.signal,timeoutSignal]):timeoutSignal;
+  const upstream=await fetcher(url,{method:"POST",headers,body:JSON.stringify(body),redirect:"error",signal:requestSignal});
   if(!upstream.ok||!upstream.body) throw new Error("Provider stream unavailable");
   const reader=upstream.body.getReader();
   const decoder=new TextDecoder();
   const encoder=new TextEncoder();
   let buffer="";
+  let receivedBytes=0;
   let inputTokens=0,outputTokens=0;
   const emit=(controller:ReadableStreamDefaultController<Uint8Array>,event:Record<string,unknown>)=>controller.enqueue(encoder.encode("data: "+JSON.stringify(event)+"\n\n"));
   return new ReadableStream<Uint8Array>({
@@ -194,7 +203,7 @@ export async function streamProviderChat(input:{
         } else if(provider.protocol==="anthropic") {
           const piece=record(payload.delta);
           if(payload.type==="content_block_delta"&&typeof piece?.text==="string")delta=piece.text;
-          const usage=record(payload.usage);
+          const usage=record(payload.usage)||record(record(payload.message)?.usage);
           if(typeof usage?.input_tokens==="number")inputTokens=usage.input_tokens;
           if(typeof usage?.output_tokens==="number")outputTokens=usage.output_tokens;
         } else {
@@ -212,7 +221,10 @@ export async function streamProviderChat(input:{
           if(input.signal?.aborted) break;
           const {done,value}=await reader.read();
           if(done) break;
+          receivedBytes+=value.byteLength;
+          if(receivedBytes>MAX_STREAM_RESPONSE_BYTES) throw new Error("Provider stream exceeded the response limit");
           buffer+=decoder.decode(value,{stream:true});
+          if(buffer.length>256*1024&&!buffer.includes("\n")) throw new Error("Provider stream event exceeded the limit");
           let boundary:number;
           while((boundary=buffer.indexOf("\n"))>=0) {
             const line=buffer.slice(0,boundary).replace(/\r$/,"");
@@ -220,8 +232,12 @@ export async function streamProviderChat(input:{
             processLine(line);
           }
         }
+        buffer+=decoder.decode();
         if(buffer.trim())processLine(buffer.trim());
-        if(!input.signal?.aborted)emit(controller,{type:"done",usage:{inputTokens,outputTokens}});
+        if(!input.signal?.aborted) {
+          if(timeoutSignal.aborted) emit(controller,{type:"error",error:"مهلت دریافت پاسخ مدل به پایان رسید."});
+          else emit(controller,{type:"done",usage:{inputTokens,outputTokens}});
+        }
         controller.close();
       } catch {
         if(!input.signal?.aborted)emit(controller,{type:"error",error:"پاسخ‌دهی مدل با خطا مواجه شد."});
