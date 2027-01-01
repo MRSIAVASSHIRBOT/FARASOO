@@ -137,3 +137,97 @@ export async function requestProviderChat(input: {
     return {text,...(typeof usage?.prompt_tokens==="number"?{inputTokens:usage.prompt_tokens}:{}),...(typeof usage?.completion_tokens==="number"?{outputTokens:usage.completion_tokens}:{})};
   } catch { throw new Error("Provider request failed"); }
 }
+
+
+/**
+ * Normalized server-sent-event stream for all supported providers.
+ * Provider credentials and upstream error bodies never cross this boundary.
+ */
+export async function streamProviderChat(input:{
+  providerKey:ProviderKey;credential:string;modelId:string;messages:ChatMessage[];
+  maxOutputTokens?:number;signal?:AbortSignal;
+},fetcher:typeof fetch=fetch):Promise<ReadableStream<Uint8Array>> {
+  const provider=definition(input.providerKey);
+  if(typeof input.credential!=="string"||input.credential.length<8||input.credential.length>8192) throw new TypeError("Invalid provider credential");
+  if(typeof input.modelId!=="string"||!/^[A-Za-z0-9._:-]{1,160}$/.test(input.modelId)) throw new TypeError("Invalid model identifier");
+  validateMessages(input.messages);
+  const maxOutputTokens=input.maxOutputTokens??1024;
+  if(!Number.isInteger(maxOutputTokens)||maxOutputTokens<1||maxOutputTokens>4096) throw new RangeError("Output token limit is outside the supported range");
+  const headers=headersFor(provider,input.credential);
+  headers.set("Content-Type","application/json");
+  let url=provider.origin+provider.chatPath;
+  let body:Record<string,unknown>;
+  if(provider.protocol==="openai") {
+    body={model:input.modelId,messages:input.messages,[provider.maxTokensField||"max_tokens"]:maxOutputTokens,stream:true,stream_options:{include_usage:true}};
+  } else if(provider.protocol==="anthropic") {
+    const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\\n\\n");
+    body={model:input.modelId,max_tokens:maxOutputTokens,stream:true,...(system?{system}:{}),messages:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}))};
+  } else {
+    url+="/"+encodeURIComponent(input.modelId)+":streamGenerateContent?alt=sse";
+    const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\\n\\n");
+    body={...(system?{systemInstruction:{parts:[{text:system}]}}:{}),contents:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens}};
+  }
+  const upstream=await fetcher(url,{method:"POST",headers,body:JSON.stringify(body),redirect:"error",signal:input.signal});
+  if(!upstream.ok||!upstream.body) throw new Error("Provider stream unavailable");
+  const reader=upstream.body.getReader();
+  const decoder=new TextDecoder();
+  const encoder=new TextEncoder();
+  let buffer="";
+  let inputTokens=0,outputTokens=0;
+  const emit=(controller:ReadableStreamDefaultController<Uint8Array>,event:Record<string,unknown>)=>controller.enqueue(encoder.encode("data: "+JSON.stringify(event)+"\\n\\n"));
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const processLine=(line:string)=>{
+        if(!line.startsWith("data:")) return;
+        const raw=line.slice(5).trim();
+        if(!raw||raw==="[DONE]") return;
+        let payload:Record<string,unknown>;
+        try { const parsed:unknown=JSON.parse(raw); if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))return; payload=parsed as Record<string,unknown>; } catch { return; }
+        let delta="";
+        if(provider.protocol==="openai") {
+          const choices=Array.isArray(payload.choices)?payload.choices:[];
+          const choice=record(choices[0]),message=record(choice?.delta);
+          if(typeof message?.content==="string") delta=message.content;
+          const usage=record(payload.usage);
+          if(typeof usage?.prompt_tokens==="number")inputTokens=usage.prompt_tokens;
+          if(typeof usage?.completion_tokens==="number")outputTokens=usage.completion_tokens;
+        } else if(provider.protocol==="anthropic") {
+          const piece=record(payload.delta);
+          if(payload.type==="content_block_delta"&&typeof piece?.text==="string")delta=piece.text;
+          const usage=record(payload.usage);
+          if(typeof usage?.input_tokens==="number")inputTokens=usage.input_tokens;
+          if(typeof usage?.output_tokens==="number")outputTokens=usage.output_tokens;
+        } else {
+          const candidates=Array.isArray(payload.candidates)?payload.candidates:[];
+          const parts=record(record(candidates[0])?.content)?.parts;
+          if(Array.isArray(parts))delta=parts.map(part=>record(part)?.text).filter((v):v is string=>typeof v==="string").join("");
+          const usage=record(payload.usageMetadata);
+          if(typeof usage?.promptTokenCount==="number")inputTokens=usage.promptTokenCount;
+          if(typeof usage?.candidatesTokenCount==="number")outputTokens=usage.candidatesTokenCount;
+        }
+        if(delta)emit(controller,{type:"delta",text:delta});
+      };
+      try {
+        while(true) {
+          if(input.signal?.aborted) break;
+          const {done,value}=await reader.read();
+          if(done) break;
+          buffer+=decoder.decode(value,{stream:true});
+          let boundary:number;
+          while((boundary=buffer.indexOf("\\n"))>=0) {
+            const line=buffer.slice(0,boundary).replace(/\\r$/,"");
+            buffer=buffer.slice(boundary+1);
+            processLine(line);
+          }
+        }
+        if(buffer.trim())processLine(buffer.trim());
+        if(!input.signal?.aborted)emit(controller,{type:"done",usage:{inputTokens,outputTokens}});
+        controller.close();
+      } catch {
+        if(!input.signal?.aborted)emit(controller,{type:"error",error:"پاسخ‌دهی مدل با خطا مواجه شد."});
+        controller.close();
+      } finally { try { await reader.cancel(); } catch { /* stream already closed */ } }
+    },
+    cancel() { void reader.cancel(); },
+  });
+}
