@@ -118,8 +118,6 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     const accent = cssColor(light, "--accent");
     const accentInk = cssColor(light, "--accent-ink");
 
-    expect(background).toBe("#0b1518");
-    expect(accent).toBe("#42d6b0");
     expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(faint, background)).toBeGreaterThanOrEqual(4.5);
@@ -135,6 +133,9 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     const faint = cssColor(dark, "--faint");
     const accent = cssColor(dark, "--accent");
     const accentInk = cssColor(dark, "--accent-ink");
+
+    expect(background).toBe("#0b1518");
+    expect(accent).toBe("#42d6b0");
 
     expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
