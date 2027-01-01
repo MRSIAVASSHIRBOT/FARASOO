@@ -94,7 +94,7 @@ const pageContexts: Record<string, RouteContext> = {
 const aiStudioSubpages: Record<string, string> = {
   prompts: "آزمایشگاه پرامپت", agent: "عامل هوشمند", developer: "استودیوی توسعه‌دهنده",
   memory: "حافظه", arena: "مقایسهٔ مدل‌ها", knowledge: "کتابخانهٔ دانش",
-  analytics: "تحلیل‌گر استفاده",
+  analytics: "تحلیل‌گر استفاده", workspaces: "حافظه و فضاهای کاری",
 };
 function resolveRouteContext(pathname: string): RouteContext | null {
   const path = decodeURIComponent(pathname.split("?")[0] || "/").replace(/\/+$/, "") || "/";
@@ -162,7 +162,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.mode = mode;
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-      ?.setAttribute("content", mode === "dark" ? "#111316" : "#f6f2ea");
+      ?.setAttribute("content", mode === "dark" ? "#0b1518" : "#f3f7f4");
 
     if (!preferencesReady) return;
     try {
