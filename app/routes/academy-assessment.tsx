@@ -27,7 +27,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = (loaderData?.assessment.title ?? "ارزیابی مفهومی") + " | فراسو";
-  const description = "ارزیابی مفهومی و بازخورد آموزشی آکادمی فراسو.";
+  const description = `${loaderData?.assessment.title ?? "ارزیابی مفهومی"} در آکادمی فراسو؛ سنجش درک مفاهیم، دریافت بازخورد آموزشی و تعیین گام بعدی برای تمرین و پیشرفت.`;
   return [
     { title },
     { name: "description", content: description },
