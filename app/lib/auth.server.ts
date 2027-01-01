@@ -13,8 +13,6 @@ type AuthEnv = RuntimeEnv & {
   AUTH_EMAIL_FROM?: string;
 };
 
-
-
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -128,12 +126,6 @@ export function createAuth(env: AuthEnv) {
         });
       },
     },
-    user: {
-      additionalFields: {
-        adultEligibilityVerifiedAt: { type: "string", required: false, input: false, returned: false },
-        termsVersion: { type: "string", required: false, input: false, returned: false },
-      },
-    },
     rateLimit: {
       enabled: true,
       storage: "database",
@@ -150,6 +142,10 @@ export function createAuth(env: AuthEnv) {
   });
 }
 
+/**
+ * Returns the authenticated, email-verified user.
+ * Age/adult eligibility gate has been removed.
+ */
 export async function getAuthenticatedAdultOwner(
   request: Request,
   env: AuthEnv,
