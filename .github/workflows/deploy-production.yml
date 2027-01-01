@@ -55,5 +55,11 @@ jobs:
           set -euo pipefail
           auth_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/auth/get-session)"
           provider_code="$(curl -sS -o /dev/null -w '%{http_code}' https://farasoo.cv/api/provider-connections)"
-          case "$auth_code" in 200|503) ;; *) exit 1 ;; esac
-          case "$provider_code" in 200|401|503) ;; *) exit 1 ;; esac
+          if [ "$auth_code" != "200" ]; then
+            echo "Authentication health check expected HTTP 200, got $auth_code"
+            exit 1
+          fi
+          if [ "$provider_code" != "401" ]; then
+            echo "Anonymous provider access expected HTTP 401, got $provider_code"
+            exit 1
+          fi
