@@ -5,8 +5,10 @@ type RuntimeEnv = CloudflareRuntimeContext["env"];
 type AuthEnv = RuntimeEnv & {
   PRIVATE_DB?: D1Database;
   BETTER_AUTH_SECRET?: string;
+  RESEND_API_KEY?: string;
   AUTH_ENABLED?: string;
   AUTH_BASE_URL?: string;
+  AUTH_EMAIL_FROM?: string;
 };
 
 export const ADULT_TERMS_VERSION = "2027-01";
@@ -14,6 +16,38 @@ export const ADULT_TERMS_VERSION = "2027-01";
 function escapeHtml(value:string):string {
   return value.replace(/[&<>"']/g,(char)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char));
 }
+
+type TransactionalEmail = {to:string;subject:string;text:string;html:string};
+
+async function sendTransactionalEmail(env:AuthEnv,message:TransactionalEmail):Promise<string> {
+  if(!env.RESEND_API_KEY) throw new Error("Resend API key is not configured");
+  const response=await fetch("https://api.resend.com/emails",{
+    method:"POST",
+    headers:{
+      "Authorization":`Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type":"application/json",
+      "Accept":"application/json",
+    },
+    body:JSON.stringify({
+      from:env.AUTH_EMAIL_FROM || "FARASOO <no-reply@mail.farasoo.cv>",
+      to:[message.to],
+      subject:message.subject,
+      text:message.text,
+      html:message.html,
+    }),
+    signal:AbortSignal.timeout(10_000),
+    redirect:"error",
+  });
+  if(!response.ok) {
+    throw new Error(`Resend email request failed with HTTP ${response.status}`);
+  }
+  const result=await response.json() as {id?:string};
+  if(typeof result.id!=="string" || !result.id) {
+    throw new Error("Resend did not return an email identifier");
+  }
+  return result.id;
+}
+
 export function isAuthReady(env:AuthEnv):boolean {
   return Boolean(env.PRIVATE_DB)
     && typeof env.BETTER_AUTH_SECRET==="string"
@@ -34,10 +68,8 @@ export function createAuth(env:AuthEnv) {
       enabled:true,
       requireEmailVerification:false,
       sendResetPassword:async({user,url})=>{
-        if(!env.EMAIL) throw new Error("Cloudflare Email Service binding is unavailable");
         const safeUrl=escapeHtml(url);
-        await env.EMAIL.send({
-          from:"FARASOO <no-reply@notify.farasoo.cv>",
+        await sendTransactionalEmail(env,{
           to:user.email,
           subject:"بازیابی گذرواژه حساب FARASOO",
           text:`برای تعیین گذرواژه جدید، این پیوند را باز کنید: ${url}`,
@@ -53,10 +85,8 @@ export function createAuth(env:AuthEnv) {
       expiresIn:3600,
       autoSignInAfterVerification:false,
       sendVerificationEmail:async({user,url})=>{
-        if(!env.EMAIL) throw new Error("Cloudflare Email Service binding is unavailable");
         const safeUrl=escapeHtml(url);
-        await env.EMAIL.send({
-          from:"FARASOO <no-reply@notify.farasoo.cv>",
+        await sendTransactionalEmail(env,{
           to:user.email,
           subject:"تأیید نشانی ایمیل در FARASOO",
           text:`برای تأیید ایمیل خود، این پیوند را باز کنید: ${url}\n\nاگر شما در FARASOO ثبت‌نام نکرده‌اید، این پیام را نادیده بگیرید.`,
