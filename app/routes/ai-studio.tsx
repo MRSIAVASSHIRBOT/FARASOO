@@ -18,7 +18,6 @@ type ProviderConnection={
 };
 type ChatMessage={id:string;role:"user"|"assistant";content:string;createdAt:number;usage?:{inputTokens:number;outputTokens:number}};
 type ChatSession={id:string;title:string;messages:ChatMessage[];updatedAt:number};
-type AuthPayload={user?:{id:string;name:string;email:string}|null;session?:unknown};
 const PROVIDERS:{id:ProviderKey;name:string}[]=[
  {id:"openai",name:"OpenAI"},{id:"anthropic",name:"Anthropic"},{id:"google",name:"Google Gemini"},{id:"deepseek",name:"DeepSeek"},
 ];
@@ -38,7 +37,7 @@ export default function AiStudio(){
  const [draft,setDraft]=useState("");
  const [editingMessageId,setEditingMessageId]=useState("");
  const [hydrated,setHydrated]=useState(false);
- const [authState,setAuthState]=useState<"loading"|"disabled"|"signed-out"|"not-eligible"|"signed-in"|"error">("loading");
+ const [authState,setAuthState]=useState<"loading"|"disabled"|"signed-out"|"access-required"|"signed-in"|"error">("loading");
  const [connections,setConnections]=useState<ProviderConnection[]>([]);
  const [selectedConnectionId,setSelectedConnectionId]=useState("");
  const [models,setModels]=useState<ProviderModel[]>([]);
@@ -77,13 +76,9 @@ export default function AiStudio(){
    const response=await fetch("/api/provider-connections",{credentials:"same-origin",headers:{accept:"application/json"}});
    if(response.status===503){setAuthState("disabled");return;}
    if(response.status===401){
-    // Only make the extra session request when the provider guard rejects us,
-    // so the UI can distinguish signed-out from signed-in-but-not-eligible.
-    const sessionResponse=await fetch("/api/auth/get-session",{credentials:"same-origin",headers:{accept:"application/json"}});
-    if(sessionResponse.status===503){setAuthState("disabled");return;}
-    if(!sessionResponse.ok){setAuthState("error");return;}
-    const sessionData=await sessionResponse.json() as AuthPayload;
-    setAuthState(sessionData.user?"not-eligible":"signed-out");
+    // Keep the UI independent from eligibility internals. The server remains
+    // authoritative and applies all account and provider eligibility checks.
+    setAuthState("access-required");
     return;
    }
    if(!response.ok){setAuthState("error");return;}
@@ -262,7 +257,7 @@ export default function AiStudio(){
   <style>{styles}</style>
   <header className="ai-studio-heading">
    <div><span className="eyebrow">FARASOO / AI STUDIO</span><h1>یک فضا؛ <em>چند ارائه‌دهنده.</em></h1><p>اتصال امن مدل‌ها، انتخاب مدل و گفت‌وگوی واقعی در یک محیط.</p></div>
-   <span className="ai-studio-pill"><i/> {authState==="signed-in"?"اتصال‌های حساب آمادهٔ بررسی":authState==="disabled"?"سرویس هنوز فعال نشده":"نیازمند حساب بزرگسال"}</span>
+   <span className="ai-studio-pill"><i/> {authState==="signed-in"?"اتصال‌های حساب آمادهٔ بررسی":authState==="disabled"?"سرویس هنوز فعال نشده":"نیازمند ورود و دسترسی"}</span>
   </header>
   <div style={{display:"flex",justifyContent:"flex-start",paddingTop:16}}><a className="ai-studio-button" href="/ai-studio/prompts">AS3 · آزمایشگاه پرامپت ↗</a></div>
   <div className="ai-studio-layout">
@@ -273,7 +268,7 @@ export default function AiStudio(){
      {authState==="loading"&&<p className="ai-studio-status">در حال بررسی حساب…</p>}
      {authState==="disabled"&&<p className="ai-studio-status">احراز هویت، ارسال ایمیل و کلیدهای امنیتی هنوز در Production فعال نشده‌اند.</p>}
      {authState==="signed-out"&&<p className="ai-studio-status">برای مدیریت کلیدها ابتدا <a className="ai-studio-inline-link" href="/account">وارد حساب</a> شوید.</p>}
-     {authState==="not-eligible"&&<p className="ai-studio-status">اتصال ارائه‌دهندگان فقط برای حساب‌های واجد شرایط ۱۸+ مجاز است.</p>}
+     {authState==="access-required"&&<p className="ai-studio-status">برای مدیریت اتصال‌ها، ابتدا وارد حساب شوید و از فعال بودن دسترسی این قابلیت مطمئن شوید.</p>}
      {authState==="error"&&<p className="ai-studio-status error">دریافت وضعیت اتصال‌ها ناموفق بود.</p>}
      {authState==="signed-in"&&<>
       <div className="ai-studio-connections">
