@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Route } from "./+types/ai-studio";
 import { createSocialMetadata } from "../lib/seo";
 
@@ -46,7 +46,7 @@ export default function AiStudio(){
  const [displayName,setDisplayName]=useState("");
  const [apiKey,setApiKey]=useState("");
  const [connectionBusy,setConnectionBusy]=useState(false);
- const [sending,setSending]=useState(false);
+ const [sending,setSending]=useState(false);\n const abortControllerRef=useRef<AbortController|null>(null);
  const [statusMessage,setStatusMessage]=useState("");
  const [statusKind,setStatusKind]=useState<"error"|"success"|"info">("info");
 
@@ -187,24 +187,46 @@ export default function AiStudio(){
   setSessions(current=>current.map(s=>s.id===active.id?{...s,title:s.messages.length<=1?content.slice(0,42):s.title,messages:[...s.messages,userMessage],updatedAt:now}:s));
   setDraft("");setSending(true);setStatusMessage("");
   try{
-   const response=await fetch("/api/chat",{
-    method:"POST",credentials:"same-origin",headers:{"content-type":"application/json",accept:"application/json"},
+   const controller=new AbortController();
+   abortControllerRef.current=controller;
+   const response=await fetch("/api/chat/stream",{
+    method:"POST",credentials:"same-origin",signal:controller.signal,
+    headers:{"content-type":"application/json",accept:"text/event-stream"},
     body:JSON.stringify({connectionId:selectedConnectionId,modelId:selectedModelId,messages:conversation,maxOutputTokens:1024}),
    });
-   const data=await response.json().catch(()=>({})) as {text?:string;usage?:{inputTokens:number;outputTokens:number};error?:string};
-   const assistantMessage:ChatMessage={
-    id:"reply-"+Date.now(),role:"assistant",createdAt:Date.now(),
-    content:response.ok&&data.text?data.text:(data.error||"درخواست به مدل ناموفق بود."),
-    usage:response.ok?data.usage:undefined,
+   if(!response.ok||!response.body){
+    const data=await response.json().catch(()=>({})) as {error?:string};
+    throw new Error(data.error||"پاسخ از ارائه‌دهنده دریافت نشد.");
+   }
+   const replyId="reply-"+Date.now();
+   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:[...s.messages,{id:replyId,role:"assistant",content:"",createdAt:Date.now()}],updatedAt:Date.now()}:s));
+   const reader=response.body.getReader(),decoder=new TextDecoder();
+   let buffer="",reply="",usage:{inputTokens:number;outputTokens:number}|undefined;
+   const applyLine=(line:string)=>{
+    if(!line.startsWith("data:"))return;
+    try{
+     const event=JSON.parse(line.slice(5).trim()) as {type?:string;text?:string;error?:string;usage?:{inputTokens:number;outputTokens:number}};
+     if(event.type==="delta"&&typeof event.text==="string"){
+      reply+=event.text;
+      setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,content:reply}:m),updatedAt:Date.now()}:s));
+     }else if(event.type==="done")usage=event.usage;
+     else if(event.type==="error")throw new Error(event.error||"پاسخ‌دهی مدل با خطا مواجه شد.");
+    }catch(error){if(error instanceof Error&&error.message!=="Unexpected end of JSON input")throw error;}
    };
-   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:[...s.messages,assistantMessage],updatedAt:Date.now()}:s));
-   if(!response.ok){setStatusMessage(data.error||"پاسخ از ارائه‌دهنده دریافت نشد.");setStatusKind("error");}
+   while(true){
+    const {done,value}=await reader.read();if(done)break;
+    buffer+=decoder.decode(value,{stream:true});
+    const lines=buffer.split("\\n");buffer=lines.pop()||"";
+    for(const line of lines)applyLine(line.replace(/\\r$/,""));
+   }
+   if(buffer.trim())applyLine(buffer.trim());
+   setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,usage}:m),updatedAt:Date.now()}:s));
   }catch{
    const assistantMessage:ChatMessage={id:"reply-"+Date.now(),role:"assistant",content:"ارتباط با سرویس گفت‌وگو برقرار نشد.",createdAt:Date.now()};
    setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:[...s.messages,assistantMessage],updatedAt:Date.now()}:s));
   }finally{setSending(false);}
  }
- function deleteSession(id:string){
+ function stopGeneration(){abortControllerRef.current?.abort();}\n function deleteSession(id:string){
   const remaining=sessions.filter(s=>s.id!==id);
   if(remaining.length){setSessions(remaining);if(activeId===id)setActiveId(remaining[0].id);}
   else{const fresh=createSession();setSessions([fresh]);setActiveId(fresh.id);}
@@ -293,7 +315,7 @@ export default function AiStudio(){
     <form className="ai-studio-composer" onSubmit={(event)=>void sendMessage(event)}>
      <label className="sr-only" htmlFor="ai-studio-prompt">پیام شما</label>
      <textarea id="ai-studio-prompt" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="پیامت را بنویس…" rows={3} maxLength={8000}/>
-     <div className="ai-studio-composer-footer"><span>{sending?"در حال دریافت پاسخ…":"پیام‌ها برای مدل انتخاب‌شده ارسال می‌شوند."}</span><button type="submit" disabled={!draft.trim()||!selectedConnectionId||!selectedModelId||sending}>{sending?"در حال ارسال…":"ارسال پیام ↗"}</button></div>
+     <div className="ai-studio-composer-footer"><span>{sending?"در حال دریافت پاسخ…":"پاسخ مدل به‌صورت زنده نمایش داده می‌شود."}</span>{sending&&<button type="button" onClick={stopGeneration}>توقف پاسخ</button>}<button type="submit" disabled={!draft.trim()||!selectedConnectionId||!selectedModelId||sending}>{sending?"در حال ارسال…":"ارسال پیام ↗"}</button></div>
     </form>
    </main>
   </div>
