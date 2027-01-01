@@ -58,6 +58,20 @@ describe("SiteShell accessibility contracts", () => {
     expect(markup).toContain("محتوای آزمون");
   });
 
+  it("shows route context and useful parent navigation on nested pages", () => {
+    const markup = renderToStaticMarkup(
+      <MemoryRouter initialEntries={["/ai-studio/prompts"]}>
+        <SiteShell><h1>آزمایش</h1></SiteShell>
+      </MemoryRouter>,
+    );
+    expect(markup).toContain('class="site-context-bar"');
+    expect(markup).toContain('aria-label="مسیر صفحه"');
+    expect(markup).toContain("AI Studio");
+    expect(markup).toContain("آزمایشگاه پرامپت");
+    expect(markup).toContain("محیط هوش مصنوعی");
+    expect(markup).toContain('href="/search"');
+  });
+
   it("keeps a single accessible dark/light control and removes the extra theme menu", () => {
     const markup = renderToStaticMarkup(
       <MemoryRouter initialEntries={["/"]}>
@@ -109,7 +123,7 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(css).not.toContain("data-atmosphere");
   });
 
-  it("keeps the editorial coral accent and text readable in light mode", () => {
+  it("uses the light emerald palette with accessible contrast", () => {
     const light = ruleBody('html[data-mode="light"]');
     const background = cssColor(light, "--bg");
     const textColor = cssColor(light, "--text");
@@ -118,6 +132,8 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     const accent = cssColor(light, "--accent");
     const accentInk = cssColor(light, "--accent-ink");
 
+    expect(background).toBe("#f3f7f4");
+    expect(accent).toBe("#087653");
     expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(faint, background)).toBeGreaterThanOrEqual(4.5);
