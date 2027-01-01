@@ -1,53 +1,15 @@
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { cloudflareContext } from "../app/lib/cloudflare-context";
 import { applySecurityHeaders } from "../app/lib/security-headers";
+import {
+  isPublicHtmlCacheCandidate,
+  PUBLIC_HTML_CACHE_TTL_SECONDS,
+} from "../app/lib/public-html-cache";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
   import.meta.env.MODE,
 );
-
-const PUBLIC_HTML_CACHE_TTL_SECONDS = 30;
-const PUBLIC_HTML_CACHE_PATHS = new Set([
-  "/",
-  "/resume",
-  "/projects",
-  "/content",
-  "/studio",
-  "/agent",
-  "/knowledge",
-  "/research",
-  "/contact",
-  "/ai-engineering",
-  "/software-engineering",
-  "/cybersecurity",
-  "/lab",
-  "/identity",
-  "/site-map",
-  "/learn",
-  "/tools",
-  "/json-workbench",
-  "/subtitle-studio",
-  "/academy",
-  "/news",
-  "/about",
-  "/privacy",
-  "/terms",
-  "/telegram",
-]);
-
-function isPublicHtmlCacheCandidate(request: Request): boolean {
-  if (request.method !== "GET") return false;
-  if (request.headers.has("cookie") || request.headers.has("authorization")) return false;
-  if (!request.headers.get("accept")?.toLowerCase().includes("text/html")) return false;
-
-  const url = new URL(request.url);
-  if (url.search) return false;
-
-  return PUBLIC_HTML_CACHE_PATHS.has(url.pathname)
-    || /^\/academy\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(url.pathname)
-    || /^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname);
-}
 
 export default {
   async fetch(request, env, ctx) {
