@@ -10,7 +10,8 @@ async function handle(request:Request,context:Route.LoaderArgs["context"]):Promi
   if(!isAuthReady(env)) return unavailable();
   try {
     return await createAuth(env).handler(request);
-  } catch {
+  } catch (error) {
+    console.error("FARASOO_AUTH_HANDLER_FAILED",error instanceof Error?{name:error.name,message:error.message.slice(0,240)}:{name:"UnknownError"});
     return Response.json({error:"Authentication service is temporarily unavailable."},{status:503,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   }
 }
