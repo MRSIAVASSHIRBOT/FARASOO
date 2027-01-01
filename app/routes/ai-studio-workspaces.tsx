@@ -1,5 +1,4 @@
 import {useEffect,useState} from "react";
-import {createSocialMetadata} from "../lib/seo";
 type Mode="memory"|"arena"|"knowledge"|"analytics";
 type Connection={id:string;providerKey:string;displayName:string;defaultModel:string|null;status:string};
 type Model={id:string;name:string};
