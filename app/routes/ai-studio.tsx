@@ -184,7 +184,7 @@ export default function AiStudio(){
   if(!selectedConnectionId||!selectedModelId){setStatusMessage("ابتدا اتصال و مدل را انتخاب کنید.");setStatusKind("error");return;}
   const now=Date.now();
   const editIndex=requestedEditId?active.messages.findIndex(m=>m.id===requestedEditId&&m.role==="user"):-1;
-  const userMessage:ChatMessage={id:editIndex>=0?editingMessageId:"msg-"+now,role:"user",content,createdAt:now};
+  const userMessage:ChatMessage={id:editIndex>=0?requestedEditId:"msg-"+now,role:"user",content,createdAt:now};
   const priorMessages=editIndex>=0?active.messages.slice(0,editIndex):active.messages;
   const conversation=[...priorMessages.filter(m=>!m.id.startsWith("welcome-")).map(m=>({role:m.role,content:m.content})),{role:"user" as const,content}];
   setSessions(current=>current.map(s=>s.id===active.id?{...s,title:s.messages.length<=1?content.slice(0,42):s.title,messages:editIndex>=0?[...s.messages.slice(0,editIndex),userMessage]:[...s.messages,userMessage],updatedAt:now}:s));
