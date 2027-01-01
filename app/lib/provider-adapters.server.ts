@@ -158,7 +158,7 @@ export async function streamProviderChat(input:{
   let url=provider.origin+provider.chatPath;
   let body:Record<string,unknown>;
   if(provider.protocol==="openai") {
-    body={model:input.modelId,messages:input.messages,[provider.maxTokensField||"max_tokens"]:maxOutputTokens,stream:true,stream_options:{include_usage:true}};
+    body={model:input.modelId,messages:input.messages,[provider.maxTokensField||"max_tokens"]:maxOutputTokens,stream:true,...(input.providerKey==="openai"?{stream_options:{include_usage:true}}:{})};
   } else if(provider.protocol==="anthropic") {
     const system=input.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n\n");
     body={model:input.modelId,max_tokens:maxOutputTokens,stream:true,...(system?{system}:{}),messages:input.messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}))};
