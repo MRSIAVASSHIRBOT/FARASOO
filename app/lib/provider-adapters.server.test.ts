@@ -120,7 +120,7 @@ it("enforces the aggregate UTF-8 context budget on the server",async()=>{
 });
 
 it("preserves UTF-8 text when provider SSE chunks split multi-byte characters",async()=>{
- const bytes=new TextEncoder().encode("data: "+JSON.stringify({choices:[{delta:{content:"سلام ✨"}}]})+"\\n\\n");
+ const bytes=new TextEncoder().encode("data: "+JSON.stringify({choices:[{delta:{content:"سلام ✨"}}]})+"\n\n");
  const body=new ReadableStream<Uint8Array>({
   start(controller){
    for(let index=0;index<bytes.length;index++)controller.enqueue(bytes.slice(index,index+1));
