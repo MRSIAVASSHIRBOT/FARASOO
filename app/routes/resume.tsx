@@ -3,7 +3,7 @@ import type { Route } from "./+types/resume";
 import { createSocialMetadata } from "../lib/seo";
 
 const pageTitle = "رزومه و مسیر حرفه‌ای | فراسو";
-const pageDescription = "معرفی، مسیر یادگیری و حوزه‌های تمرکز در فراسو.";
+const pageDescription = "معرفی، مسیر یادگیری و حوزه‌های تمرکز در فراسو؛ همراه با پروژه‌ها، مهارت‌های در حال توسعه و برنامهٔ رشد فنی.";
 export const meta: Route.MetaFunction = ({ location }) => [
   { title: pageTitle },
   { name: "description", content: pageDescription },
