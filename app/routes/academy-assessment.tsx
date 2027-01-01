@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/academy-assessment";
@@ -6,7 +6,11 @@ import { createSocialMetadata } from "../lib/seo";
 import { courseAssessments, scoreAssessment } from "../lib/assessments";
 import { saveAssessmentResult } from "../lib/assessment-progress";
 import { getAcademyAssessment, getAcademyCourseIds } from "../lib/legacy-academy-assessments.mjs";
-import { LegacyAcademyAssessmentView } from "../components/legacy-academy-assessment";
+const LegacyAcademyAssessmentView = lazy(() =>
+  import("../components/legacy-academy-assessment").then((module) => ({
+    default: module.LegacyAcademyAssessmentView,
+  })),
+);
 
 export async function loader({ params }: Route.LoaderArgs) {
   const courseId = params.courseId ?? "";
@@ -33,11 +37,11 @@ export const meta: Route.MetaFunction = ({ loaderData, location }) => {
 
 export default function AcademyAssessment({ loaderData }: Route.ComponentProps) {
   if (loaderData.mode === "legacy") {
-    return <div className="page-wrap assessment-page">
+    return <Suspense fallback={<div className="page-wrap assessment-page" role="status" aria-busy="true">در حال آماده‌سازی ارزیابی…</div>}><div className="page-wrap assessment-page">
       <nav className="article-breadcrumb"><Link to="/academy">آکادمی</Link><span>/</span><Link to={"/academy/" + loaderData.courseId}>مسیر آموزشی</Link><span>/</span><span>ارزیابی</span></nav>
       <header className="page-hero assessment-hero"><span className="eyebrow">FRASO ACADEMY / LEGACY KNOWLEDGE CHECK</span><h1>{loaderData.assessment.title}</h1><p className="page-lead">آزمون پنج‌پرسشی این مسیر با حدنصاب اصلی ۸۰٪، همراه با چک‌لیست تحویل‌دادنی‌های پروژه.</p></header>
       <LegacyAcademyAssessmentView courseId={loaderData.courseId} assessment={loaderData.assessment} />
-    </div>;
+    </div></Suspense>;
   }
   const { assessment } = loaderData;
   const [answers, setAnswers] = useState<Record<string, number>>({});
