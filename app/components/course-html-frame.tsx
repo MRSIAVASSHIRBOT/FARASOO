@@ -48,8 +48,8 @@ export function CourseHtmlFrame({ contentUrl, title, className }: CourseHtmlFram
 
   return (
     <div className="academy-course-frame-wrap" data-course-url={contentUrl} aria-busy={!documentHtml && !error}>
-      {!documentHtml && !error && <p className="academy-course-frame-status" role="status" aria-live="polite">در حال بارگذاری و آماده‌سازی محتوای دوره…</p>}
-      {error && <p className="academy-course-frame-error" role="alert">{error}</p>}
+      {!documentHtml && !error && <p className="academy-course-frame-status" role="status" aria-live="polite" style={{ position: "absolute", zIndex: 2, top: 14, insetInline: 14, margin: 0 }}>در حال بارگذاری و آماده‌سازی محتوای دوره…</p>}
+      {error && <p className="academy-course-frame-error" role="alert" style={{ position: "absolute", zIndex: 2, top: 14, insetInline: 14, margin: 0 }}>{error}</p>}
       <iframe
         className={className ?? "academy-embedded-course-frame"}
         srcDoc={documentHtml ?? loadingDocument}
