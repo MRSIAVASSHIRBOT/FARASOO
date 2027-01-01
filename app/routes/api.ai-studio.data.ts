@@ -3,7 +3,7 @@ import {cloudflareContext} from "../lib/cloudflare-context";
 import {apiJson,enforceProviderLimit,isSameOriginMutation,readBoundedJson,requireProviderAccess} from "../lib/provider-api-security.server";
 type Kind="memory"|"knowledge";
 const idPattern=/^[A-Za-z0-9_-]{8,128}$/;
-function cleanText(value:unknown,max:number){return typeof value==="string"?value.trim().slice(0,max):"";}
+function cleanText(value:unknown){return typeof value==="string"?value.trim():"";}
 export async function loader({request,context}:Route.LoaderArgs){
  const {env}=context.get(cloudflareContext),gate=await requireProviderAccess(request,env);if("response" in gate)return gate.response;
  const kind=new URL(request.url).searchParams.get("kind")||"library";
@@ -51,11 +51,11 @@ export async function action({request,context}:Route.ActionArgs){
   const result=await gate.access.db.prepare("DELETE FROM "+table+" WHERE id=? AND ownerUserId=?").bind(data.id,owner).run();
   return (result.meta?.changes||0)>0?apiJson({deleted:true}):apiJson({error:"مورد پیدا نشد."},404);
  }
- const title=cleanText(data.title,120),content=cleanText(data.content,kind==="memory"?12000:32000);
+ const title=cleanText(data.title),content=cleanText(data.content);
  if(!title||!content)return apiJson({error:"عنوان و محتوا الزامی است."},400);
  if(title.length>120||content.length>(kind==="memory"?12000:32000))return apiJson({error:"اندازه محتوا بیش از حد مجاز است."},413);
  if(kind==="memory"){
-  const tags=Array.isArray(data.tags)?data.tags.filter(x=>typeof x==="string").slice(0,8).map(x=>cleanText(x,32)): [];
+  const tags=Array.isArray(data.tags)?data.tags.filter(x=>typeof x==="string").slice(0,8).map(x=>cleanText(x).slice(0,32)): [];
   if(operation==="create"){
    const id=crypto.randomUUID();await gate.access.db.prepare("INSERT INTO ai_studio_memories(id,ownerUserId,title,content,tagsJson,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?)").bind(id,owner,title,content,JSON.stringify(tags),now,now).run();
    return apiJson({item:{id,title,content,tagsJson:JSON.stringify(tags),createdAt:now,updatedAt:now}},201);
@@ -64,7 +64,7 @@ export async function action({request,context}:Route.ActionArgs){
   const result=await gate.access.db.prepare("UPDATE ai_studio_memories SET title=?,content=?,tagsJson=?,updatedAt=? WHERE id=? AND ownerUserId=?").bind(title,content,JSON.stringify(tags),now,data.id,owner).run();
   return (result.meta?.changes||0)>0?apiJson({updated:true}):apiJson({error:"مورد پیدا نشد."},404);
  }
- const sourceName=cleanText(data.sourceName,160)||null;
+ const sourceName=cleanText(data.sourceName).slice(0,160)||null;
  const contentHash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(content)))).map(x=>x.toString(16).padStart(2,"0")).join("");
  if(operation==="create"){
   const id=crypto.randomUUID();await gate.access.db.prepare("INSERT INTO ai_studio_knowledge(id,ownerUserId,title,content,sourceName,contentHash,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?,?)").bind(id,owner,title,content,sourceName,contentHash,now,now).run();
