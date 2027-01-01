@@ -24,7 +24,7 @@ async function sendTransactionalEmail(env:AuthEnv,message:TransactionalEmail):Pr
   const response=await fetch("https://api.resend.com/emails",{
     method:"POST",
     headers:{
-      "Authorization":`Bearer ${env.RESEND_API_KEY}`,
+      "Authorization":"Bearer "+env.RESEND_API_KEY,
       "Content-Type":"application/json",
       "Accept":"application/json",
     },
@@ -39,7 +39,7 @@ async function sendTransactionalEmail(env:AuthEnv,message:TransactionalEmail):Pr
     redirect:"error",
   });
   if(!response.ok) {
-    throw new Error(`Resend email request failed with HTTP ${response.status}`);
+    throw new Error("Resend email request failed with HTTP "+response.status);
   }
   const result=await response.json() as {id?:string};
   if(typeof result.id!=="string" || !result.id) {
@@ -51,13 +51,16 @@ async function sendTransactionalEmail(env:AuthEnv,message:TransactionalEmail):Pr
 export function isAuthReady(env:AuthEnv):boolean {
   return Boolean(env.PRIVATE_DB)
     && typeof env.BETTER_AUTH_SECRET==="string"
-    && env.BETTER_AUTH_SECRET.length>=32;
+    && env.BETTER_AUTH_SECRET.length>=32
+    && typeof env.RESEND_API_KEY==="string"
+    && env.RESEND_API_KEY.length>0;
 }
 
 // Build an auth instance per request; Cloudflare bindings are request-scoped.
 export function createAuth(env:AuthEnv) {
   if(!env.PRIVATE_DB) throw new Error("Private auth database is unavailable");
   if(!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length<32) throw new Error("Auth secret is not configured");
+  if(!env.RESEND_API_KEY) throw new Error("Resend API key is not configured");
   const baseURL=env.AUTH_BASE_URL || "https://farasoo.cv";
   return betterAuth({
     database:env.PRIVATE_DB,
@@ -66,31 +69,33 @@ export function createAuth(env:AuthEnv) {
     trustedOrigins:["https://farasoo.cv","https://www.farasoo.cv"],
     emailAndPassword:{
       enabled:true,
-      requireEmailVerification:false,
+      requireEmailVerification:true,
       sendResetPassword:async({user,url})=>{
         const safeUrl=escapeHtml(url);
         await sendTransactionalEmail(env,{
           to:user.email,
           subject:"بازیابی گذرواژه حساب FARASOO",
-          text:`برای تعیین گذرواژه جدید، این پیوند را باز کنید: ${url}`,
-          html:`<div dir="rtl" style="font-family:Arial,sans-serif;line-height:2"><h2>بازیابی گذرواژه FARASOO</h2><p>برای تعیین گذرواژه جدید روی پیوند زیر بزنید:</p><p><a href="${safeUrl}">تغییر گذرواژه</a></p><p>اگر این درخواست را شما ثبت نکرده‌اید، این ایمیل را نادیده بگیرید.</p></div>`,
+          text:"برای تعیین گذرواژه جدید، این پیوند را باز کنید: "+url,
+          html:"<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;line-height:2\"><h2>بازیابی گذرواژه FARASOO</h2><p>برای تعیین گذرواژه جدید روی پیوند زیر بزنید:</p><p><a href=\""+safeUrl+"\">تغییر گذرواژه</a></p><p>اگر این درخواست را شما ثبت نکرده‌اید، این ایمیل را نادیده بگیرید.</p></div>",
         });
       },
       autoSignIn:false,
-      disableSignUp:true,
+      disableSignUp:false,
       minPasswordLength:12,
       maxPasswordLength:128,
     },
     emailVerification:{
       expiresIn:3600,
       autoSignInAfterVerification:false,
+      sendOnSignUp:true,
+      sendOnSignIn:true,
       sendVerificationEmail:async({user,url})=>{
         const safeUrl=escapeHtml(url);
         await sendTransactionalEmail(env,{
           to:user.email,
           subject:"تأیید نشانی ایمیل در FARASOO",
-          text:`برای تأیید ایمیل خود، این پیوند را باز کنید: ${url}\n\nاگر شما در FARASOO ثبت‌نام نکرده‌اید، این پیام را نادیده بگیرید.`,
-          html:`<div dir="rtl" style="font-family:Arial,sans-serif;line-height:2"><h2>تأیید ایمیل FARASOO</h2><p>برای تأیید نشانی ایمیل خود روی پیوند زیر بزنید:</p><p><a href="${safeUrl}">تأیید ایمیل</a></p><p>این پیوند تا یک ساعت معتبر است. اگر شما ثبت‌نام نکرده‌اید، ایمیل را نادیده بگیرید.</p></div>`,
+          text:"برای تأیید ایمیل خود، این پیوند را باز کنید: "+url+"\n\nاگر شما در FARASOO ثبت‌نام نکرده‌اید، این پیام را نادیده بگیرید.",
+          html:"<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;line-height:2\"><h2>تأیید ایمیل FARASOO</h2><p>برای تأیید نشانی ایمیل خود روی پیوند زیر بزنید:</p><p><a href=\""+safeUrl+"\">تأیید ایمیل</a></p><p>این پیوند تا یک ساعت معتبر است. اگر شما ثبت‌نام نکرده‌اید، ایمیل را نادیده بگیرید.</p></div>",
         });
       },
     },
