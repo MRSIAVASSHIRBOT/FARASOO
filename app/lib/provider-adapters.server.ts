@@ -224,7 +224,8 @@ export async function streamProviderChat(input:{
           receivedBytes+=value.byteLength;
           if(receivedBytes>MAX_STREAM_RESPONSE_BYTES) throw new Error("Provider stream exceeded the response limit");
           buffer+=decoder.decode(value,{stream:true});
-          if(buffer.length>256*1024&&!buffer.includes("\n")) throw new Error("Provider stream event exceeded the limit");
+          const firstLineEnd=buffer.indexOf("\n");
+          if((firstLineEnd<0?buffer.length:firstLineEnd)>256*1024) throw new Error("Provider stream event exceeded the limit");
           let boundary:number;
           while((boundary=buffer.indexOf("\n"))>=0) {
             const line=buffer.slice(0,boundary).replace(/\r$/,"");
