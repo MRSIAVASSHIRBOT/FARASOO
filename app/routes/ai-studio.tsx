@@ -47,7 +47,8 @@ export default function AiStudio(){
  const [displayName,setDisplayName]=useState("");
  const [apiKey,setApiKey]=useState("");
  const [connectionBusy,setConnectionBusy]=useState(false);
- const [sending,setSending]=useState(false);\n const abortControllerRef=useRef<AbortController|null>(null);
+ const [sending,setSending]=useState(false);
+ const abortControllerRef=useRef<AbortController|null>(null);
  const [statusMessage,setStatusMessage]=useState("");
  const [statusKind,setStatusKind]=useState<"error"|"success"|"info">("info");
 
@@ -230,7 +231,8 @@ export default function AiStudio(){
    }
   }finally{abortControllerRef.current=null;setSending(false);}
  }
- function editMessage(message:ChatMessage){if(sending)return;setEditingMessageId(message.id);setDraft(message.content);}\n function stopGeneration(){abortControllerRef.current?.abort();}
+ function editMessage(message:ChatMessage){if(sending)return;setEditingMessageId(message.id);setDraft(message.content);}
+ function stopGeneration(){abortControllerRef.current?.abort();}
  function deleteSession(id:string){
   const remaining=sessions.filter(s=>s.id!==id);
   if(remaining.length){setSessions(remaining);if(activeId===id)setActiveId(remaining[0].id);}
@@ -314,6 +316,7 @@ export default function AiStudio(){
      {active?.messages.map(m=><article className={"ai-studio-message "+(m.role==="user"?"is-user":"is-assistant")} key={m.id}>
       <span className="ai-studio-message-role">{m.role==="user"?"شما":providerName(selectedConnection?.providerKey||"openai")}</span>
       <p>{m.content}</p>
+      {m.role==="user"&&<button type="button" className="ai-studio-message-edit" disabled={sending} onClick={()=>editMessage(m)}>ویرایش و ارسال مجدد</button>}
       {m.usage&&<small>ورودی: {m.usage.inputTokens} توکن · خروجی: {m.usage.outputTokens} توکن</small>}
      </article>)}
     </div>
