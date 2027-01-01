@@ -186,7 +186,15 @@ export default function AiStudio(){
   const editIndex=requestedEditId?active.messages.findIndex(m=>m.id===requestedEditId&&m.role==="user"):-1;
   const userMessage:ChatMessage={id:editIndex>=0?requestedEditId:"msg-"+now,role:"user",content,createdAt:now};
   const priorMessages=editIndex>=0?active.messages.slice(0,editIndex):active.messages;
-  const conversation=[...priorMessages.filter(m=>!m.id.startsWith("welcome-")).map(m=>({role:m.role,content:m.content})),{role:"user" as const,content}];
+  const fullConversation:ChatMessage[]=[...priorMessages.filter(m=>!m.id.startsWith("welcome-")).map(m=>({role:m.role,content:m.content})),{role:"user",content,createdAt:now,id:userMessage.id}];
+  const conversation:ChatMessage[]=[];
+  let contextBytes=48*1024;
+  for(let index=fullConversation.length-1;index>=0&&conversation.length<50;index--){
+   const message=fullConversation[index];
+   const bytes=new TextEncoder().encode(message.content).byteLength+32;
+   if(bytes>contextBytes)break;
+   contextBytes-=bytes;conversation.unshift(message);
+  }
   setSessions(current=>current.map(s=>s.id===active.id?{...s,title:s.messages.length<=1?content.slice(0,42):s.title,messages:editIndex>=0?[...s.messages.slice(0,editIndex),userMessage]:[...s.messages,userMessage],updatedAt:now}:s));
   setEditingMessageId("");setDraft("");setSending(true);setStatusMessage("");
   try{
