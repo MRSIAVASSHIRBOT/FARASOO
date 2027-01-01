@@ -75,7 +75,9 @@ export default function AccountPage() {
         setStatus("signed-out");
       }
     } catch {
-      setStatus("disabled");
+      // Session discovery is non-critical: allow sign-in/sign-up forms to render.
+      // Auth mutations remain protected and validated by the server.
+      setStatus("signed-out");
       setUser(null);
     }
   }
