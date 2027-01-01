@@ -216,8 +216,8 @@ export default function AiStudio(){
    while(true){
     const {done,value}=await reader.read();if(done)break;
     buffer+=decoder.decode(value,{stream:true});
-    const lines=buffer.split("\\n");buffer=lines.pop()||"";
-    for(const line of lines)applyLine(line.replace(/\\r$/,""));
+    const lines=buffer.split("\n");buffer=lines.pop()||"";
+    for(const line of lines)applyLine(line.replace(/\r$/,""));
    }
    if(buffer.trim())applyLine(buffer.trim());
    setSessions(current=>current.map(s=>s.id===active.id?{...s,messages:s.messages.map(m=>m.id===replyId?{...m,usage}:m),updatedAt:Date.now()}:s));
