@@ -34,6 +34,7 @@ Unmatched non-API routes receive a neutral fallback context; API endpoints and t
 - Legacy route navigation now adds page-specific context descriptions for the learning, tools, editorial, engineering, and project sections.
 - Standalone environments use the same context-description component.
 - The standalone Python course uses matching emerald tokens in its isolated stylesheet.
+- The AI Academy's independently bundled app receives a post-load emerald theme layer and its own contextual page strip; its lesson bundle remains intact.
 - Both Kali Linux course entry points use the shared emerald palette and aligned controls while retaining the existing course lessons and local progress behavior.
 - The support entry page uses the shared visual layer and keeps the actual ticket data behind Cloudflare Access.
 - The isolated academy runner is intentionally unchanged; its restrictive Content Security Policy and execution boundary must not be widened for visual work.
