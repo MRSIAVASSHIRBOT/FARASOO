@@ -3,7 +3,7 @@ function theme(){
  const b=$("#themeToggle"),stored=store.get("mrsiavash-palette","brand");
  const aliases={classic:"brand",boy:"masculine",girl:"feminine"};
  const p=aliases[stored]||stored;
- const colors={brand:["#111820","#f1eee8"],masculine:["#0d1724","#edf5f9"],feminine:["#1a1422","#fff2f8"],neutral:["#181a1d","#f3f4f6"]};
+ const colors={brand:["#0b1518","#f3f7f4"],masculine:["#0d1724","#edf5f9"],feminine:["#1a1422","#fff2f8"],neutral:["#181a1d","#f3f4f6"]};
  root.dataset.palette=colors[p]?p:"brand";
  store.set("mrsiavash-palette",root.dataset.palette);
  const palette=colors[root.dataset.palette];
