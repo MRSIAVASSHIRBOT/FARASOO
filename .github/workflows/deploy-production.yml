@@ -37,11 +37,31 @@ jobs:
         run: npm ci
       - name: Build, typecheck and test
         run: npm run check
+      - name: Verify safe force-upload preconditions
+        if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[force-upload:verified-gateway-binding]') }}
+        run: node scripts/verify-cloudflare-force-upload-preconditions.mjs
       - name: Deploy Worker normally
+        id: deploy_normal
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.force_upload != true }}
-        run: npm run deploy
+        env:
+          ALLOW_VERIFIED_CONFLICT_OVERRIDE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[force-upload:verified-gateway-binding]') }}
+        run: |
+          set +e
+          npm run deploy 2>&1 | tee "$RUNNER_TEMP/cf-deploy.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -eq 0 ]; then
+            exit 0
+          fi
+          if grep -Fq "Aborting the upload operation because of conflicts" "$RUNNER_TEMP/cf-deploy.log"; then
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+            if [ "$ALLOW_VERIFIED_CONFLICT_OVERRIDE" = "true" ]; then
+              echo "The exact verified configuration conflict was detected; the one-time override is enabled for this commit."
+              exit 0
+            fi
+          fi
+          exit "$status"
       - name: Deploy Worker with explicit conflict override
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.force_upload == true }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.force_upload == true) || (steps.deploy_normal.outputs.conflict == 'true' && github.event_name == 'push' && contains(github.event.head_commit.message, '[force-upload:verified-gateway-binding]')) }}
         run: npm run deploy -- --force
       - name: Smoke test public routes
         run: |
