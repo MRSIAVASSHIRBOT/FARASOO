@@ -4,7 +4,7 @@ import { siteDirectorySections } from "../lib/site-directory";
 import { createSocialMetadata } from "../lib/seo";
 
 const title = "نقشهٔ سایت | فراسو";
-const description = "فهرست دسته‌بندی‌شدهٔ مسیرها و بخش‌های عمومی وب‌سایت فراسو.";
+const description = "فهرست دسته‌بندی‌شدهٔ مسیرها و بخش‌های عمومی وب‌سایت فراسو؛ برای دسترسی سریع به آموزش‌ها، ابزارها، پروژه‌ها و منابع.";
 
 export const meta: Route.MetaFunction = ({ location }) => [
   { title },
