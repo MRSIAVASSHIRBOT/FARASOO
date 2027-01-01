@@ -118,6 +118,8 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     const accent = cssColor(light, "--accent");
     const accentInk = cssColor(light, "--accent-ink");
 
+    expect(background).toBe("#0b1518");
+    expect(accent).toBe("#42d6b0");
     expect(contrastRatio(textColor, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(faint, background)).toBeGreaterThanOrEqual(4.5);
@@ -125,7 +127,7 @@ describe("Fraso responsive and color-accessibility safeguards", () => {
     expect(contrastRatio(accentInk, accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps the single turquoise accent and text readable in dark mode", () => {
+  it("uses the refreshed emerald dark palette with accessible contrast", () => {
     const dark = ruleBody('html[data-mode="dark"]');
     const background = cssColor(dark, "--bg");
     const textColor = cssColor(dark, "--text");
