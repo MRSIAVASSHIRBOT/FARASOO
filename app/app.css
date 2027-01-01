@@ -771,7 +771,11 @@ html[data-mode="light"] {
 .academy-course-frame-wrap { position: relative; }
 .academy-course-frame-status,
 .academy-course-frame-error {
-  margin: 0 0 12px;
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  inset-inline: 14px;
+  margin: 0;
   padding: 10px 14px;
   border-radius: 10px;
   color: var(--muted);

@@ -25,7 +25,10 @@ export async function loader({ params, context, request }: Route.LoaderArgs) {
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
-  const title = loaderData?.article ? `${loaderData.article.title} | فراسو` : "خبر و مقاله | فراسو";
+  const articleTitle = loaderData?.article?.slug === "gpt-live-1-2-full-duplex-video"
+    ? "GPT-Live-1.2؛ تعامل صوتی و تصویری"
+    : loaderData?.article?.title;
+  const title = articleTitle ? `${articleTitle} | فراسو` : "خبر و مقاله | فراسو";
   const description = loaderData?.article?.excerpt ?? "مطالب و یادداشت‌های فراسو.";
   return [
     { title },

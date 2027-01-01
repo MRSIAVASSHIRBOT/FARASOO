@@ -20,6 +20,19 @@ describe("Kali Linux defensive course integration", () => {
     expect(course).not.toContain("MR_SIAVASH_AI/kali-linux.html");
   });
 
+  it("keeps a human-readable course overview available without JavaScript", async () => {
+    const [course, legacyAlias] = await Promise.all([
+      read("../../public/kali-linux.html"),
+      read("../../public/mr-siavash-ai/kali-linux.html"),
+    ]);
+    for (const page of [course, legacyAlias]) {
+      expect(page).toContain('<section class="course-overview-panel"');
+      expect(page).toContain("نقشهٔ یادگیری کالی لینوکس و امنیت دفاعی");
+      expect(page).toContain("فصل ۸ — پروژه دفاعی و جمع‌بندی");
+      expect(page).not.toContain("<noscript>");
+    }
+  });
+
   it("persists the last opened lesson separately from completion progress", async () => {
     const course = await read("../../public/kali-linux.html");
     expect(course).toContain('const LAST_LESSON_KEY = STORE_KEY + "_last_lesson";');
