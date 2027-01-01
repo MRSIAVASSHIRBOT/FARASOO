@@ -158,14 +158,5 @@ export async function getAuthenticatedAdultOwner(
   const auth = createAuth(env);
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session || !session.user.emailVerified) return null;
-  const eligibility = await env.PRIVATE_DB.prepare(
-    "SELECT adultEligibilityVerifiedAt, termsVersion FROM user WHERE id = ? LIMIT 1",
-  ).bind(session.user.id).first<{
-    adultEligibilityVerifiedAt: string | null;
-    termsVersion: string | null;
-  }>();
-  if (!eligibility?.adultEligibilityVerifiedAt || eligibility.termsVersion !== ADULT_TERMS_VERSION) {
-    return null;
-  }
   return { userId: session.user.id, email: session.user.email };
 }
