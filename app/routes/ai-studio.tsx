@@ -37,7 +37,7 @@ export default function AiStudio(){
  const [draft,setDraft]=useState("");
  const [editingMessageId,setEditingMessageId]=useState("");
  const [hydrated,setHydrated]=useState(false);
- const [authState,setAuthState]=useState<"loading"|"disabled"|"signed-out"|"access-required"|"signed-in"|"error">("loading");
+ const [authState,setAuthState]=useState<"loading"|"disabled"|"access-required"|"signed-in"|"error">("loading");
  const [connections,setConnections]=useState<ProviderConnection[]>([]);
  const [selectedConnectionId,setSelectedConnectionId]=useState("");
  const [models,setModels]=useState<ProviderModel[]>([]);
@@ -267,8 +267,7 @@ export default function AiStudio(){
      <span className="eyebrow">API CONNECTIONS</span><h2>اتصال‌های من</h2>
      {authState==="loading"&&<p className="ai-studio-status">در حال بررسی حساب…</p>}
      {authState==="disabled"&&<p className="ai-studio-status">احراز هویت، ارسال ایمیل و کلیدهای امنیتی هنوز در Production فعال نشده‌اند.</p>}
-     {authState==="signed-out"&&<p className="ai-studio-status">برای مدیریت کلیدها ابتدا <a className="ai-studio-inline-link" href="/account">وارد حساب</a> شوید.</p>}
-     {authState==="access-required"&&<p className="ai-studio-status">برای مدیریت اتصال‌ها، ابتدا وارد حساب شوید و از فعال بودن دسترسی این قابلیت مطمئن شوید.</p>}
+     {authState==="access-required"&&<p className="ai-studio-status">برای مدیریت اتصال‌ها ابتدا <a className="ai-studio-inline-link" href="/account">وارد حساب</a> شوید و از فعال بودن دسترسی این قابلیت مطمئن شوید.</p>}
      {authState==="error"&&<p className="ai-studio-status error">دریافت وضعیت اتصال‌ها ناموفق بود.</p>}
      {authState==="signed-in"&&<>
       <div className="ai-studio-connections">
