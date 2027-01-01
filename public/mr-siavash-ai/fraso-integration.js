@@ -39,7 +39,7 @@
  document.querySelectorAll(".footer-note").forEach(node=>{
   for(const item of replacements)node.textContent=node.textContent.replace(new RegExp(item.pattern,"g"),item.replacement);
  });
- if(!document.querySelector(".fraso-host-banner")){
+ if(document.body?.dataset.page!=="ai-academy"&&!document.querySelector(".fraso-host-banner")){
   const link=document.createElement("a");
   link.className="fraso-host-banner";
   link.href="/";
