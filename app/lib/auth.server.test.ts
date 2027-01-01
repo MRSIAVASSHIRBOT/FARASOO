@@ -19,6 +19,8 @@ describe("Google OAuth provider configuration", () => {
         clientId: "client-id",
         clientSecret: "secret",
         requireEmailVerification: true,
+        disableSignUp: true,
+        disableImplicitSignUp: true,
       },
     });
   });
