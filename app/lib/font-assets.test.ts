@@ -19,7 +19,10 @@ describe("self-hosted Vazirmatn font", () => {
     expect(packageJson.dependencies?.["@fontsource-variable/vazirmatn"]).toBe("5.3.1");
     expect(root).not.toContain('vazirmatnArabicFont');
     expect(root).toContain('import "./fonts.css";');
-    expect(root).not.toContain('rel: "preload"');
+    expect(root).toContain('vazirmatn-arabic-wght-normal.woff2?url');
+    expect(root).toContain('rel: "preload"');
+    expect(root).toContain('as: "font"');
+    expect(root).toContain('crossOrigin: "anonymous"');
     expect(fontCss).toContain('font-display: swap');
     expect(fontCss).toContain('font-weight: 100 900');
     expect(fontCss).toContain('vazirmatn-arabic-wght-normal.woff2');
