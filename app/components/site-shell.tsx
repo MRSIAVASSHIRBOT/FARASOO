@@ -36,6 +36,10 @@ const navGroups: { title: string; items: NavigationItem[] }[] = [
       { to: "/lab", label: "آزمایشگاه فنی" },
     ] },
   {
+    title: "حساب و دسترسی",
+    items: [{ to: "/account", label: "ورود و ثبت‌نام" }],
+  },
+  {
     title: "فراسو و راهنما",
     items: [
       navItems[7],
