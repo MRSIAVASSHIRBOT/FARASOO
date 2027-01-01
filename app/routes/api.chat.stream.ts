@@ -34,7 +34,11 @@ export async function action({request,context}:Route.ActionArgs) {
   };
   const memoryIds=readIds(data.memoryIds),knowledgeIds=readIds(data.knowledgeIds);
   if(!memoryIds||!knowledgeIds)return apiJson({error:"شناسه‌های حافظه یا دانش معتبر نیستند."},400);
-  let messages=data.messages as ChatMessage[];
+  const incomingMessages=data.messages as ChatMessage[];
+  if(incomingMessages.some(message=>!message||typeof message!=="object"||(message.role!=="user"&&message.role!=="assistant")||typeof message.content!=="string")||incomingMessages.reduce((sum,message)=>sum+new TextEncoder().encode(message.content).byteLength,0)>30_000){
+    return apiJson({error:"حجم یا ساختار پیام‌ها بیش از حد مجاز است."},413);
+  }
+  let messages=incomingMessages;
   if(memoryIds.length||knowledgeIds.length){
     const readOwned=async(table:"ai_studio_memories"|"ai_studio_knowledge",ids:string[])=>{
       if(!ids.length)return [] as {title:string;content:string}[];
@@ -47,7 +51,7 @@ export async function action({request,context}:Route.ActionArgs) {
         readOwned("ai_studio_memories",memoryIds),
         readOwned("ai_studio_knowledge",knowledgeIds),
       ]);
-      let remaining=16_000;
+      let remaining=14_000;
       const sections:string[]=[];
       for(const item of [...memories,...documents]){
         if(remaining<=0)break;
