@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useLoaderData, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import type { Route } from "./+types/account";
 import { createSocialMetadata } from "../lib/seo";
@@ -26,7 +26,7 @@ export const meta: Route.MetaFunction = ({ location }) => [
 type User = { id: string; name: string; email: string };
 type AuthPayload = { user?: User | null; session?: unknown };
 type AuthResult = { message?: string; error?: string; code?: string; user?: User };
-type Mode = "signin" | "signup" | "forgot" | "reset";
+type Mode = "signin" | "forgot" | "reset";
 
 const styles = ".account-page{max-width:760px;margin:0 auto;padding:54px 24px 80px}.account-card{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:24px}.account-page h1{font-size:clamp(30px,4vw,46px);margin:12px 0}.account-muted{color:var(--muted);font-size:12px;line-height:2.1}.account-form{display:flex;flex-direction:column;gap:12px;margin-top:20px}.account-form label{font-size:11px;color:var(--muted)}.account-form input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;font-size:12px}.account-form button,.account-session button,.account-link{padding:11px 14px;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:11px;cursor:pointer}.account-form button:disabled{opacity:.5;cursor:not-allowed}.account-google-button{width:100%;margin:16px 0 8px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.account-google-button:disabled{opacity:.5;cursor:not-allowed}.account-divider{display:flex;align-items:center;gap:12px;margin:10px 0;color:var(--muted);font-size:11px}.account-divider:before,.account-divider:after{content:'';height:1px;flex:1;background:var(--line)}.account-status{margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:11px;line-height:2}.account-error{border-color:#b56b6b}.account-success{border-color:#579a76}.account-session{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.account-session button,.account-link{border-color:var(--line);background:var(--bg2);color:var(--text)}.account-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.account-link{border:0;background:transparent;padding:4px 0;color:var(--accent);text-decoration:underline}.account-hint{font-size:11px;color:var(--muted);line-height:2;margin-top:12px}";
 
@@ -50,7 +50,6 @@ export default function AccountPage() {
   const [mode, setMode] = useState<Mode>(resetToken ? "reset" : "signin");
   const [status, setStatus] = useState<"loading" | "disabled" | "signed-out" | "signed-in">("loading");
   const [user, setUser] = useState<User | null>(null);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -105,19 +104,7 @@ export default function AccountPage() {
     setBusy(true);
     setMessage("");
     try {
-      if (mode === "signup") {
-        await postAuth("sign-up/email", {
-          name: name.trim(),
-          email: email.trim(),
-          password,
-          callbackURL: VERIFY_CALLBACK,
-        });
-        setPassword("");
-        setVerificationPending(true);
-        setMode("signin");
-        setMessage("حساب ساخته شد. برای فعال‌شدن ورود، پیوند تأیید را از ایمیل خود باز کنید.");
-        setMessageKind("success");
-      } else if (mode === "signin") {
+      if (mode === "signin") {
         const data = await postAuth("sign-in/email", { email: email.trim(), password });
         setPassword("");
         if (data.user) {
@@ -221,8 +208,7 @@ export default function AccountPage() {
     }
   }
 
-  const formTitle = mode === "signup" ? "ساخت حساب جدید"
-    : mode === "forgot" ? "بازیابی گذرواژه"
+  const formTitle = mode === "forgot" ? "بازیابی گذرواژه"
     : mode === "reset" ? "تعیین گذرواژهٔ جدید"
     : "ورود به حساب";
 
@@ -231,7 +217,7 @@ export default function AccountPage() {
       <style>{styles}</style>
       <span className="eyebrow">FARASOO / ACCOUNT</span>
       <h1>حساب کاربری</h1>
-      <p className="account-muted">با ایمیل، گذرواژه یا حساب گوگل وارد فراسو شوید یا حساب جدید بسازید.</p>
+      <p className="account-muted">ورود برای حساب‌های موجود فعال است؛ ثبت‌نام عمومی تا تکمیل بررسی‌های امنیتی و شرایط ارائه‌دهندگان غیرفعال است.</p>
 
       {status === "loading" && <div className="account-card account-status">در حال بررسی وضعیت حساب…</div>}
       {status === "disabled" && <div className="account-card account-status">سرویس حساب کاربری موقتاً در دسترس نیست. تنظیمات پایگاه داده و ارسال امن ایمیل باید در سرور فعال باشند.</div>}
@@ -250,11 +236,6 @@ export default function AccountPage() {
         <section className="account-card">
           <h2>{formTitle}</h2>
           <form className="account-form" onSubmit={(event) => void submitAuth(event)}>
-            {mode === "signup" && (
-              <label>نام نمایشی
-                <input type="text" autoComplete="name" required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />
-              </label>
-            )}
             {mode !== "reset" && (
               <label>ایمیل
                 <input type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} />
@@ -264,7 +245,7 @@ export default function AccountPage() {
               <label>{mode === "reset" ? "گذرواژهٔ جدید" : "گذرواژه"}
                 <input
                   type="password"
-                  autoComplete={mode === "reset" || mode === "signup" ? "new-password" : "current-password"}
+                  autoComplete={mode === "reset" ? "new-password" : "current-password"}
                   required minLength={12} maxLength={128}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -272,20 +253,16 @@ export default function AccountPage() {
               </label>
             )}
             <button type="submit" disabled={busy || (mode === "reset" && !resetToken)}>
-              {busy ? "لطفاً صبر کنید…" : mode === "signup" ? "ساخت حساب"
-                : mode === "forgot" ? "ارسال پیوند بازیابی"
+              {busy ? "لطفاً صبر کنید…" : mode === "forgot" ? "ارسال پیوند بازیابی"
                 : mode === "reset" ? "ذخیرهٔ گذرواژهٔ جدید" : "ورود به حساب"}
             </button>
           </form>
 
-          {mode === "signup" && <p className="account-hint">گذرواژه باید حداقل ۱۲ نویسه داشته باشد. پس از ثبت‌نام، تأیید ایمیل برای ورود الزامی است.</p>}
           {mode === "signin" && (
             <div className="account-links">
               <button className="account-link" type="button" onClick={() => setMode("forgot")}>گذرواژه را فراموش کرده‌اید؟</button>
-              <button className="account-link" type="button" onClick={() => setMode("signup")}>ساخت حساب جدید</button>
             </div>
           )}
-          {mode === "signup" && <div className="account-links"><button className="account-link" type="button" onClick={() => setMode("signin")}>قبلاً حساب ساخته‌اید؟ ورود</button></div>}
           {mode === "forgot" && <div className="account-links"><button className="account-link" type="button" onClick={() => setMode("signin")}>بازگشت به ورود</button></div>}
           {mode === "reset" && !resetToken && <p className="account-hint">پیوند بازیابی معتبر نیست. از بخش بازیابی گذرواژه، پیوند تازه دریافت کنید.</p>}
           {verificationPending && email.trim() && (

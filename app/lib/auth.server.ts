@@ -65,8 +65,18 @@ export function getGoogleSocialProviders(
       clientId: env.GOOGLE_CLIENT_ID,
       clientSecret: env.GOOGLE_CLIENT_SECRET,
       requireEmailVerification: true,
+      disableSignUp: true,
+      disableImplicitSignUp: true,
     },
   };
+}
+
+export const PUBLIC_SIGN_UP_ENABLED = false;
+
+export function hasTrustedAdultEligibility(value: unknown): boolean {
+  return typeof value === "string"
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)
+    && Number.isFinite(Date.parse(value));
 }
 
 export function createAuth(env: AuthEnv) {
@@ -106,7 +116,8 @@ export function createAuth(env: AuthEnv) {
         });
       },
       autoSignIn: false,
-      disableSignUp: false,
+      // Keep public account creation closed until a trusted eligibility policy is implemented and reviewed.
+      disableSignUp: !PUBLIC_SIGN_UP_ENABLED,
       minPasswordLength: 12,
       maxPasswordLength: 128,
     },
@@ -144,7 +155,7 @@ export function createAuth(env: AuthEnv) {
 
 /**
  * Returns the authenticated, email-verified user.
- * Age/adult eligibility gate has been removed.
+ * Provider access additionally requires a server-stored trusted eligibility timestamp.
  */
 export async function getAuthenticatedAdultOwner(
   request: Request,
@@ -154,5 +165,9 @@ export async function getAuthenticatedAdultOwner(
   const auth = createAuth(env);
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session || !session.user.emailVerified) return null;
+  const eligibility = await env.PRIVATE_DB.prepare(
+    "SELECT adultEligibilityVerifiedAt FROM user WHERE id = ? LIMIT 1",
+  ).bind(session.user.id).first<{ adultEligibilityVerifiedAt: string | null }>();
+  if (!eligibility || !hasTrustedAdultEligibility(eligibility.adultEligibilityVerifiedAt)) return null;
   return { userId: session.user.id, email: session.user.email };
 }
