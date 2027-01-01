@@ -133,7 +133,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 
 export const meta: Route.MetaFunction = ({ loaderData, location }) => {
   const title = loaderData?.path ? loaderData.path.title + " | آکادمی فراسو" : "مسیر آموزشی | فراسو";
-  const description = loaderData?.path?.description ?? "سرفصل‌های آکادمی فراسو.";
+  const description = `${loaderData?.path?.description ?? "سرفصل‌های آکادمی فراسو."} همراه با مثال، تمرین مرحله‌ای و مسیر روشن برای سنجش و تقویت مهارت عملی.`;
   return [
     { title },
     { name: "description", content: description },
