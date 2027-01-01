@@ -55,5 +55,5 @@ export async function action({request,context}:Route.ActionArgs) {
       catch { /* Usage persistence must not corrupt an already delivered stream. */ }
     },
   }));
-  return new Response(tracked,{headers:{"Content-Type":"text/event-stream; charset=utf-8","Cache-Control":"no-cache, no-transform","Connection":"keep-alive","X-Accel-Buffering":"no","X-Content-Type-Options":"nosniff"}});
+  return new Response(tracked,{headers:{"Content-Type":"text/event-stream; charset=utf-8","Cache-Control":"private, no-store, no-transform","Connection":"keep-alive","X-Accel-Buffering":"no","X-Content-Type-Options":"nosniff"}});
 }
