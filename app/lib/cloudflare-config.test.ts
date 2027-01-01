@@ -17,7 +17,8 @@ describe("Cloudflare Worker privacy configuration", () => {
   it("uses a typed environment-specific gateway service binding", () => {
     expect(cloudflareConfig).toContain("const gatewayBinding = bindings.worker({");
     expect(cloudflareConfig).toContain('"mr-siavash-ai-gateway"');
-    expect(cloudflareConfig).toContain('"mr-siavash-ai-gateway-production"');
+    expect(cloudflareConfig).toContain('"mr-siavash-ai-gateway"');
+    expect(cloudflareConfig).not.toContain('"mr-siavash-ai-gateway-production"');
     expect(cloudflareConfig).not.toContain('type: "unsafe:service"');
   });
 
