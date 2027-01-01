@@ -11,7 +11,7 @@ function theme(){
    const icon=$("[data-theme-icon]",button);
    if(icon)icon.textContent=light?"☾":"☼";
   }
-  if(meta)meta.content=light?"#f6f2ea":"#111316";
+  if(meta)meta.content=light?"#f3f7f4":"#0b1518";
  };
  apply(store.get("mrsiavash-theme","dark"));
  button?.addEventListener("click",()=>{
