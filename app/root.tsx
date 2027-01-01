@@ -8,6 +8,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
+import vazirmatnFontUrl from "@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url";
 import { SiteShell } from "./components/site-shell";
 import { createWebsiteStructuredData, SITE_CONFIG } from "./lib/site-config";
 import "./fonts.css";
@@ -38,6 +39,7 @@ export const meta: Route.MetaFunction = ({ location }) => {
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "preload", href: vazirmatnFontUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
