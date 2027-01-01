@@ -63,5 +63,71 @@ function privacyAnalytics(){
   if(route==="content"&&event.target?.closest?.(".content-card-link"))send("content_open","content");
  });
 }
+
+function pageContext(){
+ const body=document.body;
+ const page=body?.dataset.page||body?.dataset.environmentPage||body?.dataset.routeFamily||"";
+ if(!page||page==="home"||page==="ai-academy"||document.querySelector(".legacy-page-context"))return;
+ const contexts={
+  learn:["مسیرهای یادگیری","یادگیری و برنامه‌ریزی","نقشهٔ مسیرها و چک‌لیست‌های پیشرفت؛ هر مرحله را با تمرین و بازبینی کامل کن."],
+  academy:["آکادمی","یادگیری و تمرین","دوره‌ها و مسیرهای آموزشی با سرفصل، تمرین و فعالیت‌های مرحله‌ای."],
+  python:["Python از صفر","یادگیری و تمرین","درس‌های ساختاریافته، نمونه‌کد و تمرین عملی؛ اجرای کد دلخواه در این صفحه فعال نیست."],
+  projects:["پروژه‌ها","ساخت و مهندسی","محصول‌ها، نقش هر مخزن و شواهد عمومی توسعه را مرور کن."],
+  knowledge:["دانش‌نامه","مطالعه و مرجع","راهنماهای فنی، یادداشت‌ها و منابع برای مطالعهٔ عمیق‌تر."],
+  research:["پژوهش","پرسش و شواهد","پرسش، روش، داده و محدودیت را پیش از نتیجه از هم جدا کن."],
+  tools:["ابزارها","جعبه‌ابزار","کاربرد و وضعیت هر ابزار را پیش از استفاده بررسی کن."],
+  content:["مرکز محتوا","تحریریه و انتشار","محتوای منتشرشده، منابع و تاریخچهٔ بازبینی را پیدا کن."],
+  studio:["استودیوی دیجیتال","ساخت و خلق","محیط‌های ساخت و ابزارهای دیجیتال در یک فضای یکپارچه."],
+  "ai-workspace":["AI Workspace","محیط هوش مصنوعی","وضعیت سرویس‌ها و مرز قابلیت‌ها را ببین؛ اتصال‌ها فقط در صورت پیکربندی و مجوز معتبر کار می‌کنند."],
+  agent:["رابط عامل‌ها","قرارداد و یکپارچگی","منابع عمومی و قواعد خواندن آن‌ها؛ کشف محتوا مجوز اجرای ابزار نیست."],
+  identity:["پروفایل دیجیتال","هویت و شواهد","حوزه‌های تمرکز، پروژه‌ها و پیوندهای عمومی قابل بررسی."],
+  contact:["ارتباط","پشتیبانی و بازخورد","راه‌های ارتباط رسمی و ثبت بازخورد دربارهٔ تجربهٔ سایت."],
+  privacy:["حریم خصوصی","اعتماد و داده","انتخاب‌های حریم خصوصی، داده‌های مورد استفاده و شیوهٔ پردازش."],
+  "ai-engineering":["مهندسی هوش مصنوعی","مهندسی و ارزیابی","از صورت‌بندی مسئله تا ارزیابی، استقرار محدود و پایش."],
+  "software-engineering":["مهندسی نرم‌افزار","مهندسی و کیفیت","معماری، پیاده‌سازی، آزمون و نگه‌داری نرم‌افزار."],
+  cybersecurity:["امنیت دفاعی","امنیت و اعتماد","شناخت ریسک، کنترل‌های دفاعی و ارزیابی فقط در محیط مجاز."],
+  lab:["آزمایشگاه فنی","آزمایش و تجربه","ثبت روش، مشاهده و شواهد برای آزمایش‌های قابل تکرار."],
+  "json-workbench":["کارگاه JSON","ابزار توسعه","اعتبارسنجی و قالب‌بندی ساختار JSON در مرورگر."],
+  "subtitle-studio":["استودیوی زیرنویس","ابزار رسانه","ویرایش متن و زمان‌بندی زیرنویس با کنترل کیفیت محلی."],
+  "kali-linux":["کالی لینوکس و امنیت دفاعی","آموزش دفاعی","آموزش مفاهیم سیستم و امنیت با تأکید بر محیط مجاز و ایمن."],
+  "ai-engineering":["مهندسی هوش مصنوعی","مهندسی و ارزیابی","از صورت‌بندی مسئله تا ارزیابی، استقرار محدود و پایش."],
+  "academy-content-studio":["استودیوی محتوای آکادمی","ساخت و انتشار","مدیریت محتوا و بازبینی پیش از انتشار."],
+  "admin-support":["مرکز پشتیبانی","مدیریت داخلی","نمای مدیریتی محدود؛ داده‌های پشتیبانی باید فقط برای افراد مجاز نمایش داده شوند."],
+ };
+ const info=contexts[page]||["بخش فراسو","راهنمای استفاده","برای دسترسی به سایر بخش‌ها از منوی سایت یا نقشهٔ صفحه‌ها استفاده کن."];
+ const main=document.querySelector("#main")||document.querySelector("main")||document.querySelector("[role='main']");
+ if(!main)return;
+ const bar=document.createElement("section");
+ bar.className="legacy-page-context";
+ bar.setAttribute("aria-label","راهنمای صفحه");
+ const breadcrumb=document.createElement("nav");
+ breadcrumb.setAttribute("aria-label","مسیر صفحه");
+ const home=document.createElement("a");
+ home.href="/mr-siavash-ai/index.html";
+ home.textContent="فراسو";
+ const separator=document.createElement("span");
+ separator.setAttribute("aria-hidden","true");
+ separator.textContent="/";
+ const current=document.createElement("span");
+ current.textContent=info[0];
+ current.setAttribute("aria-current","page");
+ breadcrumb.append(home,separator,current);
+ const detail=document.createElement("div");
+ detail.className="legacy-page-context-detail";
+ const section=document.createElement("span");
+ section.className="legacy-page-context-section";
+ section.textContent=info[1];
+ const description=document.createElement("p");
+ description.textContent=info[2];
+ const link=document.createElement("a");
+ link.href="/mr-siavash-ai/site-map.html";
+ link.textContent="نقشهٔ بخش‌ها ↗";
+ detail.append(section,description,link);
+ bar.append(breadcrumb,detail);
+ const header=document.querySelector(".site-header");
+ if(header?.parentNode)header.insertAdjacentElement("afterend",bar);
+ else main.insertAdjacentElement("beforebegin",bar);
+}
+
 function serviceWorker(){if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{})}}
-serviceWorker();theme();navigation();projectCatalog();year();reveal();progress();knowledge();privacyAnalytics();siteExperience()})();
+serviceWorker();theme();navigation();pageContext();projectCatalog();year();reveal();progress();knowledge();privacyAnalytics();siteExperience()})();
