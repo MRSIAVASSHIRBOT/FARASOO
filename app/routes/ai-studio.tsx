@@ -234,7 +234,7 @@ export default function AiStudio(){
      {authState==="loading"&&<p className="ai-studio-status">در حال بررسی حساب…</p>}
      {authState==="disabled"&&<p className="ai-studio-status">احراز هویت، ارسال ایمیل و کلیدهای امنیتی هنوز در Production فعال نشده‌اند.</p>}
      {authState==="signed-out"&&<p className="ai-studio-status">برای مدیریت کلیدها ابتدا <a className="ai-studio-inline-link" href="/account">وارد حساب</a> شوید.</p>}
-     {authState==="not-eligible"&&<p className="ai-studio-status">اتصال ارائه‌دهندگان فقط برای حساب‌های واجد شرایط ۱۸+ مجاز است.</p>}
+     {authState==="not-eligible"&&<p className="ai-studio-status">اتصال API در حال حاضر برای حساب‌های واجد شرایط فعال می‌شود. برای کار با پرامپت‌ها می‌توانید از آزمایشگاه پرامپت استفاده کنید؛ نیازی به بارگذاری مدرک هویتی در FARASOO نیست.</p>}
      {authState==="error"&&<p className="ai-studio-status error">دریافت وضعیت اتصال‌ها ناموفق بود.</p>}
      {authState==="signed-in"&&<>
       <div className="ai-studio-connections">
@@ -297,6 +297,6 @@ export default function AiStudio(){
     </form>
    </main>
   </div>
-  <p className="ai-studio-security-note">اتصال API فقط برای حساب‌های واجد شرایط ۱۸+ و مطابق شرایط هر ارائه‌دهنده است. کلیدها فقط در درخواست HTTPS به سرور ارسال و با AES-256-GCM رمزگذاری می‌شوند؛ کلید خام در مرورگر یا تاریخچه ذخیره نمی‌شود. تاریخچهٔ گفت‌وگو در این نسخه محلی است و برای دریافت پاسخ، متن پیام به ارائه‌دهندهٔ انتخاب‌شده ارسال می‌شود.</p>
+  <p className="ai-studio-security-note">اتصال API مطابق الزامات صلاحیت حساب و شرایط رسمی ارائه‌دهنده کنترل می‌شود؛ FARASOO مدرک هویتی دریافت یا نگهداری نمی‌کند. کلیدها فقط در درخواست HTTPS به سرور ارسال و با AES-256-GCM رمزگذاری می‌شوند؛ کلید خام در مرورگر یا تاریخچه ذخیره نمی‌شود. تاریخچهٔ گفت‌وگو در این نسخه محلی است و برای دریافت پاسخ، متن پیام به ارائه‌دهندهٔ انتخاب‌شده ارسال می‌شود.</p>
  </div>;
 }
